@@ -20,6 +20,7 @@ import { getLogSheetLayout } from "../../data/seed/logSheetLayouts";
 import { fillDocx } from "./docxFill";
 import { hintsOf } from "./hints";
 import { paperWordEdits, paperWordsWithoutPlace, withoutColours, withPaperWords } from "./paperWords";
+import { hasPageDesign } from "../../../../indexing/pageLayout";
 import { fileIsDrawn } from "../../engine/paperReadable";
 import { recordRepository } from "../../data/repositories/recordRepository";
 import type { FillReport } from "./types";
@@ -140,7 +141,8 @@ export async function originalFileBytes(documentId: string, blocks: ExportBlock[
   const headings = words?.headings;
   // (rows put in or taken off, or words where the file has no place: the file is drawn from the paper itself, §276)
   // (and a paper whose letters had to be fitted to be read, §282: its Word and Excel are that same readable paper)
-  if (fileIsDrawn(documentId, paperTableFor(documentId)) || words?.paperRows?.added?.length || words?.paperRows?.removed?.length || paperWordsWithoutPlace(paperTableFor(documentId), headings)) return null;
+  // (and a page changed in Indexing, which the old file does not have: §412)
+  if (hasPageDesign(documentId) || fileIsDrawn(documentId, paperTableFor(documentId)) || words?.paperRows?.added?.length || words?.paperRows?.removed?.length || paperWordsWithoutPlace(paperTableFor(documentId), headings)) return null;
   const buffer = await template(file);
   const { bytes, report } = await fillTemplate(file, buffer, blocks, envelope, documentId);
   const worded = await withPaperWords(bytes, paperWordEdits(paperTableFor(documentId), headings));

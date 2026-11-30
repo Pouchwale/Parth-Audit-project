@@ -23,6 +23,9 @@ function units(rows: PaperRow[]): { from: number; to: number }[] {
   return out;
 }
 
+/** A unit's key: its place on the issued page, which a page designed in Indexing keeps on the row (PaperRow.rk, §412). */
+const unitKey = (p: Part, from: number): string => p.rows[from].rk ?? String(p.row0 + from);
+
 interface Part {
   rows: PaperRow[];
   row0: number;
@@ -172,7 +175,7 @@ export function paperWithRows(form: PaperTable, kept: PaperRowsKept | undefined)
   const { head, body, foot } = partsOf(form);
   const all = [head, body, foot];
   const unitOf = new Map<string, PaperRow[]>();
-  for (const p of all) for (const u of units(p.rows)) unitOf.set(String(p.row0 + u.from), p.rows.slice(u.from, u.to + 1));
+  for (const p of all) for (const u of units(p.rows)) unitOf.set(unitKey(p, u.from), p.rows.slice(u.from, u.to + 1));
   const build = (p: Part): PaperRow[] => {
     const out: PaperRow[] = [];
     const put = new Set<PaperRow>();
@@ -200,7 +203,7 @@ export function paperWithRows(form: PaperTable, kept: PaperRowsKept | undefined)
     let less = 0;
     let gave = false;
     for (const u of units(p.rows)) {
-      const key = String(p.row0 + u.from);
+      const key = unitKey(p, u.from);
       const rows = p.rows.slice(u.from, u.to + 1);
       const may = u.from >= p.fixed && canChange(rows);
       if (rows.some((r) => r.give)) gave = true;
@@ -208,7 +211,7 @@ export function paperWithRows(form: PaperTable, kept: PaperRowsKept | undefined)
       if (!(may && removed.has(key))) {
         rows.forEach((r, ri) => {
           // (a row keeps its words by its place on the format, wherever it now stands)
-          const stamped = changed ? { ...r, cells: r.cells.map((c, ci) => (c.pl ? c : { ...c, pl: `${p.row0 + u.from + ri}:${ci}` })) } : r;
+          const stamped = changed ? { ...r, cells: r.cells.map((c, ci) => (c.pl ? c : { ...c, pl: c.pk ?? `${p.row0 + u.from + ri}:${ci}` })) } : r;
           out.push(ri === 0 && may ? { ...stamped, rowKey: key } : stamped);
         });
       }
@@ -223,7 +226,7 @@ export function paperWithRows(form: PaperTable, kept: PaperRowsKept | undefined)
 
 const unitAt = (form: PaperTable, key: string): PaperRow[] | undefined => {
   for (const p of Object.values(partsOf(form))) {
-    for (const u of units(p.rows)) if (String(p.row0 + u.from) === key) return p.rows.slice(u.from, u.to + 1);
+    for (const u of units(p.rows)) if (unitKey(p, u.from) === key) return p.rows.slice(u.from, u.to + 1);
   }
   return undefined;
 };

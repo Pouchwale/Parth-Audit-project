@@ -38,6 +38,7 @@ import { AUDIT_PLAN_PAPER } from "./sysAuditPlanPaper";
 import { MNT_PAPER_TABLES } from "./mntPaperTables";
 import { MKT_PAPER_TABLES } from "./mktPaperTables";
 import { PRD_PAPERS_350 } from "./prdPapers350";
+import { pageDesignFor } from "../../../../indexing/pageLayout";
 import { LAMINATION_QC_PAPERS_350 } from "./laminationQcPapers350";
 import { SYS_PAPERS_352 } from "./sysPapers352";
 import { PUR_PAPERS_353 } from "./purPapers353";
@@ -166,6 +167,8 @@ export interface PaperCell {
   top?: true;
   /** The place of the same words on the paper's first page (a heading printed again on each page): typed over once (§275). */
   pl?: string;
+  /** Its place on the issued page, kept however Indexing rearranges the page (indexing/pageLayout.ts, §412). */
+  pk?: string;
   /** The cell's shade where its line holds something in it, and only then (F/HR/03's points). */
   bgIf?: string;
   /** A figure the paper works out from a column of the line: that column's figure times this (F/HR/21's two working columns). */
@@ -180,6 +183,8 @@ export interface PaperCell {
 export interface PaperRow {
   h: number;
   cells: PaperCell[];
+  /** Its place on the issued page, kept however Indexing rearranges the page (indexing/pageLayout.ts, §412). */
+  rk?: string;
   /** The grid's heading row (the page says so: data-pt-heading). */
   head?: true;
   /** The record's line this row draws, from 0 (F/QC/17's six readings; a register's lines are numbered so by themselves). */
@@ -198,6 +203,8 @@ export interface PaperRow {
 }
 
 export interface PaperTable {
+  /** The page as designed in Indexing, and when: drawn as it is set, its columns never fitted again (§412). */
+  designed?: string;
   /** The page the paper is printed on, and where the table's top-left corner stands on it (mm from the page's edges). */
   page: "portrait" | "landscape";
   left: number;
@@ -1649,8 +1656,11 @@ export function paperTableFits(
 
 /** The paper a document is drawn as, row by row, or undefined (every other document is drawn as it was). */
 // (and a format made from a Word file, whose paper is kept with the format: REQUIREMENTS §324)
-export const paperTableFor = (documentId: string): PaperTable | undefined =>
+// (the page as issued; paperTableFor is the one in force, as designed in Indexing: §412)
+export const issuedPaperFor = (documentId: string): PaperTable | undefined =>
   QC_PAPER_TABLES[documentId] ?? HR_PAPER_TABLES[documentId] ?? MNT_PAPER_TABLES[documentId] ?? MKT_PAPER_TABLES[documentId] ?? SYS_PAPER_TABLES[documentId] ?? (documentId === "sys-audit-plan" ? AUDIT_PLAN_PAPER : undefined) ?? PRD_SLEEVE_PAPERS[documentId] ?? DRIVE_PAPERS_332[documentId] ?? (documentId === QC_PORTABLE_ITEMS_ID ? QC_PORTABLE_ITEMS_PAPER : undefined) ?? (documentId === QC_CURING_TIME_ID ? QC_CURING_TIME_PAPER : undefined) ?? PRD_PAPERS_350[documentId] ?? LAMINATION_QC_PAPERS_350[documentId] ?? SYS_PAPERS_352[documentId] ?? PUR_PAPERS_353[documentId] ?? STR_PAPERS_353[documentId] ?? QC_PAPERS_370[documentId] ?? SYS_PAPERS_354[documentId] ?? DISP_PAPERS_355[documentId] ?? MKT_PAPERS_355[documentId] ?? HR_PAPERS_357[documentId] ?? formatEditFor(documentId)?.paper;
+/** The page in force at `asOf` (now when not given): the one designed in Indexing, or the issued one. */
+export const paperTableFor = (documentId: string, asOf?: string): PaperTable | undefined => pageDesignFor(documentId, asOf)?.paper ?? issuedPaperFor(documentId);
 
 /** The paper as the page draws it now, with the record's own rows (§246): what the download is cut from. */
 const SHOWN_PAPER = new Map<string, PaperTable>();

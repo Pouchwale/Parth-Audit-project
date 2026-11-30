@@ -24,7 +24,8 @@ import { recordRepository } from "../frontend/src/data/repositories/recordReposi
 import { routeForRecord } from "../frontend/src/engine/reminders";
 import type { DocumentDefinition } from "../frontend/src/types";
 import { cleanEdits, describeTextEdit, isEmptyEdit, sameEdits, textEditId, textEditsFor, type TextAlign, type TextEdit } from "./textLayout";
-import { printedWords, refreshPaperText, shownElementOf, startPaperTextLayer, tryTextEdits, wordAt, type PrintedWord } from "./paperTextLayer";
+import { canDesignPage } from "./pageVariants";
+import { boxOf, printedWords, refreshPaperText, shownElementOf, startPaperTextLayer, tryTextEdits, wordAt, type PrintedWord } from "./paperTextLayer";
 import { emptyDraft, saveIndexDraft } from "./indexActions";
 
 const SESSION_KEY = "dcrs:text-design";
@@ -69,6 +70,24 @@ export function startTextDesign(doc: DocumentDefinition, navigate: (to: string) 
   }
   window.dispatchEvent(new Event(EVENT));
   navigate(pageOfFormat(doc));
+}
+
+/** The lines drawn round the box a word stands in now. */
+function linesOf(node: Text): string {
+  if (!node.parentElement) return "";
+  const style = getComputedStyle(boxOf(node.parentElement).box);
+  const drawn = (side: string) => parseFloat(style.getPropertyValue(`border-${side}-width`)) > 0 && !["none", "hidden"].includes(style.getPropertyValue(`border-${side}-style`));
+  return (
+    [
+      ["l", "left"],
+      ["t", "top"],
+      ["r", "right"],
+      ["b", "bottom"],
+    ] as const
+  )
+    .filter(([, side]) => drawn(side))
+    .map(([k]) => k)
+    .join("");
 }
 
 function stopTextDesign(): void {
@@ -327,6 +346,47 @@ export function TextDesigner({ documentId, actor }: { documentId: string; actor:
               {edit?.dx ?? 0}, {edit?.dy ?? 0}px
             </span>
           </div>
+          {/* The box round the words, on a form with no page of rows (those are designed in Indexing → Page: §412). */}
+          {!canDesignPage(documentId) && (
+            <div className="ix-text-box" data-section="text-box">
+              <div className="ix-text-tools">
+                <label className="text-xs">
+                  Row height{" "}
+                  <input className="input" style={{ width: 70 }} type="number" min={0} max={1000} data-text-field="row-height" placeholder="px" value={edit?.rowH ?? ""} onChange={(e) => update(word, { rowH: Math.max(0, Number(e.target.value)) || undefined })} />
+                </label>
+                <label className="text-xs">
+                  Space above{" "}
+                  <input className="input" style={{ width: 70 }} type="number" min={0} max={1000} data-text-field="space-above" placeholder="px" value={edit?.gap ?? ""} onChange={(e) => update(word, { gap: Math.max(0, Number(e.target.value)) || undefined })} />
+                </label>
+              </div>
+              <div className="ix-text-tools" role="group" aria-label="Lines round the box">
+                <span className="text-xs text-muted">Lines:</span>
+                {(
+                  [
+                    ["l", "Left"],
+                    ["t", "Top"],
+                    ["r", "Right"],
+                    ["b", "Bottom"],
+                  ] as const
+                ).map(([k, name]) => {
+                  const now = edit?.lines ?? linesOf(word.node);
+                  const on = now.includes(k);
+                  return (
+                    <button
+                      key={k}
+                      className={`btn btn-sm ${on ? "btn-primary" : "btn-secondary"}`}
+                      aria-pressed={on}
+                      data-text-line={k}
+                      title={`${name} line of the box`}
+                      onClick={() => update(word, { lines: ["l", "t", "r", "b"].filter((x) => (x === k ? !on : now.includes(x))).join("") })}
+                    >
+                      {name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           {edit && (
             <button className="btn btn-ghost btn-sm" onClick={() => setEdits((l) => l.filter((e) => textEditId(e) !== word.id))}>
               <FiRotateCcw size={12} /> These words back as issued

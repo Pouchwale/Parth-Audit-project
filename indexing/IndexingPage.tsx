@@ -13,7 +13,7 @@
 // a reason. The server refuses the index to anybody but the super admin whatever is sent (backend/storageRoutes.ts).
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { FiCheck, FiDownload, FiEdit2, FiEdit3, FiExternalLink, FiPlus, FiPrinter, FiRotateCcw, FiType, FiX } from "react-icons/fi";
+import { FiCheck, FiDownload, FiEdit2, FiEdit3, FiExternalLink, FiLayout, FiPlus, FiPrinter, FiRotateCcw, FiType, FiX } from "react-icons/fi";
 import { useAuth } from "../frontend/src/store/AuthContext";
 import { useAppStore } from "../frontend/src/store/AppStore";
 import { Link, useRouter } from "../frontend/src/store/router";
@@ -25,7 +25,11 @@ import { formatDisplayDate, formatDisplayDateTime } from "../frontend/src/utils/
 import { compileFormula, type FormulaValue } from "./formulaLanguage";
 import { FORMULA_SLOTS, type FormulaSlot } from "./formulas";
 import { RangesSection } from "./RangesSection";
+import { PageDesigner } from "./PageDesigner";
+import { canDesignPage, pagesOf } from "./pageVariants";
+import { pageDesignFor } from "./pageLayout";
 import { startTextDesign } from "./TextDesigner";
+import { WordFormImport } from "../frontend/src/components/documents/WordFormImport";
 import { textEditsFor } from "./textLayout";
 import { rangeText, rangesOf } from "./ranges";
 import { DOCUMENT_FIELDS, FREQUENCIES, STATUSES, buildDocumentLines, buildFormatLines, type DocumentLine, type FormatLine } from "./indexRows";
@@ -93,7 +97,9 @@ const showValue = (f: FormatField | DocumentField, v: string): string => (f === 
 
 export function IndexingPage() {
   const { user } = useAuth();
-  const { version, bump } = useAppStore();
+  const { version, bump, mode } = useAppStore();
+  const isDemo = mode === "demo";
+  const { navigate } = useRouter();
   const isAdmin = user?.role === "admin";
   const [tab, setTab] = useState<Tab>("formats");
   const [editing, setEditing] = useState(false);
@@ -101,6 +107,9 @@ export function IndexingPage() {
   const [askSave, setAskSave] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
+  // The format whose page is being designed (PageDesigner.tsx, §412), and a new format being made from a Word file.
+  const [designing, setDesigning] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
 
   const state = useMemo(() => readIndexState(), [version, tick]);
   const formatLines = useMemo(() => buildFormatLines(), [version, tick]);
@@ -154,6 +163,21 @@ export function IndexingPage() {
 
   const lastVersion = state.versions[0];
 
+  if (designing)
+    return (
+      <PageDesigner
+        key={designing}
+        documentId={designing}
+        actor={user?.name ?? "Super Admin"}
+        onClose={() => setDesigning(null)}
+        onSaved={(message) => {
+          setDesigning(null);
+          setNote(message);
+          refresh();
+        }}
+      />
+    );
+
   return (
     <div data-page="indexing" data-state="ready">
       <style>{CSS}</style>
@@ -204,6 +228,11 @@ export function IndexingPage() {
           ))}
         </div>
         <div className="flex gap-2 wrap">
+          {tab === "formats" && !isDemo && (
+            <button className="btn btn-secondary btn-sm" data-action="index-new-format" title="Make a new format from a blank form saved in Word (.docx)" onClick={() => setImporting(true)}>
+              <FiPlus size={13} /> New format from Word
+            </button>
+          )}
           {tab !== "versions" &&
             (editing ? (
               <button className="btn btn-secondary btn-sm" data-action="stop-editing" onClick={() => setEditing(false)}>
@@ -235,8 +264,20 @@ export function IndexingPage() {
         </div>
       </div>
 
+      {importing && (
+        <WordFormImport
+          actor={user?.name ?? "Super Admin"}
+          onClose={() => setImporting(false)}
+          onMade={(doc) => {
+            setImporting(false);
+            refresh();
+            navigate(`/document/${doc.id}`);
+          }}
+        />
+      )}
       {tab === "formats" && (
         <FormatsTab
+          onDesign={setDesigning}
           lines={draftLines.formats}
           draft={draft}
           editing={editing}
@@ -363,12 +404,14 @@ function FieldInput({ f, value, onChange, options }: { f: FormatField | Document
 }
 
 function FormatsTab({
+  onDesign,
   lines,
   draft,
   editing,
   onField,
   onAdd,
 }: {
+  onDesign: (documentId: string) => void;
   lines: FormatLine[];
   draft: IndexDraft;
   editing: boolean;
@@ -597,7 +640,7 @@ function FormatsTab({
                   <button className="btn btn-ghost btn-sm" onClick={() => setOpen(l.key)}>
                     Details
                   </button>
-                  {l.doc && <EditFormatButton doc={l.doc} compact />}{" "}
+                  {l.doc && <PageButton doc={l.doc} onDesign={onDesign} compact />} {l.doc && <EditFormatButton doc={l.doc} compact />}{" "}
                   {l.doc && <TextLayoutButton doc={l.doc} compact />}
                 </td>
               </tr>
@@ -605,7 +648,7 @@ function FormatsTab({
           </tbody>
         </table>
       </div>
-      {openLine && <FormatDetails line={openLine} draft={draft} editing={editing} onField={onField} onClose={() => setOpen(null)} />}
+      {openLine && <FormatDetails onDesign={onDesign} line={openLine} draft={draft} editing={editing} onField={onField} onClose={() => setOpen(null)} />}
       {adding && (
         <AddDialog
           title="Add a format line to the index"
@@ -625,7 +668,7 @@ function FormatsTab({
   );
 }
 
-function FormatDetails({ line, draft, editing, onField, onClose }: { line: FormatLine; draft: IndexDraft; editing: boolean; onField: (key: string, f: FormatField, v: string) => void; onClose: () => void }) {
+function FormatDetails({ onDesign, line, draft, editing, onField, onClose }: { onDesign: (documentId: string) => void; line: FormatLine; draft: IndexDraft; editing: boolean; onField: (key: string, f: FormatField, v: string) => void; onClose: () => void }) {
   const fields = Object.keys(FORMAT_FIELD_LABELS) as FormatField[];
   return (
     <Modal
@@ -634,6 +677,7 @@ function FormatDetails({ line, draft, editing, onField, onClose }: { line: Forma
       width={760}
       footer={
         <>
+          {line.doc && <PageButton doc={line.doc} onDesign={onDesign} />}
           {line.doc && <EditFormatButton doc={line.doc} />}
           {line.doc && <TextLayoutButton doc={line.doc} />}
           <button className="btn btn-primary btn-sm" onClick={onClose}>
@@ -754,6 +798,18 @@ function TextLayoutButton({ doc, compact = false }: { doc: DocumentDefinition; c
     >
       <FiType size={12} /> {compact ? "Text" : "Text & layout"}
       {changed > 0 && <span className="ix-tag">{changed}</span>}
+    </button>
+  );
+}
+
+/** The page itself: its lines, gaps, heights, widths, boxes, columns and page breaks (PageDesigner.tsx, §412). */
+function PageButton({ doc, onDesign, compact = false }: { doc: DocumentDefinition; onDesign: (documentId: string) => void; compact?: boolean }) {
+  if (!canDesignPage(doc.id)) return null;
+  const changed = pagesOf(doc.id).some((p) => !!pageDesignFor(p.key));
+  return (
+    <button className="btn btn-secondary btn-sm" data-action="index-page" title="Change the page: lines, gaps, row heights, widths, new boxes and columns, page breaks, how it fits A4" onClick={() => onDesign(doc.id)}>
+      <FiLayout size={12} /> {compact ? "Page" : "Design the page"}
+      {changed && <span className="ix-tag">changed</span>}
     </button>
   );
 }

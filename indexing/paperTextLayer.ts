@@ -32,6 +32,18 @@ interface Seen {
   /** The parent's own text-align before the change (restored when the change is undone). */
   alignWas?: string;
   alignEl?: HTMLElement;
+  /** The box, row or block changed for this word, each with its own style before (§412). */
+  boxed?: { el: HTMLElement; prop: string; was: string; priority: string }[];
+}
+
+/** The box a printed word stands in, its row, and its table or block. */
+export function boxOf(el: Element): { box: HTMLElement; row: HTMLElement; block: HTMLElement } {
+  const sheet = el.closest(SHEET);
+  const inside = (e: Element | null): HTMLElement | null => (e && sheet?.contains(e) && e !== sheet ? (e as HTMLElement) : null);
+  const cell = inside(el.closest("td, th"));
+  const table = cell ? inside(cell.closest("table")) : null;
+  const block = inside(el.closest(".field, .meta-cell, p, li, h1, h2, h3, div")) ?? (el as HTMLElement);
+  return { box: cell ?? block, row: (cell?.parentElement as HTMLElement | null) ?? block, block: table ?? block };
 }
 
 const seen = new WeakMap<Text, Seen>();
@@ -101,9 +113,39 @@ function forget(n: Text): void {
   if (s) {
     s.span?.remove();
     if (s.alignEl) s.alignEl.style.textAlign = s.alignWas ?? "";
+    unbox(s);
   }
   seen.delete(n);
   touched.delete(n);
+}
+
+function unbox(s: Seen): void {
+  for (const b of (s.boxed ?? []).slice().reverse()) {
+    if (b.was) b.el.style.setProperty(b.prop, b.was, b.priority);
+    else b.el.style.removeProperty(b.prop);
+  }
+  s.boxed = undefined;
+}
+
+/** The row's height, the space above and the lines of the box the word stands in. */
+function boxIt(s: Seen, at: Element, e: TextEdit): void {
+  unbox(s);
+  if (!e.rowH && !e.gap && e.lines === undefined) return;
+  const list: NonNullable<Seen["boxed"]> = [];
+  const set = (el: HTMLElement, prop: string, value: string) => {
+    list.push({ el, prop, was: el.style.getPropertyValue(prop), priority: el.style.getPropertyPriority(prop) });
+    el.style.setProperty(prop, value, "important");
+  };
+  const { box, row, block } = boxOf(at);
+  if (e.rowH) set(row, row.tagName === "TR" ? "height" : "min-height", `${e.rowH}px`);
+  if (e.gap) set(block, "margin-top", `${e.gap}px`);
+  if (e.lines !== undefined) {
+    for (const [k, side] of [["l", "left"], ["t", "top"], ["r", "right"], ["b", "bottom"]] as const) {
+      // ("hidden" takes a table's shared line off whichever of its two boxes draws it)
+      set(box, `border-${side}`, e.lines.includes(k) ? "1px solid #000" : "0 hidden #000");
+    }
+  }
+  s.boxed = list;
 }
 
 function apply(word: PrintedWord, e: TextEdit): void {
@@ -152,6 +194,7 @@ function apply(word: PrintedWord, e: TextEdit): void {
     s.alignEl.style.textAlign = s.alignWas ?? "";
     s.alignEl = undefined;
   }
+  if (parent) boxIt(s, parent, e);
   seen.set(n, s);
   touched.add(n);
 }

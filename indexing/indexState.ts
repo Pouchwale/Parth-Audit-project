@@ -15,6 +15,7 @@
 import { readJSONCached, writeJSON } from "../frontend/src/data/storageAdapter";
 import type { RangeValue } from "./ranges";
 import type { TextEdit, TextEntry } from "./textLayout";
+import type { PageEntry } from "./pageLayout";
 
 export const INDEXING_KEY = "indexing";
 
@@ -69,10 +70,12 @@ export interface IndexSnapshot {
   ranges?: Record<string, RangeValue>;
   /** Per DCRS format id: the printed words changed, hidden, styled or moved (indexing/textLayout.ts). */
   texts?: Record<string, TextEdit[]>;
+  /** Per page designed (indexing/pageLayout.ts): the version its page was saved in. The page itself is in the timeline, once. */
+  pages?: Record<string, number>;
 }
 
 export interface IndexChange {
-  area: "format" | "document" | "formula" | "range" | "text" | "added-format" | "added-document";
+  area: "format" | "document" | "formula" | "range" | "text" | "page" | "added-format" | "added-document";
   /** The line or formula it is about. */
   key: string;
   /** What a person reads: "F/QC/12 Weighing balance…", "F/PUR/05 Grade". */
@@ -120,11 +123,13 @@ export interface IndexState {
   ranges: Record<string, RangeEntry[]>;
   /** Each format's text changes over time, oldest first (signed records keep the words they were signed with). */
   texts?: Record<string, TextEntry[]>;
+  /** Each designed page over time, oldest first (signed records keep the page they were signed on, §412). */
+  pages?: Record<string, PageEntry[]>;
 }
 
-export const emptySnapshot = (): IndexSnapshot => ({ formats: {}, documents: {}, addedFormats: [], addedDocuments: [], formulas: {}, ranges: {}, texts: {} });
+export const emptySnapshot = (): IndexSnapshot => ({ formats: {}, documents: {}, addedFormats: [], addedDocuments: [], formulas: {}, ranges: {}, texts: {}, pages: {} });
 
-const EMPTY: IndexState = { schema: 1, current: emptySnapshot(), versions: [], formulas: {}, ranges: {}, texts: {} };
+const EMPTY: IndexState = { schema: 1, current: emptySnapshot(), versions: [], formulas: {}, ranges: {}, texts: {}, pages: {} };
 
 function normalise(raw: unknown): IndexState {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return EMPTY;
@@ -140,11 +145,13 @@ function normalise(raw: unknown): IndexState {
       formulas: cur.formulas && typeof cur.formulas === "object" ? cur.formulas : {},
       ranges: cur.ranges && typeof cur.ranges === "object" ? cur.ranges : {},
       texts: cur.texts && typeof cur.texts === "object" ? cur.texts : {},
+      pages: cur.pages && typeof cur.pages === "object" ? cur.pages : {},
     },
     versions: Array.isArray(r.versions) ? r.versions : [],
     formulas: r.formulas && typeof r.formulas === "object" ? r.formulas : {},
     ranges: r.ranges && typeof r.ranges === "object" ? r.ranges : {},
     texts: r.texts && typeof r.texts === "object" ? r.texts : {},
+    pages: r.pages && typeof r.pages === "object" ? r.pages : {},
   };
 }
 

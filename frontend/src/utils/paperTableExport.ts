@@ -1,5 +1,6 @@
 import type { Cell, CellPicture, ExportBlock, PaperCellSpec, SheetCell } from "./documentExport";
 import { wordsLookOf } from "../engine/formatStyles";
+import { hasPageDesign } from "../../../indexing/pageLayout";
 import { lineRow, paperTableFor as ownPaper, paperTablePrint, shownPaperTable as paperTableFor, type PaperCell, type PaperRow, type PaperTable } from "../data/seed/qcPaperTables";
 
 // A PAPER DRAWN AS ITS OWN TABLE, DOWNLOADED AS IT IS DRAWN (the owner, 30-10-26, F/QC/17 with its printout beside its
@@ -373,7 +374,8 @@ export async function withPictureBytes(blocks: ExportBlock[]): Promise<void> {
 /** The paper on the page as a sheet or a Word table, or null for any other document. */
 export function paperDrawnBlocks(documentId: string, kind: "xlsx" | "docx", roots: Element[], read: (el: Element) => Cell, sheetName = ""): ExportBlock[] | null {
   const form = ownPaper(documentId);
-  if (!form?.ownWords) return null;
+  // (a page changed in Indexing is downloaded as it is drawn, whichever kind of paper it is: §412)
+  if (!form || (!form.ownWords && !hasPageDesign(documentId))) return null;
   const papers = roots.flatMap((r) => (r.matches(".paper-table-sheet") ? [r] : Array.from(r.querySelectorAll(".paper-table-sheet"))));
   const first = papers[0]?.querySelector("table.pt-table");
   if (!first) return null;

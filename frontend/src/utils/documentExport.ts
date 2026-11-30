@@ -9,6 +9,7 @@ import { paperMarginsOf, paperPageOf, paperSheetBlocks, paperWordBlocks } from "
 import { paperDrawnBlocks, paperTableSheet, paperTableWord, paperTableWordMargins, withPictureBytes } from "./paperTableExport";
 import { originalFileBytes, originalFileOf } from "./originalFill";
 import { withPlainTwins } from "./paperTwin";
+import { hasPageDesign } from "../../../indexing/pageLayout";
 import { paperTableFor } from "../data/seed/qcPaperTables";
 import {
   BIND_APPEND_ATTR,
@@ -1424,7 +1425,7 @@ async function downloadRead(doc: DocumentDefinition, roots: Element[], dateISO?:
       /* the generic download below */
     }
     // The paper's own page (§117), where the sheet names it.
-    const paper = paperPageOf(doc.id) ?? (paperTableFor(doc.id)?.ownWords ? ((onPage.map((r) => (r.matches(".paper-table-sheet") ? r : r.querySelector(".paper-table-sheet"))).find(Boolean)?.getAttribute("data-paper") as "portrait" | "landscape" | null) ?? paperTableFor(doc.id)?.page) : undefined) ?? (live.length ? live : roots).map(paperOf).find((p) => p !== null) ?? undefined;
+    const paper = (hasPageDesign(doc.id) ? undefined : paperPageOf(doc.id)) ?? (paperTableFor(doc.id)?.ownWords || hasPageDesign(doc.id) ? ((onPage.map((r) => (r.matches(".paper-table-sheet") ? r : r.querySelector(".paper-table-sheet"))).find(Boolean)?.getAttribute("data-paper") as "portrait" | "landscape" | null) ?? paperTableFor(doc.id)?.page) : undefined) ?? (live.length ? live : roots).map(paperOf).find((p) => p !== null) ?? undefined;
     // A month's sheet on one page (LogSheetLayout.onePage, carried as data-one-page on the sheet; §259).
     const onePage = (live.length ? live : roots).some((r) => r.matches("[data-one-page]") || r.querySelector("[data-one-page]") !== null);
     // An HR paper in the other kind of file, or with words its own file has no place for: drawn from the paper itself (§275).

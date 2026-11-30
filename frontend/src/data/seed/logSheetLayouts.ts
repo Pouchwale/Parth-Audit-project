@@ -1,4 +1,5 @@
 import { withIndexRanges } from "../../../../indexing/rangeRuntime";
+import { withPageFields } from "../../../../indexing/pageLayout";
 import { formulaTimeOf } from "../../../../indexing/formulaRuntime";
 import type { LogColumn, LogHeaderField, LogSheetLayout } from "../../types";
 import { HR_LAYOUTS } from "./hrLayouts";
@@ -651,7 +652,8 @@ export function getLogSheetLayout(documentId: string, asOf?: string): LogSheetLa
     const issued = LOG_SHEET_LAYOUTS[documentId]?.rowMode;
     layout.rowMode.openLines = issued?.kind === "fixedRows" ? issued.openLines !== false : true;
   }
-  return withIndexRanges(documentId, layout, asOf);
+  // ...and the boxes and columns added with its page (indexing/pageLayout.ts, §412).
+  return withIndexRanges(documentId, withPageFields(documentId, layout, asOf), asOf);
 }
 
 // THE PAPER'S OWN SHAPE IN A FORMAT EDITED BEFORE §111 TOO (REQUIREMENTS §111). A format the

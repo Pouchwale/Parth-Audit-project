@@ -34,6 +34,13 @@ export interface TextEdit {
   bold?: boolean;
   /** Size in per cent of the issued size (100 = as issued). */
   size?: number;
+  /**
+   * THE BOX THE WORDS STAND IN, on a form with no page of rows to design (§412): its row at least this tall, this much space
+   * above its table or block (px), and which of its four lines are drawn ("ltrb"; "" none).
+   */
+  rowH?: number;
+  gap?: number;
+  lines?: string;
 }
 
 /** A format's text changes from a moment on (null = back to the issued words). */
@@ -48,7 +55,7 @@ export const textEditId = (e: Pick<TextEdit, "orig" | "path" | "occ">): string =
 
 /** A change that changes nothing (every value as issued) is no change. */
 export function isEmptyEdit(e: TextEdit): boolean {
-  return (e.text === undefined || e.text === e.orig) && !e.dx && !e.dy && !e.align && !e.bold && (e.size === undefined || e.size === 100);
+  return (e.text === undefined || e.text === e.orig) && !e.dx && !e.dy && !e.align && !e.bold && (e.size === undefined || e.size === 100) && !e.rowH && !e.gap && e.lines === undefined;
 }
 
 /** The edits tidied: no empty ones, no duplicates (the last wins), in a steady order — what is stored and compared. */
@@ -62,6 +69,9 @@ export function cleanEdits(edits: readonly TextEdit[]): TextEdit[] {
     if (e.align) clean.align = e.align;
     if (e.bold) clean.bold = true;
     if (e.size !== undefined && e.size !== 100) clean.size = Math.round(e.size);
+    if (e.rowH) clean.rowH = Math.round(e.rowH);
+    if (e.gap) clean.gap = Math.round(e.gap);
+    if (e.lines !== undefined) clean.lines = e.lines;
     if (isEmptyEdit(clean)) byId.delete(textEditId(clean));
     else byId.set(textEditId(clean), clean);
   }
@@ -90,6 +100,9 @@ export function describeTextEdit(e: TextEdit): string {
   if (e.align) parts.push(`aligned ${e.align === "center" ? "centre" : e.align}`);
   if (e.bold) parts.push("bold");
   if (e.size !== undefined && e.size !== 100) parts.push(`size ${e.size}%`);
+  if (e.rowH) parts.push(`row ${e.rowH}px tall`);
+  if (e.gap) parts.push(`${e.gap}px space above`);
+  if (e.lines !== undefined) parts.push(e.lines === "" ? "no lines round it" : `lines: ${[...e.lines].map((c) => ({ l: "left", t: "top", r: "right", b: "bottom" })[c]).join(", ")}`);
   return parts.join("; ");
 }
 

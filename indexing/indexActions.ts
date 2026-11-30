@@ -28,6 +28,8 @@ import { compileFormula } from "./formulaLanguage";
 import { FORMULA_SLOTS, formulaSlot } from "./formulas";
 import { rangeDefault, rangeDefinition, rangeDefinitions, rangeProblem, rangeText, sameRange, type RangeValue } from "./ranges";
 import { buildDocumentLines, buildFormatLines, type DocumentLine, type FormatLine } from "./indexRows";
+import { describePage, documentOfPage, pageDesignFor, pageEntryFor, pageProblem, settled, type PageDesign } from "./pageLayout";
+import { baseLayoutOf, issuedDesign, pageName } from "./pageVariants";
 import { cleanEdits, diffEdits, sameEdits, textEditsFor, type TextEdit } from "./textLayout";
 import {
   PUSHED_FORMAT_FIELDS,
@@ -53,11 +55,13 @@ export interface IndexDraft {
   ranges: Record<string, RangeValue | null>;
   /** A format's printed words, as they should now stand (indexing/textLayout.ts); null = back to the issued ones. */
   texts?: Record<string, TextEdit[] | null>;
+  /** A format's page, as it should now be drawn (indexing/pageLayout.ts); null = back to the issued one. */
+  pages?: Record<string, PageDesign | null>;
   addedFormats: AddedRow[];
   addedDocuments: AddedRow[];
 }
 
-export const emptyDraft = (): IndexDraft => ({ formats: {}, documents: {}, formulas: {}, ranges: {}, texts: {}, addedFormats: [], addedDocuments: [] });
+export const emptyDraft = (): IndexDraft => ({ formats: {}, documents: {}, formulas: {}, ranges: {}, texts: {}, pages: {}, addedFormats: [], addedDocuments: [] });
 
 export const draftIsEmpty = (d: IndexDraft): boolean =>
   Object.keys(d.formats).length === 0 &&
@@ -65,6 +69,7 @@ export const draftIsEmpty = (d: IndexDraft): boolean =>
   Object.keys(d.formulas).length === 0 &&
   Object.keys(d.ranges ?? {}).length === 0 &&
   Object.keys(d.texts ?? {}).length === 0 &&
+  Object.keys(d.pages ?? {}).length === 0 &&
   d.addedFormats.length === 0 &&
   d.addedDocuments.length === 0;
 
@@ -173,6 +178,12 @@ export function describeDraft(draft: IndexDraft, formatLines: FormatLine[] = bui
     const label = doc ? `${doc.formatNo} ${doc.name}` : docId;
     for (const d of diffEdits(textEditsFor(docId), edits ?? [])) out.push({ area: "text", key: docId, label, field: `Text ${d.words}`, before: d.before, after: d.after });
   }
+  for (const [key, design] of Object.entries(draft.pages ?? {})) {
+    const issued = issuedDesign(key);
+    if (!issued) continue;
+    const label = pageName(key);
+    for (const d of describePage(pageDesignFor(key) ?? issued, design ?? issued)) out.push({ area: "page", key, label, field: `Page: ${d.what}`, before: d.before, after: d.after });
+  }
   for (const a of draft.addedFormats) out.push({ area: "added-format", key: a.key, label: `${a.values.formatNo ?? ""} ${a.values.name ?? ""}`.trim(), field: "New format line", before: "", after: "added" });
   for (const a of draft.addedDocuments) out.push({ area: "added-document", key: a.key, label: `${a.values.documentNumber ?? ""} ${a.values.description ?? ""}`.trim(), field: "New document line", before: "", after: "added" });
   return out;
@@ -256,6 +267,9 @@ function pushFormatValues(doc: DocumentDefinition, target: Partial<Record<Format
         companyName: next.companyName !== (issued?.companyName ?? COMPANY.name) ? next.companyName : undefined,
         formatNo: next.formatNo !== (issued?.formatNo ?? doc.formatNo) ? next.formatNo : undefined,
         layout: existing?.layout,
+        // (a format made from a Word file keeps its page, and a service report its words: renaming one here lost them, §412)
+        ...(existing?.paper ? { paper: existing.paper } : {}),
+        ...(existing?.printedWords ? { printedWords: existing.printedWords } : {}),
         revisions: [revision, ...(existing?.revisions ?? [])],
       });
       done.push(...summary);
@@ -363,6 +377,14 @@ export function saveIndexDraft(draft: IndexDraft, reason: string, actor: string,
     if (!def || value === null) continue;
     const problem = rangeProblem(def, value);
     if (problem) return { ok: false, error: `${def.formatNo} ${def.what}: ${problem}` };
+  }
+
+  for (const [key, design] of Object.entries(draft.pages ?? {})) {
+    const issued = issuedDesign(key);
+    const layout = baseLayoutOf(documentOfPage(key));
+    if (!design || !issued || !layout) continue;
+    const problem = pageProblem(design, layout, issued.paper);
+    if (problem) return { ok: false, error: `${pageName(key)}: ${problem}` };
   }
 
   // An As Required format made Automatic needs a frequency to fall due on (§305).
@@ -473,11 +495,36 @@ export function saveIndexDraft(draft: IndexDraft, reason: string, actor: string,
     textTimelines[docId] = [...(textTimelines[docId] ?? []), { edits: target.length ? target : null, since: at, by: actor, version: versionNo }];
   }
 
+  // 6. The pages: the new one from now (signed records keep theirs). A version says which of the timeline's pages it has.
+  const pages: Record<string, number> = { ...(state.current.pages ?? {}) };
+  const pageTimelines: NonNullable<IndexState["pages"]> = {};
+  for (const [k, v] of Object.entries(state.pages ?? {})) pageTimelines[k] = [...v];
+  for (const [key, wanted] of Object.entries(draft.pages ?? {})) {
+    const issued = issuedDesign(key);
+    const layout = baseLayoutOf(documentOfPage(key));
+    if (!issued || !layout) continue;
+    const now = pageDesignFor(key, undefined, state);
+    if (describePage(now ?? issued, wanted ?? issued).length === 0) continue;
+    let design: PageDesign | null = null;
+    if (wanted) {
+      const ready = settled(wanted, layout, now);
+      design = { ...ready, paper: { ...ready.paper, designed: at } };
+    } else if (now?.fields?.length || now?.columns?.length) {
+      // (back to the issued page: the boxes that had been added keep what records hold in them, off the page)
+      const ready = settled({ paper: issued.paper, fields: now.fields, columns: now.columns }, layout, now);
+      design = { ...ready, paper: { ...ready.paper, designed: at } };
+    }
+    if (wanted) pages[key] = versionNo;
+    else delete pages[key];
+    pageTimelines[key] = [...(pageTimelines[key] ?? []), { design, since: at, by: actor, version: versionNo }];
+  }
+
   const current: IndexSnapshot = {
     formats,
     documents,
     ranges,
     texts,
+    pages,
     addedFormats: [...state.current.addedFormats, ...draft.addedFormats],
     addedDocuments: [...state.current.addedDocuments, ...draft.addedDocuments],
     formulas,
@@ -488,6 +535,7 @@ export function saveIndexDraft(draft: IndexDraft, reason: string, actor: string,
     formulas: timelines,
     ranges: rangeTimelines,
     texts: textTimelines,
+    pages: pageTimelines,
     // The version keeps the formats' own values as they now stand (already written above), so restoring it can put them back.
     versions: [{ no: versionNo, at, by: actor, reason: reason.trim(), kind, changes, snapshot: { ...current, pushed: pushedSnapshot() } }, ...state.versions],
   };
@@ -496,6 +544,17 @@ export function saveIndexDraft(draft: IndexDraft, reason: string, actor: string,
   const reworked = reworkDocs.size ? reworkOpenRecords([...reworkDocs], versionNo, actor) : 0;
   logActivity("Index saved", `Indexing v${versionNo}`, `${changes.length} change${changes.length === 1 ? "" : "s"} (${kind}). Reason: ${reason.trim()}${reworked ? `. ${reworked} open record${reworked === 1 ? "" : "s"} worked out again with the new formula.` : ""}`);
   return { ok: true, versionNo, changes, reworked };
+}
+
+/** A page as it was saved in version `no`, with every box added since kept on the format (off that page). */
+function pageOfVersion(key: string, no: number, state: IndexState = readIndexState()): PageDesign | null {
+  const then = state.pages?.[key]?.find((e) => e.version === no)?.design ?? null;
+  const now = pageEntryFor(key, undefined, state)?.design;
+  if (!then || !now) return then;
+  const add = <T extends { key: string }>(a: T[] = [], b: T[] = []): T[] => [...a, ...b.filter((x) => !a.some((y) => y.key === x.key))];
+  const fields = add(then.fields, now.fields);
+  const columns = add(then.columns, now.columns);
+  return { paper: then.paper, ...(fields.length ? { fields } : {}), ...(columns.length ? { columns } : {}) };
 }
 
 /** The draft that brings the index back to `snapshot` (an old version's, or the defaults' when it is empty). */
@@ -536,6 +595,15 @@ export function draftToSnapshot(snapshot: IndexSnapshot): IndexDraft {
   for (const docId of new Set([...Object.keys(snapshot.texts ?? {}), ...Object.keys(textsNow)])) {
     const target = snapshot.texts?.[docId] ?? null;
     if (!sameEdits(target, textsNow[docId])) draft.texts![docId] = target;
+  }
+  const state = readIndexState();
+  const pagesNow = state.current.pages ?? {};
+  for (const key of new Set([...Object.keys(snapshot.pages ?? {}), ...Object.keys(pagesNow)])) {
+    const no = snapshot.pages?.[key];
+    if (no === pagesNow[key]) continue;
+    const then = no === undefined ? null : pageOfVersion(key, no, state);
+    const issued = issuedDesign(key);
+    if (issued && describePage(pageDesignFor(key, undefined, state) ?? issued, then ?? issued).length > 0) draft.pages![key] = then;
   }
   return draft;
 }
@@ -627,6 +695,12 @@ export function compareSnapshots(a: IndexSnapshot, b: IndexSnapshot): { what: st
   for (const docId of new Set([...Object.keys(a.texts ?? {}), ...Object.keys(b.texts ?? {})])) {
     const doc = SEED_DOCUMENTS.find((d) => d.id === docId);
     for (const d of diffEdits(a.texts?.[docId] ?? [], b.texts?.[docId] ?? [])) out.push({ what: doc ? `${doc.formatNo} ${doc.name}` : docId, field: `Text ${d.words}`, a: d.before, b: d.after });
+  }
+  for (const key of new Set([...Object.keys(a.pages ?? {}), ...Object.keys(b.pages ?? {})])) {
+    const issued = issuedDesign(key);
+    if (!issued || a.pages?.[key] === b.pages?.[key]) continue;
+    const of = (s: IndexSnapshot): PageDesign => (s.pages?.[key] === undefined ? issued : (readIndexState().pages?.[key]?.find((e) => e.version === s.pages![key])?.design ?? issued));
+    for (const d of describePage(of(a), of(b))) out.push({ what: pageName(key), field: `Page: ${d.what}`, a: d.before, b: d.after });
   }
   const added = (s: IndexSnapshot) => s.addedFormats.length + s.addedDocuments.length;
   if (added(a) !== added(b)) out.push({ what: "Lines added in the index", field: "Count", a: String(added(a)), b: String(added(b)) });

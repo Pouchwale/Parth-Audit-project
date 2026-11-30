@@ -18,7 +18,7 @@ export function paperWordsOf(form: PaperTable): Map<string, string> {
   const read = (rows: PaperTable["head"], row0: number) => {
     rows.forEach((row, ri) => {
       row.cells.forEach((c, ci) => {
-        const place = c.pl ?? `${row0 + ri}:${ci}`;
+        const place = c.pl ?? c.pk ?? `${row0 + ri}:${ci}`;
         if (c.at) c.at.forEach((line, li) => out.set(`${place}:${li}`, line.t));
         else if (c.sentence) {
           if (c.sentence.before) out.set(`${place}:b`, c.sentence.before);

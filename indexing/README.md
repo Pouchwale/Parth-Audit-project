@@ -42,6 +42,16 @@ Formulas are written like Excel:
 
 A formula is parsed, never run as code. A formula that can't be read, or that names an unknown figure, is refused before saving.
 
+## Page: the page itself, with no change to the code (§412)
+
+Indexing → Formats → **Page** (or **Design the page** in a format's details) is there for every format drawn as its paper
+(93 of them). Click a box on the page and change its words, look, lines and width, or its row's height. Put in a gap, a
+row, a new box or a new column; move, join, split or delete; start a new page; fit it on one page. **Print preview** prints the page before it
+is saved. Saving makes an index version. A signed record keeps the page it was signed on, and nothing a record holds is lost.
+
+The other forms have **Text**, which also sets the row height, the space above and the lines round a word's box. Plain grids
+are changed with **Format**.
+
 ## Files
 
 | File | What it is |
@@ -56,6 +66,9 @@ A formula is parsed, never run as code. A formula that can't be read, or that na
 | `formulaRuntime.ts` | Which formula a record is calculated with |
 | `ranges.ts` | Every range and limit: its default from the paper, how it reads, score bands ⇄ formula |
 | `rangeRuntime.ts`, `rangeIds.ts` | Lays the changed ranges over the formats (limits, heading wording, Mitra's fill value), pinned for signed records |
+| `pageLayout.ts` | A format's page as kept in the index: its timeline, every change the designer makes, what cannot be saved and why, the list of changes |
+| `pageVariants.ts` | The issued page(s) of a format, marked so each row and box keeps its place |
+| `PageDesigner.tsx` | The page designer |
 | `RangesSection.tsx` | The Ranges & limits section of the screen |
 | `tests/` | Run with every `npm run test:unit` (or `npm run test:unit -- indexing`), or alone with `node --no-warnings=ExperimentalWarning indexing/tests/run.ts` |
 

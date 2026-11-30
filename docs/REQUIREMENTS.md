@@ -14855,3 +14855,45 @@ paper itself: "F-QC-34_Inspection record for Lamination Grade Printed Film.doc",
 - Files: data/seed/logSheetLayouts.ts, qcIncomingGeometry.ts, qcPageFrames.ts, originalFiles.ts, documentDefinitions.ts,
   data/qc35WordsMigration.ts, public/originals/qc-inspection-printed-film.docx, scripts/originals. Tests: tests/qc34Paper.test.ts,
   insights.test.ts, qcPaperReview.test.ts, qcIncomingCoaPaper.test.ts.
+
+## §412 Indexing: the page of a format designed on the screen, with no change to the code (30-Nov-2026)
+
+The owner, 30-Nov-2026: "all the formats should be totally editable from indexing. whatever i want to do should be done from
+the idexing (frontend) itself only ... first analyse what all things are to be done from backened now and make it to be done
+from frontend directly from indexing".
+
+What needed the code until now, of the 150 formats:
+- 93 are drawn as the owner's papers, row by row. Their words, boxes, columns, formulas, limits and modes could be changed on the
+  screen; the page itself could not: lines, gaps, row heights, widths, a place for a new box, page breaks, the fit on A4. (A box
+  added with Edit format turned the page into the plain grid.) §399 to §409 were all changes of this kind.
+- 30 QC sheets are drawn on measures of their own and 16 forms by their own screens: their lines, gaps and row heights.
+- 11 are plain grids, already changed in full with Edit format.
+
+Now, for the super admin:
+- **Indexing, Formats, Page** opens the page designer (indexing/PageDesigner.tsx) for each format drawn as a paper. Click a box:
+  its words; bold, underline, alignment, size and spaces; each of its four lines; its width (the same line moves on every row) and
+  its row's height; split, join right, join below; as tall as what is written in it; writing from the top. Rows: a gap or a row
+  like this one above or below, up, down, delete, start a new page here. A new box (any type) or a new column with its heading,
+  and any box not on the page put back on it. The page: upright or sideways, letter size, table width, how many lines are printed,
+  margins, one page or several. Undo, Redo, Print preview (the app's own print, before saving), As issued.
+- **Saved as an Indexing version** with a reason and every change listed; compared, restored and reset under Versions. A page
+  somebody else saved meanwhile is never overwritten. New and open records use the new page; a signed record keeps the page,
+  and the boxes, it was signed with.
+- **Nothing a record holds is lost.** Each row and cell keeps its place on the issued page (PaperRow.rk, PaperCell.pk), so words
+  typed over on a record, and rows it put in or took off, stay with their row. A box taken off the page stays on the format
+  (offPaper) with what records hold. A box that must be filled cannot be taken off, and the reason is said.
+- A designed page prints as it was set (its columns are not fitted again, §282), and its Word and Excel are drawn from the page,
+  not from the company's old file, which does not have the change. F/HR/15 has a page for months of 28, 29, 30 and 31 days
+  and F/SYS/16 one for each half of the year; each is changed by itself, and new boxes on those two are added with Edit format.
+- **Text** (Text & layout), on the forms with no such page, also sets the height of a word's row, the space above its table or
+  block, and the four lines of its box, on the screen and in print. These are not carried into Word and Excel.
+- **New format from Word** (§324) is on the Indexing page too.
+- Corrected: renaming a format made from a Word file, or a service report's, in Indexing lost its page and its changed words.
+
+Still for a developer: new behaviour (a new automatic fill, a new kind of calculation or link between formats, a new
+report or screen), and for the 46 forms not drawn as papers, moving or adding their fixed blocks beyond what Edit format and
+Text do.
+
+Files: indexing/pageLayout.ts (what is kept, every change, what may be saved, the list of changes), pageVariants.ts,
+PageDesigner.tsx, indexActions.ts, indexState.ts; qcPaperTables.ts paperTableFor(id, asOf) over issuedPaperFor. Tests:
+indexing/tests/pageLayout.test.ts (every page opens as it is; every row of every page put in, taken off, split and joined).

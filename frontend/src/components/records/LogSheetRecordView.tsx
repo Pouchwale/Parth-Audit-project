@@ -9,7 +9,8 @@ import { PLAIN_TWIN_ATTR, registerPaperTwin } from "../../utils/paperTwin";
 import { EXTRA_BOX, isExtraBox, listTables, rowWords, shownRows, withRecordBoxRows, withRowAdded, withRowRemoved } from "../../engine/boxRows";
 import { setShownPaperTable } from "../../data/seed/qcPaperTables";
 import { fhr15PaperFor } from "../../data/seed/hrPapers357";
-import { objectivesPaperFor, SYS_PAPERS_354 } from "../../data/seed/sysPapers354";
+import { pageDesignFor } from "../../../../indexing/pageLayout";
+import { objectivesHalfOf, objectivesPaperFor, SYS_PAPERS_354 } from "../../data/seed/sysPapers354";
 import { daysOfSheet, TICK, tickCell } from "../../engine/cleaningMonth";
 import { unitized } from "../../engine/calibration";
 import { FiAlertTriangle, FiPlus, FiRotateCcw, FiTrash2 } from "react-icons/fi";
@@ -250,7 +251,9 @@ export function LogSheetRecordView({
   const [showReference, setShowReference] = React.useState(false);
   // An HR paper's plain sheet, drawn off the screen while a download reads it (REQUIREMENTS §275).
   const [plainTwin, setPlainTwin] = React.useState(false);
-  const paperId = !asPlainTwin && !superseded && paperTableFor(doc.id)?.ownWords ? record.id : null;
+  // (a signed record keeps the page it was signed on, where Indexing has changed it since: §412)
+  const signedAt = formulaTimeOf(record);
+  const paperId = !asPlainTwin && !superseded && paperTableFor(doc.id, signedAt)?.ownWords ? record.id : null;
   React.useEffect(() => (paperId ? registerPaperTwin(paperId, setPlainTwin) : undefined), [paperId]);
   // The pages of a long register, while it prints (§277).
   const [pageBreaks, setPageBreaks] = React.useState<number[] | null>(null);
@@ -260,7 +263,7 @@ export function LogSheetRecordView({
   // never while a box of the sheet is being written in (making it ready to print would take the cursor out of it).
   const [printBreaks, setPrintBreaks] = React.useState<number | null>(null);
   const ownPaged = !!paperId && (() => {
-    const form = paperTableFor(doc.id);
+    const form = paperTableFor(doc.id, signedAt);
     return !!form?.flows && [...form.head, ...form.body, ...form.foot].some((r) => r.pb);
   })();
   React.useEffect(() => {
@@ -661,19 +664,19 @@ export function LogSheetRecordView({
   // (a record written on a revision since replaced keeps its own page, never the format's paper: F/MNT/11's 2024 and 2025 rounds, §316)
   // (F/HR/15 drawn with its month's days, 28 to 31: its Month & Year, else its own month, §378)
   // (F/SYS/16 drawn as his January-June sheet, or as his July-December one for a sheet dated July to December, §397)
-  const ptOwn = !frame && !lc && !asPlainTwin && !superseded ? paperTableFor(layout.documentId) : undefined;
+  const ptOwn = !frame && !lc && !asPlainTwin && !superseded ? paperTableFor(layout.documentId, signedAt) : undefined;
   const ptForm =
     !frame && !lc && !asPlainTwin && !superseded
       ? layout.documentId === "hr-daily-cleaning"
-        ? fhr15PaperFor(daysOfSheet(data.header?.monthYear, record.dueDate))
+        ? (pageDesignFor(`hr-daily-cleaning#${daysOfSheet(data.header?.monthYear, record.dueDate)}`, signedAt)?.paper ?? fhr15PaperFor(daysOfSheet(data.header?.monthYear, record.dueDate)))
         : layout.documentId === "sys-objectives" && ptOwn === SYS_PAPERS_354["sys-objectives"]
-          ? objectivesPaperFor(record.dueDate)
+          ? (pageDesignFor(`sys-objectives#${objectivesHalfOf(record.dueDate)}`, signedAt)?.paper ?? objectivesPaperFor(record.dueDate))
           : ptOwn
       : undefined;
   // ...its tables of boxes with the record's own rows (§246, engine/boxRows.ts).
   const ptFormed = ptForm && paperTableFits(ptForm, layout) ? withRecordBoxRows(ptForm, layout, data) : undefined;
   // The rows this record put in or took off (§276).
-  const pt = ptFormed ? readablePaper(paperWithRows(ptFormed, data.words?.paperRows), data, `${doc.id}|${record.id}|${data.rows.length}|${JSON.stringify(data.words?.paperRows ?? null)}`) : undefined;
+  const pt = ptFormed ? readablePaper(paperWithRows(ptFormed, data.words?.paperRows), data, `${doc.id}|${record.id}|${data.rows.length}|${JSON.stringify(data.words?.paperRows ?? null)}|${ptFormed.designed ?? ""}`) : undefined;
   if (pt) setShownPaperTable(layout.documentId, pt);
   // THE TWO INTERNAL CALIBRATION RECORDS ON THEIR PAPERS' MEASURES (F/QC/11, F/QC/12; data/seed/qcCalibrationGeometry.ts,
   // §117 round 2): the sheet as it is drawn (its boxes, its grid, its PROCEDURE), in the paper's millimetres; the number

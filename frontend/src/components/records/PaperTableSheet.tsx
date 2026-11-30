@@ -306,7 +306,7 @@ function PaperRows({ rows, edges, parts, row0 }: { rows: DrawnRow[]; edges: numb
               const text = fyWords(line.t.startsWith("@") ? referenced(layout, line.t) : line.t, parts);
               // Its left: its own x, or the cell's where the cell is not centred (a centred line stands in the middle).
               const lx = line.x ?? (c.a === "c" ? 0 : (c.x ?? 0));
-              const place = `${c.pl ?? `${row0 + ri}:${ci}`}:${li}`;
+              const place = `${c.pl ?? c.pk ?? `${row0 + ri}:${ci}`}:${li}`;
               return (
                 <span
                   key={li}
@@ -372,7 +372,7 @@ function PaperRows({ rows, edges, parts, row0 }: { rows: DrawnRow[]; edges: numb
             body = (
               <span className={`pt-words pt-sentence${s.pw ? " pt-sw" : ""}`} style={{ "--pt-bw": String(s.boxWidth) } as React.CSSProperties}>
                 {head ? `${head}\n` : null}
-                {before && parts.printed ? parts.printed(`${c.pl ?? `${row0 + ri}:${ci}`}:b`, before, before) : before}
+                {before && parts.printed ? parts.printed(`${c.pl ?? c.pk ?? `${row0 + ri}:${ci}`}:b`, before, before) : before}
                 {before && !before.endsWith("\n") ? gap : null}
                 {s.copy ? (
                   // the box's words written again where the paper prints them again (the box is where it prints them first)
@@ -390,7 +390,7 @@ function PaperRows({ rows, edges, parts, row0 }: { rows: DrawnRow[]; edges: numb
                   </>
                 )}
                 {after && !after.startsWith("\n") ? gap : null}
-                {after && parts.printed ? parts.printed(`${c.pl ?? `${row0 + ri}:${ci}`}:a`, after, after) : after}
+                {after && parts.printed ? parts.printed(`${c.pl ?? c.pk ?? `${row0 + ri}:${ci}`}:a`, after, after) : after}
               </span>
             );
           } else {
@@ -411,7 +411,7 @@ function PaperRows({ rows, edges, parts, row0 }: { rows: DrawnRow[]; edges: numb
             } else if (c.rowKey && c.rowTable && parts.rowWords) body = <span className="pt-words">{parts.rowWords(c.rowTable, c.rowKey, text)}</span>;
             // (a cell the paper leaves blank can be written in too: every part of the paper is the record's)
             // (not the hair-thin strips between a paper's rules: nothing is ever written there)
-            else if (parts.printed && !c.img && !row.pad && (text || (c.w >= 4 && row.h >= 2.5))) body = parts.printed(c.pl ?? `${row0 + ri}:${ci}`, text, text ? boldSpan(text, c.bs, c.ul, c.bsu) : null);
+            else if (parts.printed && !c.img && !row.pad && (text || (c.w >= 4 && row.h >= 2.5))) body = parts.printed(c.pl ?? c.pk ?? `${row0 + ri}:${ci}`, text, text ? boldSpan(text, c.bs, c.ul, c.bsu) : null);
             else if (text) body = <span className="pt-words">{c.bs ? boldSpan(text, c.bs, undefined, c.bsu) : withUnderlinedLines(text, c.ul, (line) => withHeaderWords(line, words, edit, !!c.caps))}</span>;
           }
           cells.push(
@@ -638,7 +638,7 @@ export function PaperTablePart({ part, parts }: { part: "head" | "body" | "foot"
   };
   // The print of a long register: each page its own head, with its number, and the column headings again (§277).
   if (part === "body" && breaks.length > 0) {
-    const stamped = (r: PaperRow, at: number): PaperRow => ({ ...r, cells: r.cells.map((c, ci) => (c.pl ? c : { ...c, pl: `${at}:${ci}` })) });
+    const stamped = (r: PaperRow, at: number): PaperRow => ({ ...r, cells: r.cells.map((c, ci) => (c.pl ? c : { ...c, pl: c.pk ?? `${at}:${ci}` })) });
     const headings = form.body.flatMap((r, i) => (r.head ? [stamped(r, form.head.length + i)] : []));
     const drawn: DrawnRow[] = [...ownBody];
     let from = 0;

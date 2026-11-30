@@ -179,8 +179,8 @@ function columnsFor(entries: Entry[], own: number[], W: number, F: number, H: nu
   return w;
 }
 
-/** The paper's letters as they print now, smallest first. */
-function smallestPrinted(form: PaperTable): number {
+/** The paper's smallest letters as they print now (pt). */
+export function smallestPrinted(form: PaperTable): number {
   const scale = paperTablePrint(form, true).scale;
   const cells = [...form.head, ...form.body, ...form.foot].flatMap((r) => r.cells).concat(form.lines?.cells ?? []);
   let least = Infinity;
@@ -195,7 +195,8 @@ function smallestPrinted(form: PaperTable): number {
 /** Whether this company paper needs its columns measured so anyone can read it. Such a paper's Word and Excel are drawn from it. */
 export function paperNeedsReading(form: PaperTable | undefined): boolean {
   // (not a paper whose columns the owner fixed: F/PUR/03, §309)
-  return !!form?.ownWords && !form.fixedColumns && smallestPrinted(form) < READ_PT;
+  // (nor one designed in Indexing: it prints as it was set, §412)
+  return !!form?.ownWords && !form.fixedColumns && !form.designed && smallestPrinted(form) < READ_PT;
 }
 
 /** Company files that, once filled, run past the page their paper is on: downloaded as the paper is drawn (§282). */
