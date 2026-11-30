@@ -14807,3 +14807,8 @@ The owner, 27-Nov-2026: "after balanced return, add punching dated and punching 
 ## §408 F/SYS/14: Packing Quantity as tall as what is written in it (27-Nov-2026)
 
 The owner, 27-Nov-2026: "the length of this box should be according to how much is written into it . extra space should not be there". Packing Quantity is drawn one line tall (7.3 mm) and grows a line (4.7 mm) for each line written, every line starting at the same place (styles.css: a growing box's textarea indents by padding, not text-indent). PaperTable.fitGrown: the A4 fit counts the lines the growing boxes hold (qcPaperTables.ts grownBy), so blank, 5, 20 lines and the 12.12.2024 trace each print on one page.
+
+
+## §409 F/HR/13: page 3 and on as page 2 (30-Nov-2026)
+
+The owner, 30-Nov-2026: "both pages should have the exact format like the 2nd page ... the upper box and lower box should have the gap in between". Where a register's lines start on a page the paper draws itself, the continued pages repeat that page's letterhead with the gap under it, not page 1's (PaperTableSheet pageHeadRows; data-pt-again, which utils/paperPages.ts counts for where each page ends). Of the papers only F/HR/13 prints differently: F/SYS/08's two letterheads are the same.

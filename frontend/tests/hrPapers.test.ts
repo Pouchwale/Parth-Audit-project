@@ -3,6 +3,7 @@
 // Run: npm run test:unit -- hrPapers
 import { listHolds, listToggled } from "../src/data/seed/qcPaperTables";
 import { readablePaper } from "../src/engine/paperReadable";
+import { pageHeadRows } from "../src/components/records/PaperTableSheet";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -154,4 +155,16 @@ test("§292 F/HR/19: twelve location tick boxes on one list, and the Date's valu
   const word = head.at!.find((l) => l.t === "Date")!;
   const box = head.over!.find((o) => o.box === "inspectionDate")!;
   assert.ok(box.x - word.x! >= 10, "room after the word Date");
+});
+
+test("§409 F/HR/13: page 3 and on repeat page 2's letterhead, the gap over the table with it", () => {
+  const form = HR_PAPER_TABLES["hr-mobile-authorization"];
+  const own = form.body.findIndex((r) => r.pb);
+  const heading = form.body.findIndex((r) => r.head);
+  const again = pageHeadRows(form);
+  assert.equal(again.at, form.head.length + own, "page 2's own rows, by their place on the paper");
+  assert.deepEqual(again.rows, form.body.slice(own, heading));
+  assert.ok(again.rows.at(-1)!.h >= 7 && again.rows.at(-1)!.cells.every((c) => !c.t), "the gap");
+  // A register whose lines start on page 1 repeats page 1's letterhead, as before.
+  assert.equal(pageHeadRows(HR_PAPER_TABLES["hr-training-imparted"]).at, 0);
 });

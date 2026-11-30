@@ -222,7 +222,7 @@ function lineMergeOf(layout: LogSheetLayout, cells: PaperCell[], held: (col: str
 }
 
 /** A row as drawn: a register's line knows its number, and whether it is one of the paper's blank lines (pad). */
-type DrawnRow = PaperRow & { line?: number; pad?: boolean };
+type DrawnRow = PaperRow & { line?: number; pad?: boolean; again?: boolean };
 
 /** A printed line's words as compared: spaces evened, case and the paper's dash forms aside. */
 const lineWords = (s: string): string => s.replace(/[–—]/g, "-").replace(/\s+/g, " ").trim().toLowerCase();
@@ -513,6 +513,7 @@ function PaperRows({ rows, edges, parts, row0 }: { rows: DrawnRow[]; edges: numb
             className={[row.pad ? "pt-pad" : "", row.pb ? "pt-pb" : ""].filter(Boolean).join(" ") || undefined}
             aria-hidden={row.pad ? true : undefined}
             data-pt-heading={row.head ? "" : undefined}
+            data-pt-again={row.again ? "" : undefined}
             data-pt-line={row.line !== undefined ? row.line + 1 : undefined}
             style={{ "--pt-h": String(row.h) } as React.CSSProperties}
           >
@@ -536,18 +537,29 @@ function onPage(c: PaperCell, page: number, pages: number): PaperCell {
 /**
  * The rows a continued page repeats: the letterhead down to its number band and the blank strip under it, not the table that
  * follows it on the first page. A cell running down past them stops with them, or it would push the lines below out of line.
+ * Where the lines start on a page the paper draws itself, that page's letterhead is the one repeated, with the space under it:
+ * F/HR/13's page 3 had page 1's, its table straight under the box (§409). `at`: the first row's place on the paper.
  */
-function pageHeadRows(form: PaperTable): PaperRow[] {
+export function pageHeadRows(form: PaperTable): { rows: PaperRow[]; at: number } {
   const words = (c: PaperCell) => (c.at ? c.at.map((l) => l.t).join(" ") : (c.t ?? ""));
+  const band = (r: PaperRow) => r.cells.some((c) => /Format No|Page\s*No|F\/HR\/\d+/i.test(words(c)));
+  const blank = (r: PaperRow) => r.cells.every((c) => !words(c).trim() && !c.box && !c.col && !c.sentence);
+  const heading = form.body.findIndex((r) => r.head);
+  const own = form.body.slice(0, Math.max(0, heading)).reduce((at, r, i) => (r.pb ? i : at), -1);
+  if (own >= 0) {
+    const rows = form.body.slice(own, heading);
+    const last = rows.reduce((at, r, i) => (band(r) ? i : at), -1);
+    if (last >= 0 && rows.slice(last + 1).every(blank)) return { rows, at: form.head.length + own };
+  }
   let end = -1;
   form.head.forEach((r, i) => {
-    if (r.cells.some((c) => /Format No|Page\s*No|F\/HR\/\d+/i.test(words(c)))) end = i;
+    if (band(r)) end = i;
   });
   if (end < 0) end = form.head.length - 1;
   const next = form.head[end + 1];
-  if (next && next.cells.every((c) => !words(c).trim() && !c.box && !c.col && !c.sentence)) end += 1;
+  if (next && blank(next)) end += 1;
   const rows = form.head.slice(0, end + 1);
-  return rows.map((r, ri) => ({ ...r, cells: r.cells.map((c) => (c.rs && c.rs > rows.length - ri ? { ...c, rs: rows.length - ri } : c)) }));
+  return { rows: rows.map((r, ri) => ({ ...r, cells: r.cells.map((c) => (c.rs && c.rs > rows.length - ri ? { ...c, rs: rows.length - ri } : c)) })), at: 0 };
 }
 
 /** One part of the paper (its header block, its body or its foot), as a table on the paper's columns. */
@@ -575,10 +587,13 @@ export function PaperTablePart({ part, parts }: { part: "head" | "body" | "foot"
   const pages = added + ownPages + footPages;
   // Every page says its true number and how many there are: the papers' own "1 Of 1" over a second page, "1 Of 5" over a single one (§285).
   let ownPage = 1;
-  const ownBody: PaperRow[] = form.ownWords
-    ? form.body.map((r) => {
+  const again = pageHeadRows(form);
+  const ownBody: DrawnRow[] = form.ownWords
+    ? form.body.map((r, i) => {
         if (r.pb) ownPage += 1;
-        return { ...r, cells: r.cells.map((c) => onPage(c, ownPage, pages)) };
+        // (the rows a continued page repeats, for where the pages end: utils/paperPages.ts)
+        const at = form.head.length + i;
+        return { ...r, again: at >= again.at && at < again.at + again.rows.length, cells: r.cells.map((c) => onPage(c, ownPage, pages)) };
       })
     : form.body;
   let footPage = added + ownPages;
@@ -631,8 +646,8 @@ export function PaperTablePart({ part, parts }: { part: "head" | "body" | "foot"
       drawn.push(...lines.slice(from, end));
       from = end;
       if (k < breaks.length) {
-        const pageHead = pageHeadRows(form).map((r, ri): DrawnRow => {
-          const row = stamped(r, ri);
+        const pageHead = again.rows.map((r, ri): DrawnRow => {
+          const row = stamped(r, again.at + ri);
           const { pb: _own, ...rest } = row;
           return { ...rest, ...(ri === 0 ? { pb: true as const } : {}), cells: row.cells.map((c) => onPage(c, ownPages + k + 1, pages)) };
         });

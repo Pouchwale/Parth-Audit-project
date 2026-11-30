@@ -38,7 +38,9 @@ export function breaksOf(sheet: HTMLElement): number[] {
     if (/Format No|Page\s*No|F\/HR\/\d+/i.test(tr.textContent ?? "")) band = i;
   });
   if (band >= 0 && headRows[band + 1] && !(headRows[band + 1].textContent ?? "").trim()) band += 1;
-  const again = band >= 0 ? heightOf(headRows.slice(0, band + 1)) : head;
+  // (or the letterhead of the page the paper draws for its lines, with the space under it: F/HR/13, §409)
+  const ownAgain = Array.from(sheet.querySelectorAll(".paper-body tr[data-pt-again]"));
+  const again = ownAgain.length > 0 ? heightOf(ownAgain) : band >= 0 ? heightOf(headRows.slice(0, band + 1)) : head;
   const heading = heightOf(Array.from(sheet.querySelectorAll(".paper-body tr[data-pt-heading]")).filter(shown));
   const bodyTop = sheet.querySelector(".paper-body table.pt-table")?.getBoundingClientRect().top ?? lines[0].getBoundingClientRect().top;
   // (a foot that starts pages of its own keeps only its first page's rows under the last line: F/SYS/04's item 8 result, §325)
