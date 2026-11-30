@@ -352,6 +352,12 @@ function printing(id: string, dueDate: string, lines: { grade: string; pass: str
   return rec(id, "qc-inprocess-printing", dueDate, { header: { ...(layout.specimenHeader ?? {}) }, rows }, extra);
 }
 
+/** The same sheet with its shade line in the words F/QC/34 printed before §411. */
+function oldWords(r: RecordInstance): RecordInstance {
+  const data = r.data as { rows: { parameter?: unknown }[] };
+  return { ...r, data: { ...data, rows: data.rows.map((x) => (x.parameter === "SHADE / COLOUR" ? { ...x, parameter: "Shade / Colour" } : x)) } } as RecordInstance;
+}
+
 test("C1: a lot Accepted while its Leak Test reads FAIL, and an F grade marked Pass? — Yes", () => {
   const records = [
     inspection("leak-fail-accepted", "qc-inspection-pouching", day(-4), { lotStatus: "Accepted", deviationReason: "" }, { "LEAK TEST": "FAIL" }),
@@ -366,7 +372,9 @@ test("C1: a lot Accepted while its Leak Test reads FAIL, and an F grade marked P
     // F/QC/35: "Fail" on the Odour Test of an Accepted slit roll.
     inspection("odour-fail", "qc-inspection-slitting", day(-3), { lotStatus: "Accepted" }, { "ODOUR TEST": "Fail" }, { status: "Verified", verifiedBy: "Kapila Barad" }),
     // F/QC/34: "NOT OK" on the shade of an Accepted printed roll.
-    inspection("shade-not-ok", "qc-inspection-printed-film", day(-2), { lotStatus: "Accepted" }, { "Shade / Colour": "NOT OK" }),
+    inspection("shade-not-ok", "qc-inspection-printed-film", day(-2), { lotStatus: "ACCEPTED" }, { "SHADE / COLOUR": "NOT OK" }),
+    // A sheet signed before F/QC/34 took its paper's capitals (§411) is judged the same.
+    oldWords(inspection("shade-not-ok-old-words", "qc-inspection-printed-film", day(-3), { lotStatus: "Accepted" }, { "SHADE / COLOUR": "NOT OK" })),
     printing("f-passed", day(-2), [{ grade: "F", pass: "Yes" }]),
     printing("f-stopped", day(-3), [{ grade: "F", pass: "No" }]),
   ];
@@ -375,6 +383,7 @@ test("C1: a lot Accepted while its Leak Test reads FAIL, and an F grade marked P
     "c1|qc-inprocess-printing|f-passed",
     "c1|qc-inspection-pouching|leak-fail-accepted",
     "c1|qc-inspection-printed-film|shade-not-ok",
+    "c1|qc-inspection-printed-film|shade-not-ok-old-words",
     "c1|qc-inspection-slitting|odour-fail",
   ]);
   for (const i of c1) {

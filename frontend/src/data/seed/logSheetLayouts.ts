@@ -294,20 +294,6 @@ export const LOG_SHEET_LAYOUTS: Record<string, LogSheetLayout> = {
 // QA inspector's sign. "Approved by / QA Manager" on the paper is the app's
 // Verify action (verifiedBy), so it is deliberately NOT a field to type.
 
-const LOT_STATUS = ["Accepted", "Reject / Scrap", "Segregation", "Accepted on Deviation"];
-
-const inspectionFooter = (): LogHeaderField[] => [
-  { key: "lotStatus", label: "Lot Status", type: "select", options: LOT_STATUS, required: true, autoFill: { default: "Accepted" } },
-  { key: "deviationReason", label: "Reason for Deviation / Rejection / Segregation", type: "text" },
-  { key: "inspectedBy", label: "Inspected By (QA Inspector)", type: "text", required: true, autoFill: { sign: true } },
-];
-
-const inspectionColumns = (): LogColumn[] => [
-  { key: "parameter", label: "Test Parameters", type: "text", fixed: true, width: 240 },
-  { key: "specification", label: "Specification", type: "text", fixed: true, width: 220 },
-  { key: "observation", label: "Observation", type: "text", required: true, autoFill: { carryForward: true }, width: 200 },
-];
-
 const fixedParams = (list: [string, string][]) => list.map(([parameter, specification]) => ({ parameter, specification }));
 /** F/QC/36's four lot statuses, as printed across its LOT STATUS line ("REJECT / SCRAP" where the incoming records print more). */
 const SB_LAMINATION_LOT_STATUS = ["ACCEPTED", "REJECT / SCRAP", "SEGREGATION", "ACCEPTED ON DEVIATION"];
@@ -518,38 +504,65 @@ Object.assign(LOG_SHEET_LAYOUTS, {
   } satisfies LogSheetLayout,
 
   // ---- F/QC/34 — Inspection Record – Lamination Grade Printed Film (00/15.12.2024)
+  // As the owner's own Word file on his Drive (REQUIREMENTS §411), the way F/QC/35, 36 and 37 are: the header three lines of
+  // two boxes, "Date / SHIFT" one box; the lines numbered "1." to "8." in the paper's capitals; the four statuses across the
+  // LOT STATUS line; INSPECTED BY (QA INSPECTOR) and APPROVED BY (QA MANAGER) side by side; the address at the foot. The keys
+  // are the old ones, so the sheets on file read on. MACHINE NAME is blank on a new sheet, as the paper prints it.
   "qc-inspection-printed-film": {
     documentId: "qc-inspection-printed-film",
-    approvedOnVerify: true,
+    headerColumns: 2,
+    srNoFullStop: true,
     headerFields: [
-      { key: "fgCode", label: "Job Code (FG Code)", type: "text", required: true, autoFill: { carryForward: true } },
-      { key: "poNumber", label: "PO Number", type: "text", required: true, autoFill: { carryForward: true } },
-      { key: "shift", label: "Shift", type: "select", options: ["I", "II", "III"], required: true, autoFill: { default: "I" } },
+      { key: "fgCode", label: "JOB CODE (FG CODE)", type: "text", required: true, autoFill: { carryForward: true } },
+      { key: "poNumber", label: "PO NUMBER", type: "text", required: true, autoFill: { carryForward: true } },
+      // (the key is the old Shift box's: a sheet on file shows its "I", as its register writes the shift)
+      { key: "shift", label: "Date / SHIFT", type: "text", required: true, autoFill: { dueDateAndShift: "I" } },
       { key: "printedRoll", label: "Printed Roll number", type: "text", autoFill: { carryForward: true } },
-      { key: "substrate", label: "Substrate Details", type: "text", autoFill: { carryForward: true } },
-      { key: "machineName", label: "Machine Name", type: "text", autoFill: { carryForward: true, default: "Lombardi" } },
+      { key: "substrate", label: "SUBSTRATE DETAILS", type: "text", autoFill: { carryForward: true } },
+      { key: "machineName", label: "MACHINE NAME", type: "text", autoFill: { carryForward: true } },
     ],
-    columns: inspectionColumns(),
+    columns: [
+      { key: "parameter", label: "TEST PARAMETERS", type: "text", fixed: true, width: 300 },
+      { key: "specification", label: "SPECIFICATION", type: "text", fixed: true, width: 200 },
+      { key: "observation", label: "OBSERVATION", type: "text", required: true, autoFill: { carryForward: true }, width: 200 },
+    ],
+    notesAtFoot: [INCOMING_ADDRESS],
     rowMode: {
       kind: "fixedRows",
       rows: fixedParams([
-        ["Size (mm)", "As per Job card"],
-        ["Thickness of Film (µm)", "As per Job card"],
-        ["Repeat Length (mm)", "As per Job card"],
-        ["Shade / Colour", "As per Shade card / As per given Reference"],
-        ["Text Matter", "As per Shade card / As per Artwork"],
-        ["Unwinding Direction (Only for Roll form job)", "As per Job card"],
-        ["Tape Test", "PASS / FAIL"],
-        ["Odour Test", "No abnormal odour"],
+        ["SIZE (mm)", "As per Job card"],
+        ["THICKNESS OF FILM (µm)", "As per Job card"],
+        ["REPEAT LENGTH (mm)", "As per Job card"],
+        ["SHADE / COLOUR", "As per Shade card / As per given Reference"],
+        ["TEXT MATTER", "As per Shade card / As per Artwork"],
+        ["UNWINDING DIRECTION (Only for Roll form job)", "As per Job card"],
+        ["TAPE TEST", "PASS / FAIL"],
+        ["ODOUR TEST", "No abnormal odour"],
       ]),
     },
-    footerFields: inspectionFooter(),
-    specimenHeader: { fgCode: "FGP0698Z", poNumber: "88083", shift: "I", printedRoll: "I", substrate: "Matt BOPP 25 mic", machineName: "Lombardi", lotStatus: "Accepted", deviationReason: "" },
+    footerFields: [
+      {
+        key: "lotStatus",
+        label: "LOT STATUS",
+        type: "select",
+        options: SB_LAMINATION_LOT_STATUS,
+        choicesAcross: SB_LAMINATION_LOT_STATUS,
+        required: true,
+        autoFill: { default: "ACCEPTED" },
+        boxesPerLine: 1,
+      },
+      { key: "deviationReason", label: "REASON FOR DEVIATION / REJECTION / SEGREGATION", type: "text" },
+      ...signatureBoxes().map((f) => (f.key === "inspectedBy" ? { ...f, required: true } : f)),
+    ],
+    specimenHeader: { fgCode: "FGP0698Z", poNumber: "88083", shift: "18-08-2026 / I", printedRoll: "I", substrate: "Matt BOPP 25 mic", machineName: "Lombardi", lotStatus: "ACCEPTED", deviationReason: "" },
     specimenRows: [
       { observation: "H-304 W-203.2" }, { observation: "25 mic" }, { observation: "203.2" }, { observation: "OK" },
       { observation: "OK" }, { observation: "N/A" }, { observation: "Pass" }, { observation: "Pass" },
     ],
-    specimenSource: "Photographed F/QC/34 register (filled 18/8/26, shift I, Lombardi)",
+    specimenSource: "Photographed F/QC/34 register (filled 18/8/26, shift I, Lombardi); laid out as the owner's Word file on his Drive",
+    originalPages: [
+      { src: "/source/fqc34-printed-film-p1.png", caption: "F/QC/34 (00 / 15.12.2024) - Inspection Record – Lamination Grade Printed Film, the blank format from the owner's Drive" },
+    ],
   } satisfies LogSheetLayout,
 });
 

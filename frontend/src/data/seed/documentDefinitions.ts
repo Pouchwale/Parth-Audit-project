@@ -1178,7 +1178,7 @@ export const SEED_DOCUMENTS: DocumentDefinition[] = [
     id: "qc-inspection-printed-film",
     kind: "log-sheet",
     section: "In-Process & Inspection",
-    name: "Inspection Record — Lamination Grade Printed Film",
+    name: "Inspection Record – Lamination Grade Printed Film",
     formatNo: "F/QC/34",
     revisionNo: "00",
     revisionDate: "2024-12-15",
@@ -1187,7 +1187,7 @@ export const SEED_DOCUMENTS: DocumentDefinition[] = [
     frequency: "Daily",
     status: "Configured",
     description: "Printed-film inspection off the printing machine: size, film thickness, repeat length, shade, text matter, unwinding direction, tape test and odour test against job card / shade card / artwork, lot status and QA inspector sign.",
-    sourceFile: "Photographed F/QC/34 register (WhatsApp, 07-Sep-2026)",
+    sourceFile: "Photographed F/QC/34 register (WhatsApp, 07-Sep-2026); laid out as F-QC-34_Inspection record for Lamination Grade Printed Film.doc from the owner's Google Drive (REQUIREMENTS §411)",
     schedule: { type: "daily" },
   },
   {

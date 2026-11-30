@@ -14812,3 +14812,23 @@ The owner, 27-Nov-2026: "the length of this box should be according to how much 
 ## §409 F/HR/13: page 3 and on as page 2 (30-Nov-2026)
 
 The owner, 30-Nov-2026: "both pages should have the exact format like the 2nd page ... the upper box and lower box should have the gap in between". Where a register's lines start on a page the paper draws itself, the continued pages repeat that page's letterhead with the gap under it, not page 1's (PaperTableSheet pageHeadRows; data-pt-again, which utils/paperPages.ts counts for where each page ends). Of the papers only F/HR/13 prints differently: F/SYS/08's two letterheads are the same.
+
+## §411 F/QC/34 Inspection Record – Lamination Grade Printed Film, as the owner's Word file (30-Nov-2026)
+
+The owner, 30-Nov-2026: "i want to correct the qc-34 inspection record format check the word format and system format"; shown the
+draft beside his file, "Yes, put it live". Until now DCRS drew it from a photograph of a filled register. His Google Drive holds the
+paper itself: "F-QC-34_Inspection record for Lamination Grade Printed Film.doc", F/QC/34 (00 / 15.12.2024), one A4 page.
+- Drawn and printed as F/QC/35, 36 and 37 are (§86, §313, §319): the double frame, the logo and the blue title; JOB CODE (FG CODE), PO
+  NUMBER, Date / SHIFT (one box), Printed Roll number, SUBSTRATE DETAILS, MACHINE NAME; the eight lines "1." to "8." in his
+  capitals; the four lot statuses across and the REASON line; INSPECTED BY (QA INSPECTOR) and APPROVED BY (QA MANAGER); the Format
+  number line and the address. Measured off Word's own PDF of the file. Two measures are not his: OBSERVATION is 0.9 mm wider, so the
+  tables end on one right rule (§312), and TEXT MATTER's line 0.9 mm taller, where Word cuts the foot of "Artwork".
+- The Word download is his own file, filled with the record.
+- MACHINE NAME is blank on a new sheet ("Lombardi" was printed on it). Filled by the system, Date / SHIFT reads "30-11-2026 / I".
+- The keys are the old ones. Open sheets take the paper's words once (the parameters, and "Accepted" as "ACCEPTED"), with a line in
+  their history; a submitted or verified sheet keeps its words and figures, drawn on the new page. The check for a lot Accepted
+  with a failed test (C1) reads both wordings.
+- The foot writes its date 15-12-2024, as the other framed QC pages do, where his file prints 15.12.2024.
+- Files: data/seed/logSheetLayouts.ts, qcIncomingGeometry.ts, qcPageFrames.ts, originalFiles.ts, documentDefinitions.ts,
+  data/qc35WordsMigration.ts, public/originals/qc-inspection-printed-film.docx, scripts/originals. Tests: tests/qc34Paper.test.ts,
+  insights.test.ts, qcPaperReview.test.ts, qcIncomingCoaPaper.test.ts.

@@ -156,4 +156,14 @@ INCOMING_GEOMETRY["qc-inspection-slitting"] = {
   sr: 8.3, lh: 5.46, par: 0, headMore: true,
 };
 
+// F/QC/34, measured off Word's own PDF of the owner's Drive file (§411): three lines of two boxes, eight lines in the grid. Its
+// OBSERVATION is 0.9 mm wider than the paper's 52.6, so the grid ends on the other tables' right rule, as on F/QC/36 (§312); TEXT
+// MATTER's line is 0.9 mm taller than his 10.2, where Word cuts into the foot of "Artwork".
+INCOMING_GEOMETRY["qc-inspection-printed-film"] = {
+  head: { cols: [38.9, 69.1, 38.4, 40.1], rows: [7.3, 7.2, 7.4] },
+  grid: { cols: [23.1, 54.9, 55, 53.5], rows: [15.3, 9.1, 8.9, 9, 11.6, 11.1, 11.1, 9, 9] },
+  lotGap: 12.3, signGap: 4.2, signRows: [9.2, 9.2, 9.2], lotRows: [13, 12],
+  sr: 8.3, lh: 5.46, par: 0,
+};
+
 export const incomingGeometryFor = (documentId: string): IncomingGeometry | undefined => INCOMING_GEOMETRY[documentId];

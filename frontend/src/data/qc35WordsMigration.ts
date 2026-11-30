@@ -12,7 +12,13 @@ import { getLogSheetLayout } from "./seed/logSheetLayouts";
 export const QC35_WORDS_NOTE = "The paper's words: the test parameters and the lot status in the capitals F/QC/35 prints (REQUIREMENTS §313)";
 // F/QC/37 the same, from its paper of the same day (§319): "Pouch Height (mm)" becomes "POUCH HEIGHT (mm)", "Accepted" "ACCEPTED".
 export const QC37_WORDS_NOTE = "The paper's words: the test parameters and the lot status as F/QC/37 prints them (REQUIREMENTS §319)";
-const NOTES: Record<string, string> = { "qc-inspection-slitting": QC35_WORDS_NOTE, "qc-inspection-pouching": QC37_WORDS_NOTE };
+// F/QC/34 the same, from the owner's Word file (§411): "Size (mm)" becomes "SIZE (mm)", "Accepted" "ACCEPTED".
+export const QC34_WORDS_NOTE = "The paper's words: the test parameters and the lot status as F/QC/34 prints them (REQUIREMENTS §411)";
+const NOTES: Record<string, string> = {
+  "qc-inspection-slitting": QC35_WORDS_NOTE,
+  "qc-inspection-pouching": QC37_WORDS_NOTE,
+  "qc-inspection-printed-film": QC34_WORDS_NOTE,
+};
 const OPEN: ReadonlySet<string> = new Set(["Scheduled", "Due", "In Progress"]);
 const same = (a: unknown, b: string) => String(a ?? "").trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -39,7 +45,7 @@ export function inPaperWords(r: RecordInstance): LogSheetData | null {
   return changed ? { ...d, header, rows } : null;
 }
 
-/** Every open F/QC/35 and F/QC/37 sheet, once; returns how many changed. */
+/** Every open F/QC/34, F/QC/35 and F/QC/37 sheet, once; returns how many changed. */
 export function qc35SheetsInPaperWords(): number {
   const updates: RecordInstance[] = [];
   for (const r of recordRepository.snapshot()) {

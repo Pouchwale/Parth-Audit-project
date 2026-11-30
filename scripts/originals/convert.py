@@ -153,6 +153,7 @@ PICKS = [
     D("qc-utility-test-report", ["A:QC/F-QC-29 Analysis report.doc", "A:QC/F-QC-29 _ Analysis report.doc"], ref="Q:F-QC-29 Analysis report.pdf", note="Two F/QC/29 files are kept (the analysis report and the utility test report); the one matching the owner's PDF of this one is taken."),
     D("qc-minutes-of-meetings", ["A:QC/F-QC-30 MOM.doc"], note="F-QC-30 MOM.doc is the minutes of meetings, by its content (the viscosity register numbered F-QC-30 was supplied only as a photograph)."),
     D("qc-incoming-lamination-film", ["S:F-QC-33_Inspection record for Incoming Lamination Film.doc"]),
+    D("qc-inspection-printed-film", ["S:F-QC-34_Inspection record for Lamination Grade Printed Film.doc"]),
     D("qc-inspection-sb-lamination", ["S:F-QC-36_Inspection record for SB Lamination Film.doc"]),
     D("soc-flexible-packaging", ["A:QC/F-QC-38_Statement of Compliance (SOC) - Flexible packaging Pouch & Film.docx"]),
     # ---- Production

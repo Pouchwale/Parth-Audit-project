@@ -244,7 +244,7 @@ What the status words mean:
 | 55 | F-QC-31 | COA Pouch | **Not supplied yet.** |
 | 56 | F-QC-32 | Adhesive mixing ratio | **In DCRS** as `qc-adhesive-mixing` "Adhesive Mixing Ratio Record", Rev 00. Shown in the "Lamination — Quality Control" module. |
 | 57 | F-QC-33 | INSPECTION RECORD – INCOMING LAMINATION GRADE FILM | **In DCRS** as `qc-incoming-lamination-film` "Inspection Record – Incoming Lamination Grade Film", Rev 00. Sent on 02-Oct-2026 (§86). |
-| 58 | F-QC-34 | INSPECTION RECORD – LAMINATION GRADE PRINTED FILM | **In DCRS** as `qc-inspection-printed-film` "Inspection Record — Lamination Grade Printed Film", Rev 00 |
+| 58 | F-QC-34 | INSPECTION RECORD – LAMINATION GRADE PRINTED FILM | **In DCRS** as `qc-inspection-printed-film` "Inspection Record – Lamination Grade Printed Film", Rev 00 |
 | 59 | F-QC-35 | SLITTING - LAMINATION GRADE FILM | **In DCRS** as `qc-inspection-slitting` "Inspection Record — Slitting - Lamination Grade Film", Rev 00 |
 | 60 | F-QC-36 | SOLVENT BASE LAMINATION FILM | **In DCRS** as `qc-inspection-sb-lamination` "Inspection Record – Solvent Base Lamination Film", Rev 00. Sent on 02-Oct-2026 (§86). |
 | 61 | F-QC-37 | INSPECTION RECORD – POUCHING PROCESS | **In DCRS** as `qc-inspection-pouching` "Inspection Record — Pouching Process", Rev 00 |

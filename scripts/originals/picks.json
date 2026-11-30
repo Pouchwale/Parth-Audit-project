@@ -937,6 +937,18 @@
   "bytes": 101460
  },
  {
+  "id": "qc-inspection-printed-film",
+  "kind": "docx",
+  "file": "originals/qc-inspection-printed-film.docx",
+  "original": "F-QC-34_Inspection record for Lamination Grade Printed Film.doc",
+  "originalRoot": "source-documents",
+  "sheet": null,
+  "notes": "",
+  "scores": [],
+  "pages": 1,
+  "bytes": 97439
+ },
+ {
   "id": "qc-inspection-sb-lamination",
   "kind": "docx",
   "file": "originals/qc-inspection-sb-lamination.docx",
