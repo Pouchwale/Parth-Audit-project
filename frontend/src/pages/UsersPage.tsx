@@ -5,6 +5,7 @@ import { AccessSection, useAccessDocs, useAccessRules } from "../components/acce
 import { MitraSwitch } from "../components/access/MitraSwitch";
 import { BackupCard } from "../components/access/BackupCard";
 import { CustomerPortalCard } from "../components/access/CustomerPortalCard";
+import { PersonPicker } from "../components/access/PersonPicker";
 import { ACCESS_MODULES, buildAccess } from "../engine/accessRules";
 import { accountOf, lastSuperAdmin } from "../engine/accessEditing";
 import { shortSignIn, signInAddress } from "../engine/accountNames";
@@ -151,6 +152,8 @@ export function UsersPage() {
 
   // The new person, as the form stands.
   const [name, setName] = useState("");
+  // Their GP3 No., when they were picked from HR Master Data (REQUIREMENTS §414).
+  const [gp3No, setGp3No] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [newReminder, setNewReminder] = useState("");
@@ -253,6 +256,7 @@ export function UsersPage() {
   const closeAdd = () => {
     setAdding(false);
     setName("");
+    setGp3No("");
     setEmail("");
     setPassword("");
     setNewReminder("");
@@ -266,7 +270,7 @@ export function UsersPage() {
     setBusy(true);
     setError(null);
     try {
-      const res = await usersApi.create({ name: name.trim(), email: email.trim(), password, departments: everyModule ? [] : picked });
+      const res = await usersApi.create({ name: name.trim(), email: email.trim(), password, departments: everyModule ? [] : picked, gp3No });
       setUsers((list) => [...list, res.user]);
       setNote(`${res.user.name} can sign in with ${res.user.email}. Give them the password you typed: it is the one they sign in with, and only you can change it.`);
       // The reminder email given with the account, set once the account is there; refused, the account stays made.
@@ -533,6 +537,11 @@ export function UsersPage() {
                   <tr key={u.id} data-user={u.email} data-active={off ? "no" : "yes"}>
                     <td className="font-semibold notranslate" translate="no">
                       {u.name}
+                      {u.gp3No && (
+                        <span className="text-xs text-muted block" style={{ fontWeight: 400 }} data-field="user-gp3">
+                          {u.gp3No}
+                        </span>
+                      )}
                       {/* RENAME (§110): its name and its sign-in. */}
                       <button
                         type="button"
@@ -781,9 +790,32 @@ export function UsersPage() {
           }
         >
           <div className="flex flex-col gap-3" data-section="add-user">
+            <PersonPicker
+              gp3No={gp3No}
+              accounts={everyone ?? []}
+              onPick={(p) => {
+                setName(p.fullName.trim());
+                setGp3No(p.gp3No.trim());
+              }}
+              onClear={() => {
+                setName("");
+                setGp3No("");
+              }}
+            />
             <div className="field">
               <label htmlFor="new-user-name">Full name</label>
-              <input id="new-user-name" className="input" data-field="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Kapila Barad" />
+              <input
+                id="new-user-name"
+                className="input"
+                data-field="name"
+                value={name}
+                onChange={(e) => {
+                  // Another name may be another person: the GP3 No. is not left on it.
+                  setName(e.target.value);
+                  setGp3No("");
+                }}
+                placeholder="Kapila Barad"
+              />
             </div>
             <div className="field">
               <label htmlFor="new-user-email">Signs in with</label>

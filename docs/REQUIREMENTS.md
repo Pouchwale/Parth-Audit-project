@@ -14927,3 +14927,26 @@ asked which names: "Customers first". Suppliers and employees are not part of th
 
 Tests: backend/tests/customerPortal.test.ts (pages, headers, every failure, the saved copy, who may read, the key never shown),
 frontend/tests/customerNameDocs.test.ts (each box is a text box of its document, and no customer name box is missed).
+
+## §414 Add a person: picked from HR Master Data by name or GP3 ID, and the GP3 ID kept with the account (30-Nov-2026)
+
+The owner, 30-Nov-2026: "in my system can i get the same name for select as user let me know with gp3 id"; asked where:
+"When adding a user".
+
+- **Find the person** heads "Add a person" on Users & Access: a name, the start of one, or a GP3 ID ("GP3.1461", "1461"),
+  searched as the HR formats search (engine/hrMaster.ts searchPeople). Each line shows the name, GP3 No., department and
+  position. Eight are shown, and it says when there are more or nobody (components/access/PersonPicker.tsx).
+- **Picking** fills the full name and keeps the GP3 ID with the account. It makes no account and gives no access: the sign-in,
+  the first password and what they see are still the super admin's to give. Nobody signs in with a GP3 ID. Changing the
+  full name takes the GP3 ID off, as it may be another person; "Choose someone else" clears both. A name can still be typed
+  for somebody not on the sheet, and a person without a GP3 No. on it can be picked: the account then has none.
+- **One account a person.** Somebody whose GP3 ID already has an account, a removed one included, cannot be picked, and the
+  line says whose it is. The server refuses it too, however the number is written (engine/accountGp3.ts, which compares as HR
+  Master Data does). Accounts with no GP3 ID never clash, so this cannot see an account made before, or by hand.
+- **Kept** in users.gp3_no, empty for every account made before. It is shown under the name on Users & Access, sent only with
+  the super admin's account answers, and never with the person's own sign-in. Renaming an account leaves it. It cannot yet
+  be added to, or changed on, an account already made.
+- **The names are HR Master Data's, not the GP3 portal's.** Employees are not read from the portal yet.
+
+Tests: frontend/tests/accountGp3.test.ts (compared as HR Master Data compares, what is kept, every number on the staff sheet,
+one account a person).

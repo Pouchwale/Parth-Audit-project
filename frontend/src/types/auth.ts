@@ -34,4 +34,6 @@ export interface ManagedUser extends AuthUser {
   signInGivenUp?: string | null;
   /** The sign-ins it had before it was renamed. */
   formerSignIns?: string[];
+  /** The person's GP3 No., when they were picked from HR Master Data (REQUIREMENTS §414). */
+  gp3No?: string;
 }

@@ -102,6 +102,8 @@ export interface ManagedAccount {
   signInGivenUp: string | null;
   /** The sign-ins it had before it was renamed. */
   formerSignIns: string[];
+  /** The person's GP3 No. (§414); "" when the account has none. */
+  gp3No: string;
 }
 
 const splitCodes = (value: unknown): string[] =>
@@ -127,6 +129,7 @@ export function managedAccount(row: UserRow, nameOf: (id: string) => string | nu
     removedBy: row.removed_at && row.removed_by ? (nameOf(row.removed_by) ?? null) : null,
     signInGivenUp: releasedFrom(row.email),
     formerSignIns: formerSignIns(row),
+    gp3No: row.gp3_no ?? "",
   };
 }
 

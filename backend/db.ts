@@ -56,6 +56,8 @@ export interface UserRow {
   active_before_removal?: boolean | null;
   /** The sign-ins it had before it was renamed, one a line (§110): never made again by the seeding. */
   former_emails?: string;
+  /** The person's GP3 No. on HR Master Data (§414); "" when the account was made without one. */
+  gp3_no?: string;
 }
 
 let pool: pg.Pool | null = null;
@@ -256,6 +258,10 @@ const SCHEMA = `
   ALTER TABLE users ADD COLUMN IF NOT EXISTS removed_by TEXT;
   ALTER TABLE users ADD COLUMN IF NOT EXISTS active_before_removal BOOLEAN;
   ALTER TABLE users ADD COLUMN IF NOT EXISTS former_emails TEXT NOT NULL DEFAULT '';
+
+  -- THE PERSON'S GP3 NO. (REQUIREMENTS §414), taken from HR Master Data when the account is made; empty for every
+  -- account already there. It says whose account it is: nobody signs in with it, and it opens nothing.
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS gp3_no TEXT NOT NULL DEFAULT '';
 
   -- Single row (id is always 1): the last date the browser's reminder digest
   -- email went out. RETIRED on 25-Oct-2026: the server's own reminder emails
@@ -640,12 +646,13 @@ export async function createStaffUser(u: {
   password_hash: string;
   created_at: string;
   departments: string;
+  gp3_no?: string;
 }): Promise<UserRow | null> {
   try {
     const { rows } = await database().query<UserRow>(
-      `INSERT INTO users (id, name, email, password_hash, role, created_at, departments, must_change_password)
-       VALUES ($1, $2, $3, $4, 'staff', $5, $6, false) RETURNING *`,
-      [u.id, u.name, u.email, u.password_hash, u.created_at, u.departments]
+      `INSERT INTO users (id, name, email, password_hash, role, created_at, departments, must_change_password, gp3_no)
+       VALUES ($1, $2, $3, $4, 'staff', $5, $6, false, $7) RETURNING *`,
+      [u.id, u.name, u.email, u.password_hash, u.created_at, u.departments, u.gp3_no ?? ""]
     );
     return rows[0] ?? null;
   } catch (err) {

@@ -259,7 +259,7 @@ export const usersApi = {
   // THE ADMINISTRATOR'S OWN (REQUIREMENTS §66) — every one of them refused by
   // the server for anybody else, whatever the screen shows (backend/index.ts
   // requireAdmin). A password is sent to be stored and never comes back.
-  create: (person: { name: string; email: string; password: string; departments: string[] }) => api.post<{ user: ManagedUser }>("/users", person),
+  create: (person: { name: string; email: string; password: string; departments: string[]; gp3No?: string }) => api.post<{ user: ManagedUser }>("/users", person),
   resetPassword: (userId: string, password: string) => api.post<{ ok: true }>(`/users/${encodeURIComponent(userId)}/password`, { password }),
   setActive: (userId: string, active: boolean) => api.post<{ user: ManagedUser }>(`/users/${encodeURIComponent(userId)}/active`, { active }),
   // Anybody signed in may read this one (REQUIREMENTS §64): every account for

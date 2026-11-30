@@ -56,6 +56,7 @@ import { createDatabaseAgreementStore, registerAgreementRoutes } from "./supplie
 import { createDatabaseDriveStore, registerDriveRoutes } from "./supplierDrive.ts";
 import { createDatabaseCustomerCopyStore, registerCustomerPortalRoutes } from "./customerPortal.ts";
 import { CUSTOMER_NAME_DOC_IDS } from "../frontend/src/engine/customerNameDocs.ts";
+import { accountWithGp3, readAccountGp3 } from "../frontend/src/engine/accountGp3.ts";
 import { holdsPurchaseMaster, writesPurchaseMaster } from "./accessLevels.ts";
 import { accessViewOf } from "./accessStore.ts";
 import { registerActivityArchiveRoutes } from "./archiveRoutes.ts";
@@ -572,6 +573,11 @@ app.post("/api/users", requireAdmin, async (req: Request, res: Response): Promis
     res.status(400).json({ error: departments.error });
     return;
   }
+  const gp3No = readAccountGp3((req.body ?? {}).gp3No);
+  if (gp3No === null) {
+    res.status(400).json({ error: "That GP3 ID cannot be used: choose the person again." });
+    return;
+  }
   // Normalised exactly as signing in normalises it, so the same person cannot be
   // given two accounts by typing their address in different case.
   const normalizedEmail = email.trim().toLowerCase();
@@ -591,6 +597,15 @@ app.post("/api/users", requireAdmin, async (req: Request, res: Response): Promis
     res.status(409).json({ error: "An account with that sign-in address already exists." });
     return;
   }
+  // One account a person (REQUIREMENTS §414): a removed one is brought back rather than made twice.
+  const same = accountWithGp3(gp3No, await listAllUsers(), (u) => u.gp3_no);
+  if (same) {
+    res.status(409).json({
+      error: same.removed_at ? `GP3 ID ${gp3No} has a removed account (${same.name}): bring that one back.` : `GP3 ID ${gp3No} already has an account: ${same.name}.`,
+      code: "gp3-has-account",
+    });
+    return;
+  }
   const row = await createStaffUser({
     id: crypto.randomUUID(),
     name: name.trim(),
@@ -598,6 +613,7 @@ app.post("/api/users", requireAdmin, async (req: Request, res: Response): Promis
     password_hash: await hashPassword(password),
     created_at: new Date().toISOString(),
     departments: departments.codes.join(","),
+    gp3_no: gp3No,
   });
   if (!row) {
     res.status(409).json({ error: "An account with that sign-in address already exists." });
@@ -606,7 +622,7 @@ app.post("/api/users", requireAdmin, async (req: Request, res: Response): Promis
   const made = toPublicUser(row);
   // The password is never written down — not here, not in the log.
   logActivity(req, (req as AuthedRequest).user, "Account created by the administrator", `${made.name} <${made.email}>`, made.departments.length ? `Departments: ${made.departments.join(", ")}` : "Every department");
-  res.status(201).json({ user: { ...made, createdAt: row.created_at, mustChangePassword: false, active: true, lastSignIn: null } });
+  res.status(201).json({ user: { ...made, createdAt: row.created_at, mustChangePassword: false, active: true, lastSignIn: null, gp3No: row.gp3_no ?? "" } });
 });
 
 // A TEST ACCOUNT DELETED WHEN ITS CHECK IS DONE (REQUIREMENTS §206): gone altogether - not switched off as Remove does -
