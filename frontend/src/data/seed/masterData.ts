@@ -252,6 +252,7 @@ export const SEED_MASTER_DATA: MasterData = {
     "qc-viscosity": "QC Tester",
     "qc-adhesive-mixing": "QC Tester",
     "qc-temperature": "QC Tester",
+    "qc-curing-time": "QC Tester",
     "prd-process-parameter": "Lamination Operator",
     "prd-alc-production": "Lamination Operator",
     // The Production formats of 06-Oct-2026 (REQUIREMENTS §91) are the pouch

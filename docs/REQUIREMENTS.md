@@ -14813,6 +14813,29 @@ The owner, 27-Nov-2026: "the length of this box should be according to how much 
 
 The owner, 30-Nov-2026: "both pages should have the exact format like the 2nd page ... the upper box and lower box should have the gap in between". Where a register's lines start on a page the paper draws itself, the continued pages repeat that page's letterhead with the gap under it, not page 1's (PaperTableSheet pageHeadRows; data-pt-again, which utils/paperPages.ts counts for where each page ends). Of the papers only F/HR/13 prints differently: F/SYS/08's two letterheads are the same.
 
+## §410 F-QC-41 SB Laminates - Curing Time Duration Monitoring Record, added from the owner's Drive and drawn as his sheet (30-Nov-2026)
+
+The owner, 30-Nov-2026: "check the qc-41 format which is in drive name as F-QC-41 - Discard - 24.06.25 and check the system
+there is no format check and add this format perfectly". It was not in DCRS: the Master List (F/SYS/02) marks the number
+obsolete, so it had been left out. Added on his word; the Master List's line is unchanged, for him to settle.
+- Kept in Lamination - Quality Control with F-QC-30, F-QC-32 and F-QC-40.C, and so listed on QC Records; Ankur Raval answers
+  for it (the owner's own table of 7-Oct-2026 names QC-41). As Required: a sheet is started with New.
+- Drawn as his workbook's sheet "QC 41" (F-QC-41, 00/28.02.25): his logo (F-QC-32's picture), the title, the recommended
+  temperature (60 C +/- 2 C) and curing time (20 to 28 hours), his fourteen headings and 35 lines in his heavy frame, one A4
+  landscape page; lines past 35 go on a second page under the same headings. Every printed word can be typed over (§275).
+  His first sentence and "CURING TIME DURATION" are in one cell kept apart by spaces that Excel breaks mid-sentence; here
+  each is on its own line. His lines of three heights are all one height.
+- A new record is blank and nothing is filled by the system. FG CODE, IN TIME, IN - DATE and NO. OF ROLL -IN are asked for at
+  Submit; the OUT boxes are not. No filled sheet was supplied: Demo Mode's one line is made up, named SAMPLE, and unsigned.
+- The two SIGN columns print as his and are named IN SIGN and OUT SIGN in the history and for Mitra.
+- Excel downloads as his own workbook: one page wide and as long as its lines (one page tall counted the repeated headings
+  twice and shrank the sheet), and no print area (one ending at row 38 left lines past 35 off the paper). Word is drawn as
+  the print: the logo is in a cell of its own, or its description printed as words beside the title; its rows at 0.95 of
+  their height (paperTableExport.ts DRAWN_ROW_FIT), or Word adds a blank second page.
+- For the owner: his paper says 60 C +/- 2 C, F-QC-40.C (hot room) says 45 C +/- 2 C.
+- Files: data/seed/qcCuringTime410.ts, public/originals/qc-curing-time.xlsx and where a format is listed. Tests:
+  frontend/tests/qcCuringTime410.test.ts.
+
 ## §411 F/QC/34 Inspection Record – Lamination Grade Printed Film, as the owner's Word file (30-Nov-2026)
 
 The owner, 30-Nov-2026: "i want to correct the qc-34 inspection record format check the word format and system format"; shown the

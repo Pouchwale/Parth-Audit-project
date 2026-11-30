@@ -327,6 +327,11 @@ export const DOC_KEYWORDS: { id: string; aliases: string[] }[] = [
     ],
   },
   { id: "qc-temperature-sleeve", aliases: ["temperature monitoring", "sleeve division temperature", "sleeve division temperature monitoring", "sleeve temperature"] },
+  // F-QC-41 (REQUIREMENTS §410).
+  {
+    id: "qc-curing-time",
+    aliases: ["sb laminates - curing time duration monitoring record", "curing time duration monitoring record", "curing time monitoring record", "curing time duration", "curing time", "f-qc-41"],
+  },
   // F/QC/42 (REQUIREMENTS §341).
   { id: "qc-portable-items", aliases: ["list of portable items & its monitoring record", "list of portable items", "portable items", "portable item", "f/qc/42"] },
   // THE PRODUCTION MODULE (REQUIREMENTS §91). Each format is found by its whole name, so a name typed in full beats

@@ -304,7 +304,7 @@ const DRAWN_COLUMN_SHIFT: Record<string, number[]> = {
  * stand at 0.48 of it); the table in the middle of the page's width, in Word and in Excel, as the print sets it.
  */
 // F/MKT/02 too (the owner, 26-Nov-2026: "give the exact format of in word and also in the excel the format is getting ruined").
-const AS_PRINTED: ReadonlySet<string> = new Set(["mnt-lux-level", "mkt-feedback-analysis"]);
+const AS_PRINTED: ReadonlySet<string> = new Set(["mnt-lux-level", "mkt-feedback-analysis", "qc-curing-time"]);
 
 /**
  * Papers whose letters Excel sets a little smaller than the print, where Excel's wider Calibri broke a word in a narrow column:
@@ -312,9 +312,15 @@ const AS_PRINTED: ReadonlySet<string> = new Set(["mnt-lux-level", "mkt-feedback-
  */
 const EXCEL_LETTERS: Record<string, number> = { "sys-mock-recall": 0.88 };
 
+/**
+ * The share of its printed height a row of such a paper takes in Word: each ruled line adds its own thickness there, and
+ * F-QC-41's 38 rows pushed Word's closing line onto a blank second page (§410).
+ */
+const DRAWN_ROW_FIT: Record<string, number> = { "qc-curing-time": 0.95 };
+
 /** Word's room inside each cell of such a paper (twentieths of a point), so the headings stay whole. */
 // (F/MKT/02: "5 Excellent" and "Conclusion :" broke in Word's wider room, §388)
-const DRAWN_CELL_PAD: Record<string, number> = { "hr-psc-survey": 40, "mkt-feedback-analysis": 40 };
+const DRAWN_CELL_PAD: Record<string, number> = { "hr-psc-survey": 40, "mkt-feedback-analysis": 40, "qc-curing-time": 30 };
 
 function drawnWords(td: HTMLTableCellElement, read: (el: Element) => Cell): Cell {
   if (td.querySelector(":scope > .pt-over, .pt-pick")) return { text: wordsInPlace(td, read) };
@@ -498,7 +504,7 @@ export function paperDrawnBlocks(documentId: string, kind: "xlsx" | "docx", root
   });
   const wordWidths = widthsMm.map((mm) => Math.round(mm * scale * MM_PT * 100) / 100);
   const asPrinted = AS_PRINTED.has(documentId);
-  const rowFit = form.flows || asPrinted ? 1 : 0.48;
+  const rowFit = DRAWN_ROW_FIT[documentId] ?? (form.flows || asPrinted ? 1 : 0.48);
   const centredIndent = asPrinted ? Math.max(0, Math.round(((roomPt - wordWidths.reduce((a, b) => a + b, 0)) / 2) * 100) / 100) : 0;
   return starts.map((from, n) => ({
     kind: "paper" as const,

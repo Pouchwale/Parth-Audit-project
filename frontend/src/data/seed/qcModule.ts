@@ -21,8 +21,9 @@ import { QC_SECTIONS, SEED_DOCUMENTS } from "./documentDefinitions";
 // at the end under the module that keeps them, so that nothing of the
 // department's is missing from this page:
 //
-//   Lamination — Quality Control   F-QC-30 viscosity, F-QC-32 adhesive mixing
-//                                  and F-QC-40.C hot room temperature, kept
+//   Lamination — Quality Control   F-QC-30 viscosity, F-QC-32 adhesive mixing,
+//                                  F-QC-40.C hot room temperature and F-QC-41
+//                                  curing time (REQUIREMENTS §410), kept
 //                                  with the lamination line's own paperwork
 //   Quality — Compliance           the two Statements of Compliance, F/QC-09
 //                                  for pressure labels and F/QC-38 for
@@ -39,7 +40,7 @@ export const QC_COMPLIANCE_MODULE = "Quality — Compliance";
 export const QC_OTHER_GROUP_TITLE = "Other Quality Control Records";
 
 /** QC's own log sheets that the Lamination module keeps (§51). */
-export const QC_LAMINATION_DOCUMENT_IDS: readonly string[] = ["qc-viscosity", "qc-adhesive-mixing", "qc-temperature"];
+export const QC_LAMINATION_DOCUMENT_IDS: readonly string[] = ["qc-viscosity", "qc-adhesive-mixing", "qc-temperature", "qc-curing-time"];
 
 /** QC's Statements of Compliance, F/QC-09 and F/QC-38 (§28) and F/QC-10 (§111 part 8), read on their own page. */
 export const QC_COMPLIANCE_DOCUMENT_IDS: readonly string[] = ["soc-labels", "soc-flexible-packaging", "soc-shrink-sleeves"];

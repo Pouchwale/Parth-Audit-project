@@ -178,6 +178,7 @@ const EXPECTED: Record<string, string> = {
   "soc-flexible-packaging":           "",  // F/QC-38 (reference: filled by nobody)
   "qc-paper-core":                    "Kapila",  // F/QC/04
   "qc-temperature":                   "Ankur",  // F-QC-40.C
+  "qc-curing-time":                   "Ankur",  // F-QC-41 (§410)
   "qc-temperature-humidity":          "Zala",  // F-QC-40.A
   "qc-temperature-sleeve":            "Zala",  // F-QC-40.B
   "qc-portable-items":                "Kapila",  // F/QC/42 (§341)

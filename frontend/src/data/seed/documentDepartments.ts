@@ -87,6 +87,7 @@ export const DOCUMENT_DEPARTMENTS: Record<string, string> = {
   "qc-viscosity": "QC", // F-QC-30
   "qc-adhesive-mixing": "QC", // F-QC-32
   "qc-temperature": "QC", // F-QC-40.C
+  "qc-curing-time": "QC", // F-QC-41 (REQUIREMENTS §410)
   "qc-inspection-pouching": "QC", // F/QC/37
   "qc-inspection-sb-lamination": "QC", // F/QC/36 (REQUIREMENTS §86)
   "qc-inspection-slitting": "QC", // F/QC/35

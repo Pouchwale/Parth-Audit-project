@@ -70,7 +70,7 @@ record, F-PRD-16 Production issues Analysis.
 
 **To confirm, not to send:** F-QC-15 "Area Line Clearance format": DCRS holds two Gujarati line clearance checklists
 that print no number; are they this format? F-MKT-06 "Complaint Acknowledgement form" is in DCRS as the paper's own
-QA-CAF-00 (CAPA module). F-QC-41 "Curing time monitoring record" is marked obsolete on the list and is not wanted.
+QA-CAF-00 (CAPA module). F-QC-41 "Curing time monitoring record" is marked obsolete on the list; the owner had it added on 30-Nov-2026 (§410).
 
 ## In short
 
@@ -253,7 +253,7 @@ What the status words mean:
 | 64 | F-QC-40. A | Temperature Monitoring record - Printing machine, Ink kitchen, Ware house | **In DCRS** as `qc-temperature-humidity` "Temperature & Humidity Monitoring Record — Printing, Ink Kitchen & Ware House", Rev 02 of 01.07.2026 (the workbook's revision; its note "Humidity also mentioned"), supplied 14-Oct-2026 (§111 part 8). |
 | 65 | F-QC-40. B | Temperature Monitoring record - Sleeve Division | **In DCRS** as `qc-temperature-sleeve` "Temperature Monitoring Record — Sleeve Division", Rev 00, supplied 14-Oct-2026 (§111 part 8). |
 | 66 | F-QC-40. C | Temperature Monitoring record - Hotroom | **In DCRS** as `qc-temperature` "Temperature Monitoring Record — Hot Room", Rev 00. Shown in the "Lamination — Quality Control" module. |
-| 67 | F-QC-41 | Curing time monitoring record | **Obsolete on the list.** The list prints "Obsolate-24.06.25" (the workbook says "Obsolate on 25.06.25"). Not in DCRS, and nothing to ask for. |
+| 67 | F-QC-41 | Curing time monitoring record | **Obsolete on the list.** The list prints "Obsolate-24.06.25" (the workbook says "Obsolate on 25.06.25"). Added on the owner's word of 30-Nov-2026 as `qc-curing-time` (REQUIREMENTS §410); the list's line is still his to settle. |
 | 99 | QA-PRO-FL-CCT-01 | Camera Challenge Test | **In DCRS** as `qc-camera-challenge-test` "Defect Detection System Camera Challenge Test", Rev 00. The list prints it after the Production formats and its number has no department code; DCRS files it under Quality Control. |
 
 ### Quality Assurance (QA)

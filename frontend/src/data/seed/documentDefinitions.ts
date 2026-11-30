@@ -775,6 +775,23 @@ export const SEED_DOCUMENTS: DocumentDefinition[] = [
     sourceFile: "WhatsApp Image 2026-09-07 at 2.15.19 PM (1).jpeg (photographed F-QC-40.C register)",
     schedule: { type: "daily" },
   },
+  {
+    id: "qc-curing-time",
+    kind: "log-sheet",
+    // From the owner's Drive, on his word of 30-Nov-2026 (REQUIREMENTS §410); the Master List marks the number obsolete.
+    name: "SB Laminates - Curing Time Duration Monitoring Record",
+    formatNo: "F-QC-41",
+    revisionNo: "00",
+    revisionDate: "2025-02-28",
+    department: "Quality Control",
+    module: "Lamination — Quality Control",
+    frequency: "As Required",
+    status: "Configured",
+    description:
+      "The rolls of SB laminate put in to cure and taken out, a line per entry: the FG code, PO number and L-1 or L-2, the time, date, number of rolls and sign in, the same out, a remark and who verified it. Recommended temperature 60 °C ± 2 °C, curing time 20 to 28 hours.",
+    sourceFile: "F-QC-41 - Discard - 24.06.25.xlsx (the owner's Google Drive), F-QC-41 (00/28.02.25)",
+    schedule: { type: "as-required" },
+  },
 
   // ---------------------------------------------------------------------
   // Production (REQUIREMENTS §91). The module was the lamination production

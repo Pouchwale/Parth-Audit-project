@@ -2710,5 +2710,16 @@
   "notes": "The owner's workbook from his Google Drive (BRCGS 25-26 / Formats); printed as F/PRD/30, the Master List's number (the workbook prints F/PRD/31), on A4 portrait one page wide, the Batch / Mix ID column narrowed (§332).",
   "scores": [],
   "bytes": 7582
+ },
+ {
+  "id": "qc-curing-time",
+  "kind": "xlsx",
+  "file": "originals/qc-curing-time.xlsx",
+  "original": "F-QC-41 - Discard - 24.06.25.xlsx",
+  "originalRoot": "source-documents",
+  "sheet": "QC 41",
+  "notes": "The owner's workbook from his Google Drive; its one sheet with a form on it, set on one A4 landscape page (the file sets no page), its lines all his 18.95 pt and CURING TIME DURATION begun on its own line, two smaller copies of the logo under the one seen taken out (§410).",
+  "scores": [],
+  "bytes": 76119
  }
 ]
