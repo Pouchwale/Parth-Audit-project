@@ -4,6 +4,7 @@ import { accessApi, ApiError, emailApi, usersApi, type EmailSettingsAnswer, type
 import { AccessSection, useAccessDocs, useAccessRules } from "../components/access/AccessSection";
 import { MitraSwitch } from "../components/access/MitraSwitch";
 import { BackupCard } from "../components/access/BackupCard";
+import { CustomerPortalCard } from "../components/access/CustomerPortalCard";
 import { ACCESS_MODULES, buildAccess } from "../engine/accessRules";
 import { accountOf, lastSuperAdmin } from "../engine/accessEditing";
 import { shortSignIn, signInAddress } from "../engine/accountNames";
@@ -734,6 +735,12 @@ export function UsersPage() {
       {isAdmin && (
         <div className="mt-4">
           <MitraSwitch />
+        </div>
+      )}
+
+      {isAdmin && (
+        <div className="mt-4">
+          <CustomerPortalCard />
         </div>
       )}
 

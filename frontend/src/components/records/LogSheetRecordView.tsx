@@ -65,6 +65,8 @@ import {
   type PmRowActuals,
 } from "../../engine/pmSchedule";
 import { EquipmentFetch, EquipmentMachineList } from "./EquipmentFetch";
+import { CustomerNameList } from "./CustomerNames";
+import { customerNameLists } from "../../engine/customerNameDocs";
 import { SUPPLIER_NAMES_LIST, SupplierFetch, SupplierNameList } from "./SupplierFetch";
 import { SupplierFormImport } from "./SupplierFormImport";
 import { SupplierAgreementCard } from "./SupplierAgreementCard";
@@ -138,7 +140,7 @@ export function LogSheetRecordView({
   record,
   editable,
   onChange,
-  lists,
+  lists: pageLists,
   header,
   asPlainTwin,
 }: {
@@ -164,6 +166,10 @@ export function LogSheetRecordView({
   // record holds is untouched either way.
   // A QC paper printed in Gujarati reads as issued in every language (REQUIREMENTS §111): its own words are its Gujarati.
   const { lang: chosenLang, version, currentUser } = useAppStore();
+  // The customer boxes offer the GP3 portal's names (engine/customerNameDocs.ts).
+  const customerLists = React.useMemo(() => customerNameLists(doc.id), [doc.id]);
+  const lists = React.useMemo(() => (customerLists ? { ...customerLists, ...pageLists } : pageLists), [customerLists, pageLists]);
+  const customerNames = editable && customerLists && !asPlainTwin ? <CustomerNameList /> : null;
   const lang = sheetLanguage(doc.id, chosenLang);
   // The layout THIS RECORD was filled on: the format as it stands, or — for a
   // page kept on a revision the format has since replaced — that revision's
@@ -1348,6 +1354,7 @@ export function LogSheetRecordView({
             ))}
           </datalist>
         )}
+        {customerNames}
         <datalist id="log-sheet-employees">
           {employees.map((e) => (
             <option key={e.id} value={e.name} />
@@ -1801,6 +1808,7 @@ export function LogSheetRecordView({
       {fetching && <HrMasterPeopleList />}
       {eqFetching && <EquipmentMachineList />}
       {supFetching && <SupplierNameList />}
+      {customerNames}
       <datalist id="log-sheet-employees">
         {employees.map((e) => (
           <option key={e.id} value={e.name} />

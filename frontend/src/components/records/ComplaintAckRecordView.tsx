@@ -16,6 +16,7 @@ import { COMPANY } from "../../data/seed/masterData";
 import { imageFileToDataUrl } from "../../utils/image";
 import { generateId } from "../../utils/id";
 import { FormField as Field } from "./FormField";
+import { CustomerNamePicker } from "./CustomerNames";
 import { FG_CODE_EXAMPLE, fgCodeRule } from "../../engine/documentFormats";
 import { bindProps, complaintAckBind } from "../../engine/roundTrip/bindingsFor";
 
@@ -182,6 +183,7 @@ export function ComplaintAckRecordView({
             <tr>
               <td>
                 <Field {...f("customerName")} kind="long" />
+                {editable && <CustomerNamePicker onPick={(name) => set({ customerName: name })} />}
               </td>
               <td>
                 <Field {...f("fgCode")} placeholder={FG_CODE_EXAMPLE} normalise={FG_RULE.normalise} problem={FG_RULE.problem} />

@@ -47,6 +47,8 @@ import { useT } from "../i18n";
 import { bindProps, checklistBind, type ChecklistHeaderKey } from "../engine/roundTrip/bindingsFor";
 import { waitsUntil } from "../engine/notBeforeDay";
 import { OwnPaperSheet } from "../components/records/OwnPaperSheet";
+import { CustomerNameList } from "../components/records/CustomerNames";
+import { customerNameLists } from "../engine/customerNameDocs";
 import { complaintChecklistPaper } from "../data/seed/capaPapers355";
 import { PLAIN_TWIN_ATTR, registerPaperTwin } from "../utils/paperTwin";
 
@@ -602,6 +604,7 @@ export function ComplaintChecklistPage({ recordId }: { recordId: string }) {
           className={`input input-sm${says ? " error" : ""}`}
           data-field={k}
           {...bindProps(checklistBind.header(k))}
+          list={customerNameLists(doc.id)?.[k]}
           placeholder={rule ? rule.example : undefined}
           title={says}
           disabled={!editable}
@@ -855,6 +858,7 @@ export function ComplaintChecklistPage({ recordId }: { recordId: string }) {
 
       {/* The document itself — the part that prints (utils/print.ts): the owner's own paper, his three pages (§372). */}
       <div data-print-doc data-bind-record={record.id} data-format-id={doc.id} data-format-asof={formulaTimeOf(record)}>
+        {editable && <CustomerNameList />}
         <OwnPaperSheet
           form={complaintChecklistPaper(data.sections)}
           documentId={doc.id}

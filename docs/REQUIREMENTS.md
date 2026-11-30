@@ -14897,3 +14897,33 @@ Text do.
 Files: indexing/pageLayout.ts (what is kept, every change, what may be saved, the list of changes), pageVariants.ts,
 PageDesigner.tsx, indexActions.ts, indexState.ts; qcPaperTables.ts paperTableFor(id, asOf) over issuedPaperFor. Tests:
 indexing/tests/pageLayout.test.ts (every page opens as it is; every row of every page put in, taken off, split and joined).
+
+## §413 Customer names from the GP3 master portal, offered in the customer boxes (30-Nov-2026)
+
+The owner, 30-Nov-2026: "i want the name should come from the gp3 master portel ... i will add the api key in env file";
+asked which names: "Customers first". Suppliers and employees are not part of this, and sign-in has not changed.
+
+- **Offered, never filled in.** A customer box offers the portal's names as a person types. Any other name can still be typed,
+  nothing is written by itself, a box that carries the last record's customer still does, and no record already filled in changes.
+- **Where:** F/QC/06, F/QC/07, the pouching inspection, the obsolete artwork register, the minutes of meetings, the seven area
+  line clearance reports (previous and new customer), the seaming, cutting and rewinding logbooks, the ink formulation record
+  (party name), container stuffing, the mock recall, the backward and forward traces, and the two customer complaint records
+  (22 documents, frontend/src/engine/customerNameDocs.ts). The complaint acknowledgement's box is of several lines and cannot
+  offer a list, so a "Pick a customer" box under it, on the screen only, does. F/MKT/01 offers none (§322: filled in by hand).
+- **The key stays on the server.** Only backend/customerPortal.ts calls the portal: GET /customers, 500 at a time until a page
+  is shorter, with X-API-Key and X-App-Code. https only, and no redirect is followed. The key and the portal's own words are
+  never in an answer, an error or a log line. Only the names are kept.
+- **When the portal is down, slow (15 seconds a page), refuses the key, or sends something else or nothing,** the names last
+  read are still offered. They are in the database (portal_customer_names), so they outlive a restart. A new list is saved
+  only when every page was read. Before the first good read the boxes are typed in as before. Nobody waits for the portal:
+  opening a customer record reads it again in the background when the names are 6 hours old, or 10 minutes after a failure.
+- **Who:** the names go to whoever may see one of the 22 documents. Users & Access has a card for the super admin: how many
+  names, when they were read and from which field, what went wrong, and "Read the names now" (in the activity log).
+- **Settings** in backend/.env, then a restart: MASTER_URL, MASTER_API_KEY, MASTER_APP_CODE (also read without their
+  underscores, as in the owner's sample). The sample does not say which field holds the name: customerName, customer_name,
+  companyName, company_name and name are looked for in that order, and MASTER_CUSTOMER_NAME_FIELD names any other.
+- **The real portal has not been tried.** All of this was checked against a fake portal on this computer: the real one's
+  address, key, permissions and fields are still to be tried.
+
+Tests: backend/tests/customerPortal.test.ts (pages, headers, every failure, the saved copy, who may read, the key never shown),
+frontend/tests/customerNameDocs.test.ts (each box is a text box of its document, and no customer name box is missed).

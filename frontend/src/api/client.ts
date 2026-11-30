@@ -823,6 +823,23 @@ export const backupApi = {
   remove: (name: string) => api.del<BackupStatus>(`/backup/files/${encodeURIComponent(name)}`),
 };
 
+// THE CUSTOMER NAMES FROM THE GP3 MASTER PORTAL (backend/customerPortal.ts), from this system's own server.
+export interface CustomerPortalStatus {
+  configured: boolean;
+  reading: boolean;
+  count: number;
+  field: string | null;
+  lastGoodAt: string | null;
+  lastTriedAt: string | null;
+  problem: string | null;
+}
+
+export const customerPortalApi = {
+  names: () => api.get<{ names: string[] }>("/portal/customers"),
+  status: () => api.get<CustomerPortalStatus>("/portal/customers/status"),
+  refresh: () => api.post<CustomerPortalStatus>("/portal/customers/refresh", {}),
+};
+
 // EACH PERSON'S NOTIFICATIONS (REQUIREMENTS §97): the ledger the server keeps, worded in the language asked. Every
 // answer is the caller's own; the bell asks for 20, the Notifications page a page at a time.
 export interface NotificationItem {

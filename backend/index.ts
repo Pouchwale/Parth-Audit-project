@@ -54,6 +54,8 @@ import { readCv, CvReadError, CV_MAX_BYTES } from "./cvExtract.ts";
 import { readSupplierForm, SUPPLIER_FORM_MAX_BYTES } from "./supplierFormExtract.ts";
 import { createDatabaseAgreementStore, registerAgreementRoutes } from "./supplierAgreements.ts";
 import { createDatabaseDriveStore, registerDriveRoutes } from "./supplierDrive.ts";
+import { createDatabaseCustomerCopyStore, registerCustomerPortalRoutes } from "./customerPortal.ts";
+import { CUSTOMER_NAME_DOC_IDS } from "../frontend/src/engine/customerNameDocs.ts";
 import { holdsPurchaseMaster, writesPurchaseMaster } from "./accessLevels.ts";
 import { accessViewOf } from "./accessStore.ts";
 import { registerActivityArchiveRoutes } from "./archiveRoutes.ts";
@@ -1536,6 +1538,19 @@ registerDriveRoutes(app, {
     const useAssistant = mitra && process.env.CV_READ_WITH_ASSISTANT !== "0" && aiConfigured() && !isAssistantThrottled(user.id);
     if (useAssistant) recordAssistantCall(user.id);
     return readSupplierForm(bytes, name, { useAssistant });
+  },
+});
+
+// THE CUSTOMER NAMES FROM THE GP3 MASTER PORTAL (backend/customerPortal.ts): handed to whoever may see a document that
+// names a customer; the portal's state and "read now" are the super admin's.
+registerCustomerPortalRoutes(app, {
+  requireAuth,
+  requireAdmin,
+  logActivity,
+  store: createDatabaseCustomerCopyStore(),
+  mayRead: async (user) => {
+    const view = await accessViewOf(user);
+    return CUSTOMER_NAME_DOC_IDS.some((id) => view.level(id) !== "none");
   },
 });
 
