@@ -110,7 +110,7 @@ function boldSpan(text: string, bs: [number, number] | undefined, ul?: number[],
   return (
     <>
       {text.slice(0, from)}
-      <span style={underlined ? { fontWeight: 700, textDecoration: "underline" } : { fontWeight: 700 }}>{text.slice(from, to)}</span>
+      <span className={underlined ? "pt-bsu" : undefined} style={underlined ? { fontWeight: 700, textDecoration: "underline" } : { fontWeight: 700 }}>{text.slice(from, to)}</span>
       {text.slice(to)}
     </>
   );
@@ -553,7 +553,8 @@ export function pageHeadRows(form: PaperTable): { rows: PaperRow[]; at: number }
   }
   let end = -1;
   form.head.forEach((r, i) => {
-    if (band(r)) end = i;
+    // (and down to the column headings where they stand in the head: F/PRD/21's and F-QC-32's page 2 had none, §415)
+    if (band(r) || (end >= 0 && r.head)) end = i;
   });
   if (end < 0) end = form.head.length - 1;
   const next = form.head[end + 1];
@@ -568,16 +569,18 @@ export function PaperTablePart({ part, parts }: { part: "head" | "body" | "foot"
   const edges = React.useMemo(() => columnEdges(form), [form]);
   // A register's ruled lines follow the body's rows: the record's lines, then the paper's blank ones up to its count.
   const held = parts.rowCount ?? 0;
+  // (whole pages: a blank line that a longer name has pushed off the last page is not printed on one of its own, §415)
+  const cut = form.lines?.fullPages ? parts.pageBreaks?.find((b) => b >= held) : undefined;
   const lines: DrawnRow[] =
     part === "body" && form.lines
-      ? Array.from({ length: Math.max(form.lines.count, held) }, (_, ln) => ({
+      ? Array.from({ length: form.lines.fullPages ? (cut ?? Math.max(1, Math.ceil(held / form.lines.count)) * form.lines.count) : Math.max(form.lines.count, held) }, (_, ln) => ({
           h: form.lines!.h,
           cells: lineRow(form, ln),
           line: ln,
           pad: ln >= held,
         }))
       : [];
-  const breaks = form.ownWords ? (parts.pageBreaks ?? []) : [];
+  const breaks = form.ownWords ? (parts.pageBreaks ?? []).filter((b) => cut === undefined || b < cut) : [];
   // (a paper may draw its first pages itself: the pages after them count on from those)
   const ownPages = 1 + [...form.head, ...form.body].filter((r) => r.pb).length;
   // (and pages it starts in its foot, after a register: F/SYS/04's items 9 to 11, §325)

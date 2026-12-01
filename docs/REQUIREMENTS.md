@@ -13937,7 +13937,7 @@ prints under 8 pt (§282), so the papers are never refitted to be read and their
 (§119). Where 8 pt words need a third line in a heading, the headings' row takes it from the lines' height (F-PRD-19's lines are
 9 mm, his 10.4 mm at 60 %); F-PRD-20's OPERATOR SIGN column takes 0.66 mm of JOB NAME's so that OPERATOR stands inside its rules.
 Every printed word is the record's to type over (ownWords, §275); every box and column is bound by the layout's own key, none
-renamed, none left off. No fill is kept (F/PRD/21's grey bands print white). His heavier outer frame is drawn heavy
+renamed, none left off. No fill is kept (F/PRD/21's grey bands printed white until §415). His heavier outer frame is drawn heavy
 (styles.css, one rule scoped to these sheets: a paper ruled cell by cell otherwise takes no frame at its header rows' left).
 
 Still differing, and why: a heading may break on another word than his where 8 pt is larger than his printed size; F-PRD-20's
@@ -14950,3 +14950,36 @@ The owner, 30-Nov-2026: "in my system can i get the same name for select as user
 
 Tests: frontend/tests/accountGp3.test.ts (compared as HR Master Data compares, what is kept, every number on the staff sheet,
 one account a person).
+
+## §415 F/PRD/21 as the Drive sheet: its shading, its underline, whole pages, and its Excel and Word (1-Dec-2026)
+
+The owner, 1-Dec-2026: "check the prd-21 format in drive and system and make it as drive". The workbook in Drive
+("F-PRD-21_Area Line clearance record - POUCHING.xlsx", two copies) was set beside DCRS's print, Excel and Word. The copy
+downloaded (BRC-25) is the same file, byte for byte, as source-documents/; the other is the same size, with the same words. The
+number, revision, words, columns and nine lines were already right. These were not, and now are:
+
+- **The shading.** The "existing Job completed" band is his pale beige (#EEECE1) and the "New Job started" band his pale grey
+  (#F2F2F2). §350 printed both white. Both are too pale for the no-colour rule (§282) to count them as colours, so the rule
+  itself has not changed.
+- **The underline.** Only "Line Clearance" is underlined in its heading, not its star or "(Done/Not Done)" (PaperCell.bs, bsu).
+- **The machine's number** stands on the title's line instead of across it.
+- **The second page.** From the tenth line, page 2 printed with the company and title only: no column headings, and the rest of
+  the page blank. A continued page repeats the head down to the row saying "Format no.", and the headings stand below that row.
+  Where they stand in the head, it now repeats down to them (PaperTableSheet pageHeadRows, paperPages). F-QC-32 had the same
+  fault and is put right by it; no other paper changes. Each page of F/PRD/21 is now a whole sheet: the full head, then nine
+  ruled lines (PaperTable.lines.fullPages).
+- **Excel and Word** are drawn as the print (FILES_DRAWN, AS_PRINTED). His workbook, filled, wrote ")M-69", cut the job names
+  short, set the entries at the foot of their boxes and lost the beige; Word's lines were less than half as tall as printed.
+  Both now have the shading, the partial underline (underlineLead), the heavy frame and rules, the title's blank with the
+  number in it (inSpaces), and the head again over every nine lines. Excel prints columns narrower than they are set, so this
+  sheet's are set wider.
+
+- **A long job name** (more than three lines) printed over the row under it. Four lines now fit the row, and a longer name makes
+  its row taller. A page then takes the lines that fit, and no page is printed with only blank lines on it. In Excel and Word
+  (fullPages) the lines also share what is left, down to the foot of the page.
+
+As before, no words are smaller than 8 pt, the margins are 12 mm in print, and the note's four lines are not cut off as they are
+on his own printout. No record, box or column was changed. A page saved for this format in Indexing, if there is one, is still
+used instead (§412).
+
+Tests: frontend/tests/prd21Drive415.test.ts.

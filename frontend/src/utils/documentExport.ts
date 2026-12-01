@@ -222,6 +222,8 @@ export interface SheetCell extends Cell {
   style: SheetStyle;
   /** The words the cell's text starts with, in bold (F/QC/11's "PROCEDURE:"). */
   boldLead?: string;
+  /** The words the cell's text starts with, underlined, all in the cell's own weight (F/PRD/21's "Line Clearance", §415). */
+  underlineLead?: string;
 }
 
 /** A cell of a table drawn as the company's own Word page (utils/paperSheets.ts, utils/docx.ts "paper"): its words, set in the paper's face and edged as the paper edges it. */
@@ -237,6 +239,8 @@ export interface PaperCellSpec extends Cell {
   font?: string;
   /** Words in bold before the cell's own (F/QC/11's "PROCEDURE:"). */
   boldLead?: string;
+  /** The words the cell's text starts with, underlined, all in the cell's own weight (F/PRD/21's "Line Clearance", §415). */
+  underlineLead?: string;
   /** The cell's shading, "#rrggbb" (F/QC/16's number box, F/HR/17's headings). */
   fill?: string;
   /** left, right, top, bottom, in eighths of a point. */
@@ -776,7 +780,7 @@ const NUMBER_RE = /^-?(?:0|[1-9]\d{0,14})(?:\.\d*[1-9])?$/;
  */
 export function workbookFromBlocks(sheetName: string, blocks: ExportBlock[], envelope?: RoundTripEnvelope, paper?: "portrait" | "landscape"): Uint8Array<ArrayBuffer> {
   type Anchor = { col: number; text: string; grid: number };
-  type XCell = { text: string; style: number; date?: string; number?: boolean; pieces?: { bind: ExportBinding; pre: string; post: string }[]; anchor?: Anchor; lead?: { text: string; size: number; font: string } };
+  type XCell = { text: string; style: number; date?: string; number?: boolean; pieces?: { bind: ExportBinding; pre: string; post: string }[]; anchor?: Anchor; lead?: { text: string; size: number; font: string; underlined?: { bold: boolean } } };
   const rows: XCell[][] = [];
   const widths: number[] = [];
   // A paper sheet's own measures: merged ranges, row heights (points), and the cell formats it needs beyond the eight below.
@@ -899,7 +903,13 @@ export function workbookFromBlocks(sheetName: string, blocks: ExportBlock[], env
           for (let k = c.col; k <= lastCol; k++) {
             const edges: [number, number, number, number] = [k === c.col ? c.style.borders[0] : 0, k === lastCol ? c.style.borders[1] : 0, r === c.row ? c.style.borders[2] : 0, r === lastRow ? c.style.borders[3] : 0];
             const origin = r === c.row && k === c.col;
-            const lead = c.boldLead && c.text.startsWith(c.boldLead) ? { text: c.boldLead, size: c.style.size, font: c.style.font ?? "Calibri" } : undefined;
+            const set = { size: c.style.size, font: c.style.font ?? "Calibri" };
+            const lead =
+              c.boldLead && c.text.startsWith(c.boldLead)
+                ? { text: c.boldLead, ...set }
+                : c.underlineLead && c.text.startsWith(c.underlineLead)
+                  ? { text: c.underlineLead, ...set, underlined: { bold: c.style.bold } }
+                  : undefined;
             const isNumber = origin && !lead && !c.date && !c.style.keepText && NUMBER_RE.test(c.text);
             rows[base + r][k] = origin
               ? { text: c.text, style: paperXf(c.style, edges, isNumber), date: undefined, number: isNumber, pieces: piecesFor(c.parts), ...(lead ? { lead } : {}) }
@@ -994,7 +1004,8 @@ export function workbookFromBlocks(sheetName: string, blocks: ExportBlock[], env
     if (c.lead) {
       // Two runs: the lead words in bold, then the rest, both in the cell's own face and size.
       const face = `<sz val="${c.lead.size}"/><rFont val="${xmlText(c.lead.font)}"/>`;
-      const run = (bold: boolean, t: string) => (t ? `<r><rPr>${bold ? "<b/>" : ""}${face}</rPr><t xml:space="preserve">${xmlText(t)}</t></r>` : "");
+      const under = c.lead.underlined;
+      const run = (first: boolean, t: string) => (t ? `<r><rPr>${(under ? under.bold : first) ? "<b/>" : ""}${under && first ? "<u/>" : ""}${face}</rPr><t xml:space="preserve">${xmlText(t)}</t></r>` : "");
       return `<c r="${ref}" s="${c.style}" t="inlineStr"><is>${run(true, c.lead.text)}${run(false, c.text.slice(c.lead.text.length))}</is></c>`;
     }
     return `<c r="${ref}" s="${c.style}" t="inlineStr"><is><t xml:space="preserve">${xmlText(c.text)}</t></is></c>`;

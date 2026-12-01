@@ -199,8 +199,11 @@ export function paperNeedsReading(form: PaperTable | undefined): boolean {
   return !!form?.ownWords && !form.fixedColumns && !form.designed && smallestPrinted(form) < READ_PT;
 }
 
-/** Company files that, once filled, run past the page their paper is on: downloaded as the paper is drawn (§282). */
-const FILES_DRAWN = new Set(["hr-visitor-health"]);
+/**
+ * Company files that, once filled, run past the page their paper is on: downloaded as the paper is drawn (§282). F/PRD/21's
+ * workbook wrote the machine's number after the title's bracket, cut the job names short and left the page's foot empty (§415).
+ */
+const FILES_DRAWN = new Set(["hr-visitor-health", "prd-pouching-line-clearance"]);
 export const fileIsDrawn = (documentId: string, form: PaperTable | undefined): boolean => FILES_DRAWN.has(documentId) || paperNeedsReading(form);
 
 const noColour = (c: PaperCell): PaperCell => {

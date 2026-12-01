@@ -69,6 +69,8 @@ export interface DocxPaperCell {
   font?: string;
   /** Words in bold before the cell's own (F/QC/11's "PROCEDURE:"). */
   boldLead?: string;
+  /** The words the cell's text starts with, underlined, all in the cell's own weight (F/PRD/21's "Line Clearance", §415). */
+  underlineLead?: string;
   /** The cell's shading, "#rrggbb" (F/QC/16's number box, F/HR/17's headings). */
   fill?: string;
   /** left, right, top, bottom in eighths of a point (0 none; 4 is half a point, 12 a point and a half). */
@@ -250,7 +252,12 @@ function paperTable(controls: Controls, block: Extract<DocxBlock, { type: "paper
           // (a picture stands as far in from the cell's left as the paper sets it, less the cell's own room)
           const pic = c.picture?.bytes ? controls.picture(c.picture) : "";
           const indent = pic ? `<w:ind w:left="${Math.max(0, tw(c.picture!.x) - (block.cellPad ?? 108))}"/>` : "";
-          const para = `<w:p><w:pPr>${row.keepNext ? "<w:keepNext/>" : ""}<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>${indent}<w:jc w:val="${pic ? "left" : c.align}"/></w:pPr>${pic}${c.boldLead ? runs(c.boldLead, props(true)) : ""}${controls.cell(c.text, rPr)}</w:p>`;
+          const under = c.underlineLead ?? "";
+          const words =
+            under && typeof c.text === "string" && c.text.startsWith(under)
+              ? `${runs(under, `${rPr}<w:u w:val="single"/>`)}${runs(c.text.slice(under.length), rPr)}`
+              : controls.cell(c.text, rPr);
+          const para = `<w:p><w:pPr>${row.keepNext ? "<w:keepNext/>" : ""}<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>${indent}<w:jc w:val="${pic ? "left" : c.align}"/></w:pPr>${pic}${c.boldLead ? runs(c.boldLead, props(true)) : ""}${words}</w:p>`;
           return `<w:tc>${tcPr}${para}</w:tc>`;
         })
         .join("");

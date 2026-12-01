@@ -17,7 +17,7 @@
 //
 // Every printed word is the record's to type over where it stands (ownWords, as the HR papers, §275). The record's boxes and
 // columns are the layouts' (productionLayouts.ts, logSheetLayouts.ts), bound by their keys; nothing is renamed. No fill of his
-// is kept (the owner's rule, §282): F/PRD/21's grey bands print white.
+// is kept (the owner's rule, §282) but F/PRD/21's two pale bands, asked for as his Drive sheet has them (§415).
 
 import type { PaperCell, PaperRow, PaperTable } from "./qcPaperTables";
 
@@ -304,6 +304,9 @@ const SLITTING_ALC: PaperTable = paper(HEAD20, {
 // are ruled heavy all round, as his; the line clearance is in Arial, as his printout sets it (the sheet names "Calibri (Body)",
 // a font no printer has, and Excel prints it in Arial).
 
+/** His two bands' shades (theme 2, and white 5 % darker), as Excel prints them: too pale to be a colour (§282). */
+const OLD_JOB_SHADE = "#EEECE1";
+const NEW_JOB_SHADE = "#F2F2F2";
 /** 272.9 mm / (307.96 mm x 1.065): his sheet's share of the page. */
 const K21 = 0.832;
 const C21 = columns([24.87, 24.87, 24.87, 24.87, 24.87, 24.87, 24.87, 24.87, 24.87, 26.72, 28.31, 29.1]);
@@ -318,7 +321,7 @@ const HEAD21: PaperRow[] = [
     cells: [
       // The machine's number is written in the title's underlined blank (129.1 to 189.6 mm of the cell, Calibri Bold's own
       // widths at 13.31 pt), between "MACHINE NO. :" and its bracket.
-      { w: spanOf(C21, 0, 9), t: TITLE21, a: "c", b: true, u: true, pt: pt21(16), vm: true, edges: "lt", heavy: "rb", over: [{ box: "machineNo", x: 130.5, y: 0.6, w: 57, h: 5.2 }] },
+      { w: spanOf(C21, 0, 9), t: TITLE21, a: "c", b: true, u: true, pt: pt21(16), vm: true, edges: "lt", heavy: "rb", over: [{ box: "machineNo", x: 130.5, y: 0.2, w: 57, h: 5.2 }] },
       { w: spanOf(C21, 9, 12), t: "Format no. - F/PRD/21 (00-15.12.2024)", a: "c", b: true, u: true, pt: pt21(14), vm: true, edges: "ltr", heavy: "b" },
     ],
   },
@@ -335,8 +338,8 @@ const HEAD21: PaperRow[] = [
   {
     h: 9.86,
     cells: [
-      { w: spanOf(C21, 0, 5), t: GROUP_OLD, b: true, pt: pt21(12), x: 0.3, vm: true, lh: pitch(pt21(12)), edges: "ltb", heavy: "r" },
-      { w: spanOf(C21, 5, 12), t: GROUP_NEW, b: true, pt: pt21(12), x: 0.3, vm: true, lh: pitch(pt21(12)) },
+      { w: spanOf(C21, 0, 5), t: GROUP_OLD, b: true, pt: pt21(12), x: 0.3, vm: true, lh: pitch(pt21(12)), edges: "ltb", heavy: "r", bg: OLD_JOB_SHADE },
+      { w: spanOf(C21, 5, 12), t: GROUP_NEW, b: true, pt: pt21(12), x: 0.3, vm: true, lh: pitch(pt21(12)), bg: NEW_JOB_SHADE },
     ],
   },
   {
@@ -348,7 +351,8 @@ const HEAD21: PaperRow[] = [
       heading(C21[2], "WORK ORDER  No. of previous Product", false, { pt: pt21(10), lh: 3.5 }),
       heading(C21[3], "Previous Product Job Name", false, { pt: pt21(10), lh: 3.5 }),
       heading(C21[4], "Operator sign", false, { pt: pt21(10), lh: 3.5 }),
-      heading(C21[5], "Line Clearance*  (Done/Not Done)", false, { pt: pt21(10), lh: 3.5, u: true }),
+      // (only "Line Clearance" is underlined, not its star or the two answers)
+      heading(C21[5], "Line Clearance*  (Done/Not Done)", false, { pt: pt21(10), lh: 3.5, bs: [0, 14], bsu: true }),
       heading(C21[6], "Date (New Job Production Start)", false, { pt: pt21(10), lh: 3.5 }),
       heading(C21[7], "Time (New Job Production start)", false, { pt: pt21(10), lh: 3.5 }),
       heading(C21[8], "WORK ORDER No. of New Product", false, { pt: pt21(10), lh: 3.5 }),
@@ -363,6 +367,7 @@ const POUCHING_LINE_CLEARANCE: PaperTable = paper(
   {
     h: lineHeight(HEAD21, 9),
     count: 9,
+    fullPages: true,
     cells: [
       "oldJobDate",
       "oldJobTime",
@@ -376,7 +381,8 @@ const POUCHING_LINE_CLEARANCE: PaperTable = paper(
       "newProductName",
       "operatorSignNew",
       "verifiedBySupervisor",
-    ].map((col, i) => lineCell(C21[i], col, { pt: pt21(10), lh: pitch(pt21(10)), ...(col === "previousJobName" || col === "newProductName" ? { lines: true } : {}) })),
+    ].map((col, i) => // (four lines of a name fit its row, as his headings' do; a longer one makes its row taller, not over the next one's, §415)
+      lineCell(C21[i], col, { pt: pt21(10), lh: pitch(pt21(10)), ...(col === "previousJobName" || col === "newProductName" ? { lines: true, grow: true, lh: 3.5 } : {}) })),
   },
   { pt: pt21(10) }
 );

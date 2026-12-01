@@ -35,7 +35,8 @@ export function breaksOf(sheet: HTMLElement): number[] {
   const headRows = Array.from(sheet.querySelectorAll(".paper-head table.pt-table tr"));
   let band = -1;
   headRows.forEach((tr, i) => {
-    if (/Format No|Page\s*No|F\/HR\/\d+/i.test(tr.textContent ?? "")) band = i;
+    // (or to the column headings, where they stand in the head: §415)
+    if (/Format No|Page\s*No|F\/HR\/\d+/i.test(tr.textContent ?? "") || (band >= 0 && tr.hasAttribute("data-pt-heading"))) band = i;
   });
   if (band >= 0 && headRows[band + 1] && !(headRows[band + 1].textContent ?? "").trim()) band += 1;
   // (or the letterhead of the page the paper draws for its lines, with the space under it: F/HR/13, §409)

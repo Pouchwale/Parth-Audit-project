@@ -238,6 +238,7 @@ export function paperTableWord(documentId: string, blocks: ExportBlock[]): Expor
 /** The Word page's margins for such a paper (points): the print's own, all round. */
 export function paperTableWordMargins(documentId: string): { top: number; right: number; bottom: number; left: number } | undefined {
   const own = ownPaper(documentId);
+  if (own?.lines?.fullPages) return { top: WORD_MARGIN, right: WORD_MARGIN, bottom: 18, left: WORD_MARGIN };
   if (own?.ownWords && !own.flows) return { top: 18, right: WORD_MARGIN, bottom: 18, left: WORD_MARGIN };
   return PAPER_TABLE_EXPORTS.has(documentId) || own?.ownWords ? { top: WORD_MARGIN, right: WORD_MARGIN, bottom: WORD_MARGIN, left: WORD_MARGIN } : undefined;
 }
@@ -305,7 +306,35 @@ const DRAWN_COLUMN_SHIFT: Record<string, number[]> = {
  * stand at 0.48 of it); the table in the middle of the page's width, in Word and in Excel, as the print sets it.
  */
 // F/MKT/02 too (the owner, 26-Nov-2026: "give the exact format of in word and also in the excel the format is getting ruined").
-const AS_PRINTED: ReadonlySet<string> = new Set(["mnt-lux-level", "mkt-feedback-analysis", "qc-curing-time"]);
+// F/PRD/21 too (§415): its Word's lines stood at less than half their height, the page's foot empty.
+const AS_PRINTED: ReadonlySet<string> = new Set(["mnt-lux-level", "mkt-feedback-analysis", "qc-curing-time", "prd-pouching-line-clearance"]);
+
+/**
+ * Papers whose printed words keep every space in their files, the box in a run of spaces written in the middle of it:
+ * F/PRD/21's "( MACHINE NO. :      M-69      )" and the space before its "(1)" (§415).
+ */
+const SPACES_KEPT: ReadonlySet<string> = new Set(["prd-pouching-line-clearance"]);
+
+/** A run of spaces with the value in its middle: a letter is about two spaces wide, so what follows stays in its place. */
+export function inSpaces(words: string, value: string): string {
+  const v = value.trim();
+  if (!v) return words;
+  return words.replace(/ {10,}/, (gap) => {
+    const room = Math.max(2, gap.length - 2 * v.length);
+    return " ".repeat(Math.floor(room / 2)) + v + " ".repeat(Math.ceil(room / 2));
+  });
+}
+
+function spacedWords(td: HTMLTableCellElement, said: Cell): Cell {
+  const own = (td.querySelector(":scope > .pt-words")?.textContent ?? "").trim();
+  if (said.parts || said.date || !own) return said;
+  const even = (s: string): string => s.replace(/\s+/g, " ").trim();
+  const over = td.querySelector(":scope > .pt-over");
+  if (!over) return even(own) === even(said.text) ? { ...said, text: own } : said;
+  const value = over.querySelector<HTMLInputElement | HTMLTextAreaElement>("input, textarea")?.value ?? over.textContent ?? "";
+  // (the words typed over without their blank: the value where the page shows it, as every other paper's)
+  return value.trim() && !/ {10,}/.test(own) ? said : { ...said, text: inSpaces(own, value) };
+}
 
 /**
  * Papers whose letters Excel sets a little smaller than the print, where Excel's wider Calibri broke a word in a narrow column:
@@ -321,7 +350,7 @@ const DRAWN_ROW_FIT: Record<string, number> = { "qc-curing-time": 0.95 };
 
 /** Word's room inside each cell of such a paper (twentieths of a point), so the headings stay whole. */
 // (F/MKT/02: "5 Excellent" and "Conclusion :" broke in Word's wider room, §388)
-const DRAWN_CELL_PAD: Record<string, number> = { "hr-psc-survey": 40, "mkt-feedback-analysis": 40, "qc-curing-time": 30 };
+const DRAWN_CELL_PAD: Record<string, number> = { "hr-psc-survey": 40, "mkt-feedback-analysis": 40, "qc-curing-time": 30, "prd-pouching-line-clearance": 10 };
 
 function drawnWords(td: HTMLTableCellElement, read: (el: Element) => Cell): Cell {
   if (td.querySelector(":scope > .pt-over, .pt-pick")) return { text: wordsInPlace(td, read) };
@@ -371,6 +400,31 @@ export async function withPictureBytes(blocks: ExportBlock[]): Promise<void> {
   }
 }
 
+/**
+ * Whole pages of a register (PaperTable.lines.fullPages): each takes its next lines while they fit the room, at most `count`
+ * of them. A page short of `count` is filled up with blank lines while one fits, and its lines share what is left.
+ */
+export function fullPages(needs: number[], room: number, count: number, held: number): { from: number; heights: number[] }[] {
+  const pages: { from: number; heights: number[] }[] = [];
+  const own = room / count;
+  let from = 0;
+  do {
+    const heights: number[] = [];
+    let used = 0;
+    while (heights.length < count) {
+      const at = from + heights.length;
+      const h = at < held ? needs[at] : own;
+      if (heights.length > 0 && used + h > room + 0.01) break;
+      heights.push(h);
+      used += h;
+    }
+    const spare = Math.max(0, room - used) / heights.length;
+    pages.push({ from, heights: heights.map((h) => h + spare) });
+    from += heights.length;
+  } while (from < held);
+  return pages;
+}
+
 /** The paper on the page as a sheet or a Word table, or null for any other document. */
 export function paperDrawnBlocks(documentId: string, kind: "xlsx" | "docx", roots: Element[], read: (el: Element) => Cell, sheetName = ""): ExportBlock[] | null {
   const form = ownPaper(documentId);
@@ -386,7 +440,8 @@ export function paperDrawnBlocks(documentId: string, kind: "xlsx" | "docx", root
   if (!(totalMm > 0)) return null;
   const heightsMm: number[] = [];
   const starts: number[] = [];
-  const drawn: (Omit<Placed, "def" | "shown"> & { picture?: DrawnPicture; top?: boolean })[] = [];
+  let firstLine = Infinity;
+  const drawn: (Omit<Placed, "def" | "shown"> & { picture?: DrawnPicture; top?: boolean; underlineLead?: string })[] = [];
   const words: Cell[] = [];
   for (const paper of papers) {
     starts.push(heightsMm.length);
@@ -404,6 +459,7 @@ export function paperDrawnBlocks(documentId: string, kind: "xlsx" | "docx", root
         // A new page of the paper (its head again, PaperRow.pb) starts a new page in Word too: F/MNT/02's page 2 ran on
         // under page 1's foot, its head box parted across the two (§386).
         if (kind === "docx" && tr.classList.contains("pt-pb") && ri > (starts[starts.length - 1] ?? 0)) starts.push(ri);
+        if (tr.hasAttribute("data-pt-line")) firstLine = Math.min(firstLine, ri);
         const own = Number(tr.style.getPropertyValue("--pt-h")) || 0;
         heightsMm.push(Math.max(own, tr.getBoundingClientRect().height / perMm));
         const blankLine = tr.classList.contains("pt-pad");
@@ -415,7 +471,8 @@ export function paperDrawnBlocks(documentId: string, kind: "xlsx" | "docx", root
           const rowSpan = Math.max(1, td.rowSpan);
           const has = (c: string) => td.classList.contains(c);
           const line = td.querySelector<HTMLElement>(":scope > .pt-at");
-          const rule = (e: string, open: string, heavy?: string) => (has(open) || !has(`pt-e${e}`) ? 0 : heavy && has(heavy) ? 2 : 1);
+          // (F/PRD/21's heavy rules stand alone: the edge is not ruled thin as well, §415)
+          const rule = (e: string, open: string, heavy?: string) => (form.lines?.fullPages && heavy && has(heavy) ? 2 : has(open) || !has(`pt-e${e}`) ? 0 : heavy && has(heavy) ? 2 : 1);
           const outer = framed ? 2 : 1;
           const gridRule = (e: "l" | "r" | "t" | "b"): number => {
             if (e === "l") return col === 0 ? outer : 0;
@@ -429,11 +486,15 @@ export function paperDrawnBlocks(documentId: string, kind: "xlsx" | "docx", root
           const img = td.querySelector<HTMLImageElement>(":scope > img.pt-img");
           const mm = (name: string) => Number(img?.style.getPropertyValue(name)) || 0;
           const picture = img?.getAttribute("src") ? { src: img.src, alt: img.alt, x: mm("--pt-ix"), y: mm("--pt-iy"), w: mm("--pt-iw"), h: mm("--pt-ih") } : undefined;
-          const said = blankLine || has("pt-padc") ? { text: "" } : drawnWords(td, read);
+          const plain = blankLine || has("pt-padc") ? { text: "" } : drawnWords(td, read);
+          const said = SPACES_KEPT.has(documentId) && tr.closest(".pt-head") ? spacedWords(td, plain) : plain;
+          // (a heading all in bold, its first words underlined: F/PRD/21's "Line Clearance", §415)
+          const under = has("pt-b") ? (td.querySelector(".pt-bsu")?.textContent ?? "") : "";
           words.push(picture && said.text.trim() === picture.alt.trim() ? { text: "" } : said);
           // (a style set on the format in Edit format, where the cell prints one of its lines: §395)
           const look = td.hasAttribute("data-style-line") ? wordsLookOf(td) : undefined;
           drawn.push({
+            ...(under && said.text.startsWith(under) ? { underlineLead: under } : {}),
             ...(picture && picture.w > 0 && picture.h > 0 ? { picture } : {}),
             // (one box for the whole table is written at its top, as the page writes it: F/SYS/06's Audit Date, §394)
             ...(has("pt-once") ? { top: true } : {}),
@@ -471,6 +532,78 @@ export function paperDrawnBlocks(documentId: string, kind: "xlsx" | "docx", root
       }
     }
   }
+  // A paper of whole sheets (F/PRD/21, §415): its head again over each page's lines, as it prints. A line is as tall as its
+  // words need in the file; a page takes the lines that fit it, and its other lines share what is left, down to its foot.
+  const perPage = papers.length === 1 && firstLine < heightsMm.length ? (form.lines?.fullPages ? form.lines.count : 0) : 0;
+  const pageMm = kind === "xlsx" ? 175 : 180;
+  const headTaller = kind === "xlsx" ? 1.1 : 0.97;
+  if (perPage) {
+    const head = drawn.flatMap((p, i) => (p.row < firstLine ? [{ p: { ...p }, text: words[i].text }] : []));
+    const headMm = heightsMm.splice(0, firstLine).map((h) => h * headTaller);
+    const room = pageMm - headMm.reduce((a, b) => a + b, 0);
+    const own = room / perPage;
+    const widthsPt = widthsMm.map((mm) => mm * MM_PT);
+    const needs = heightsMm.map((_, k) => {
+      const cells = drawn.flatMap((p, i) => (p.row === firstLine + k ? [{ ...p, def: {} as PaperCell, shown: words[i] }] : []));
+      // (three lines of 8.3 pt still fit an ordinary row: Excel sets them 1.36 of their size apart)
+      return Math.max(own, ((linePt(cells, widthsPt, 0) - 4) * 1.09) / MM_PT);
+    });
+    const blank = heightsMm.map((_, k) => !drawn.some((p, i) => p.row === firstLine + k && words[i].text.trim() !== ""));
+    const held = blank.lastIndexOf(false) + 1;
+    const pages = fullPages(needs, room, perPage, Math.max(1, held));
+    heightsMm.length = 0;
+    starts.length = 0;
+    const rowAt = new Map<number, number>();
+    pages.forEach(({ from, heights }, n) => {
+      const at = heightsMm.length;
+      starts.push(at);
+      heightsMm.push(...headMm, ...heights);
+      heights.forEach((_, k) => rowAt.set(firstLine + from + k, at + firstLine + k));
+      if (n === 0) return;
+      for (const h of head) {
+        drawn.push({ ...h.p, borders: [...h.p.borders], row: -1 - (at + h.p.row) });
+        words.push({ text: h.text });
+      }
+    });
+    for (let k = drawn.length - 1; k >= 0; k--) {
+      const p = drawn[k];
+      if (p.row < 0) p.row = -1 - p.row;
+      else if (p.row >= firstLine) {
+        const to = rowAt.get(p.row);
+        if (to === undefined) {
+          drawn.splice(k, 1);
+          words.splice(k, 1);
+        } else p.row = to;
+      }
+    }
+    // (a last page given more blank lines than the page drew: ruled as the others)
+    const template = drawn.filter((p) => p.row === firstLine);
+    heightsMm.forEach((_, r) => {
+      if (drawn.some((p) => p.row === r)) return;
+      for (const t of template) {
+        drawn.push({ ...t, borders: [...t.borders], row: r });
+        words.push({ text: "" });
+      }
+    });
+  }
+  const manyPages = perPage > 0 && starts.length > 1;
+  // Its heavier rules as the paper's: the frame round each sheet, and each heavy rule on both cells it parts.
+  if (form.lines?.fullPages) {
+    const ends = [...starts.slice(1), heightsMm.length];
+    for (const c of drawn) {
+      if (form.frame !== "heavy") break;
+      if (c.col === 0) c.borders[0] = 2;
+      if (c.col + c.colSpan >= widthsMm.length) c.borders[1] = 2;
+      if (starts.includes(c.row)) c.borders[2] = 2;
+      if (ends.includes(c.row + c.rowSpan)) c.borders[3] = 2;
+    }
+    for (const c of drawn) {
+      for (const n of drawn) {
+        if (c.borders[3] === 2 && n.row === c.row + c.rowSpan && !starts.includes(n.row) && n.col < c.col + c.colSpan && n.col + n.colSpan > c.col) n.borders[2] = 2;
+        if (c.borders[1] === 2 && n.row === c.row && n.col === c.col + c.colSpan) n.borders[0] = 2;
+      }
+    }
+  }
   // The size it prints on A4, inside the page's margins.
   // (the page and the size the sheet itself is drawn at: a paper fitted to be read may have turned its page, §282)
   const sheet = papers[0] as HTMLElement;
@@ -488,11 +621,14 @@ export function paperDrawnBlocks(documentId: string, kind: "xlsx" | "docx", root
       rowSpan: p.rowSpan,
       colSpan: p.colSpan,
       ...(p.picture ? { picture: pictureAt(p.picture) } : {}),
+      ...(p.underlineLead ? { underlineLead: p.underlineLead } : {}),
       style: { size: round(p.size * scale * (EXCEL_LETTERS[documentId] ?? 1), 0.5), bold: p.bold, underline: p.underline, align: p.align, valign: p.top ? "top" : "center", wrap: true, borders: p.borders, font: p.font, ...(p.fill ? { fill: p.fill } : {}), ...(/^0\d|\.\d*0$/.test(words[i].text.trim()) || narrow(p, words[i].text.trim()) ? { keepText: true } : {}) },
     }));
-    const widths = widthsMm.map((mm) => Math.max(0.5, Math.round((((mm * scale * 96) / 25.4 - 5) / 7) * 100) / 100));
+    // (Excel prints its columns a tenth narrower than they are set: F/PRD/21's are set wider, so its sheet fills the page, §415)
+    const wide = perPage ? 1.11 : 1;
+    const widths = widthsMm.map((mm) => Math.max(0.5, Math.round((((mm * scale * wide * 96) / 25.4 - 5) / 7) * 100) / 100));
     const heights = heightsMm.map((h) => round(Math.min(409, h * scale * MM_PT), 0.25));
-    return [{ kind: "sheet", name: sheetName, widths, heights, rowCount: heightsMm.length, cells, breaks: starts.slice(1), page, ...(form.flows ? {} : { onePage: true }), ...(AS_PRINTED.has(documentId) ? { centred: true } : {}) }];
+    return [{ kind: "sheet", name: sheetName, widths, heights, rowCount: heightsMm.length, cells, breaks: starts.slice(1), page, ...(form.flows || manyPages ? {} : { onePage: true }), ...(AS_PRINTED.has(documentId) ? { centred: true } : {}) }];
   }
   const eighths = (level: number) => (level === 2 ? 12 : level === 1 ? 6 : 0);
   const byRow: { col: number; cell: PaperCellSpec }[][] = heightsMm.map(() => []);
@@ -501,7 +637,7 @@ export function paperDrawnBlocks(documentId: string, kind: "xlsx" | "docx", root
   drawn.forEach((p, i) => {
     const [l, r, t, b] = p.borders.map(eighths) as PaperCellSpec["borders"];
     const set = { size: Math.round(p.size * scale * wordFit * 2), bold: p.bold, align: p.align, valign: (p.top ? "top" : "center") as "top" | "center", font: p.font, ...(p.underline ? { underline: true } : {}), ...(p.fill ? { fill: p.fill } : {}), ...(p.colSpan > 1 ? { colSpan: p.colSpan } : {}) };
-    byRow[p.row].push({ col: p.col, cell: { ...words[i], ...set, borders: [l, r, t, b], ...(p.picture ? { picture: pictureAt(p.picture, wordFit) } : {}), ...(p.rowSpan > 1 ? { vMerge: "restart" as const } : {}) } });
+    byRow[p.row].push({ col: p.col, cell: { ...words[i], ...set, borders: [l, r, t, b], ...(p.underlineLead ? { underlineLead: p.underlineLead } : {}), ...(p.picture ? { picture: pictureAt(p.picture, wordFit) } : {}), ...(p.rowSpan > 1 ? { vMerge: "restart" as const } : {}) } });
     for (let d = 1; d < p.rowSpan; d++) byRow[p.row + d]?.push({ col: p.col, cell: { text: "", ...set, borders: [l, r, 0, b], vMerge: "continue" } });
   });
   const wordWidths = widthsMm.map((mm) => Math.round(mm * scale * MM_PT * 100) / 100);

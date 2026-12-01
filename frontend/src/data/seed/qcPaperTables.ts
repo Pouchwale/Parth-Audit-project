@@ -238,6 +238,8 @@ export interface PaperTable {
     h: number;
     count: number;
     cells: PaperCell[];
+    /** Every page is the whole sheet again, its lines ruled to the foot: the head, then `count` lines (F/PRD/21, §415). */
+    fullPages?: true;
     /** Blocks of lines side by side (F-QC-30's two tables), `gap` mm apart: the record's lines fill the first, then the next. */
     blocks?: number;
     gap?: number;
