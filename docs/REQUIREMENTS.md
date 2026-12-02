@@ -14983,3 +14983,24 @@ on his own printout. No record, box or column was changed. A page saved for this
 used instead (§412).
 
 Tests: frontend/tests/prd21Drive415.test.ts.
+
+## §417 F/PRD/11 filled like the other razor blade sheets, a month on two pages (2-Dec-2026)
+
+The owner, 2-Dec-2026, asked which of F/PRD/11, 12, 21, 22, 23 and 24 fill by themselves. F/PRD/12, 22, 23 and 24 fill when
+opened (§254-§265, §289). F/PRD/21 is As Required and stays so: the owner chose a system-made job line, then said "dont do
+automatic of this prd/21 for now". F/PRD/11 had been switched Automatic on the Indexing page on 24-Nov-2026, which made it Daily: a
+blank sheet every working day that nothing wrote on. The owner: "for prd/11 fill it like the other blade sheets".
+
+- **One sheet a month** (Monthly, due on the month's last working day, from November 2026), a shift I and a shift II line on
+  every date, each filled when the sheet is opened on or after its date (§289), as F/PRD/12, 22 and 24 (engine/sharpTools.ts
+  RAZOR_BLADE_DOCS). Its note's 20 blades are kept, 5 counted on the slitting machine's blade holder as on F/PRD/24 (the owner
+  has not given the number; BLADE_STOCK). Nothing is issued in shift II (§265).
+- **Its own columns** (openingOkStock, replacedNewBladeNos) take the figures worked out for the others (bladeOwnKeys). The
+  Machine Operator NAME is the person's and is never written; once written, the line is theirs. The Production Manager signs.
+- **The Daily set on 24-Nov** is lifted at start (sharpDailyFrequencyLifted, any Daily set before 2-Dec-2026); its blank day
+  sheets go, and a line a person typed on one is laid on the month's sheet on its date (sharpDaySheetsFolded).
+- **Printed on two A4 pages**, the 1st-15th and the 16th-end, with the heading on both (LogSheetLayout.printPages): the paper's
+  lines set at 4.6 mm and 10 pt, and a line that always starts a page (PaperTableParts.pageStarts, utils/paperPages.ts). Word
+  draws the head again over the 16th (DRAWN_ROW_FIT 0.92 keeps the 32 lines on that page); Excel is the owner's own workbook,
+  filled, which already prints the two pages. Its footer "Format no. - F/PR/09, Rev. no. - 00, Effective date : 21.05.2016" is
+  the workbook's own and is left as it is.

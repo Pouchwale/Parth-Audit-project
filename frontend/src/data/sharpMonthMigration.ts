@@ -13,9 +13,11 @@ import { compareISO } from "../utils/date";
 
 /** The day the owner asked for a sheet a month (REQUIREMENTS §259): a Daily frequency set on the four before it is lifted. */
 export const SHARP_MONTH_RULE_DAY = "2026-11-20";
+/** ...and F/PRD/11's (§417): made Daily on the Indexing page on 24-Nov-2026 when it was switched Automatic. */
+const RULE_DAY_OF: Record<string, string> = { "prd-surgical-blade": "2026-12-02" };
 
 /** What a folded day sheet's deletion says (Users & Access → deleted records). */
-export const SHARP_FOLD_NOTE = "Folded into the month's sheet: F/PRD/10, 22, 23 and 24 are one sheet a month, a line for every date (the owner, 20-Nov-2026, REQUIREMENTS §259); its line, if any, is on that date's line";
+export const SHARP_FOLD_NOTE = "Folded into the month's sheet: F/PRD/10, 11, 12, 22, 23 and 24 are one sheet a month, a line for every date (the owner, 20-Nov-2026, REQUIREMENTS §259); its line, if any, is on that date's line";
 
 /**
  * THE DAILY FREQUENCY SET BEFORE §259 LIFTED (the owner, 20-Nov-2026: "on one sheet whole month date wise data is present so
@@ -30,7 +32,7 @@ export function sharpDailyFrequencyLifted(): number {
   const overrides = master.scheduleOverrides ?? {};
   const lift = SHARP_TOOL_DOCS.filter((id) => {
     const o = overrides[id];
-    return !!o && o.schedule.type === "daily" && compareISO(o.since ?? "", SHARP_MONTH_RULE_DAY) < 0 && mayWriteRecordsOf(id);
+    return !!o && o.schedule.type === "daily" && compareISO(o.since ?? "", RULE_DAY_OF[id] ?? SHARP_MONTH_RULE_DAY) < 0 && mayWriteRecordsOf(id);
   });
   if (lift.length === 0) return 0;
   const next = { ...overrides };

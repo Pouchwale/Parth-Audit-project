@@ -346,7 +346,8 @@ const EXCEL_LETTERS: Record<string, number> = { "sys-mock-recall": 0.88 };
  * The share of its printed height a row of such a paper takes in Word: each ruled line adds its own thickness there, and
  * F-QC-41's 38 rows pushed Word's closing line onto a blank second page (§410).
  */
-const DRAWN_ROW_FIT: Record<string, number> = { "qc-curing-time": 0.95 };
+// (F/PRD/11: its 16th to 31st, 32 lines, on the one page in Word too, §417)
+const DRAWN_ROW_FIT: Record<string, number> = { "qc-curing-time": 0.95, "prd-surgical-blade": 0.92 };
 
 /** Word's room inside each cell of such a paper (twentieths of a point), so the headings stay whole. */
 // (F/MKT/02: "5 Excellent" and "Conclusion :" broke in Word's wider room, §388)
@@ -441,6 +442,8 @@ export function paperDrawnBlocks(documentId: string, kind: "xlsx" | "docx", root
   const heightsMm: number[] = [];
   const starts: number[] = [];
   let firstLine = Infinity;
+  // (the line that always starts a page: a month's 16th on F/PRD/11, §417)
+  let pageStartRow: number | undefined;
   const drawn: (Omit<Placed, "def" | "shown"> & { picture?: DrawnPicture; top?: boolean; underlineLead?: string })[] = [];
   const words: Cell[] = [];
   for (const paper of papers) {
@@ -460,6 +463,7 @@ export function paperDrawnBlocks(documentId: string, kind: "xlsx" | "docx", root
         // under page 1's foot, its head box parted across the two (§386).
         if (kind === "docx" && tr.classList.contains("pt-pb") && ri > (starts[starts.length - 1] ?? 0)) starts.push(ri);
         if (tr.hasAttribute("data-pt-line")) firstLine = Math.min(firstLine, ri);
+        if (pageStartRow === undefined && tr.hasAttribute("data-pt-page-start")) pageStartRow = ri;
         const own = Number(tr.style.getPropertyValue("--pt-h")) || 0;
         heightsMm.push(Math.max(own, tr.getBoundingClientRect().height / perMm));
         const blankLine = tr.classList.contains("pt-pad");
@@ -531,6 +535,20 @@ export function paperDrawnBlocks(documentId: string, kind: "xlsx" | "docx", root
         words.splice(i, 1);
       }
     }
+  }
+  // A MONTH ON TWO PAGES IN WORD (F/PRD/11, §417): the 16th starts a page, the paper's head again over it, as it prints. (Excel
+  // is the owner's own workbook, filled, its two pages set there: utils/originalFill printPages.)
+  if (kind === "docx" && papers.length === 1 && pageStartRow !== undefined && firstLine < pageStartRow && !form.lines?.fullPages) {
+    const at = pageStartRow;
+    const headN = firstLine;
+    for (const c of drawn) if (c.row >= at) c.row += headN;
+    const copies = drawn.flatMap((c, i) => (c.row < headN ? [{ c: { ...c, borders: [...c.borders] as typeof c.borders, row: c.row + at }, w: { ...words[i] } }] : []));
+    for (const { c, w } of copies) {
+      drawn.push(c);
+      words.push(w);
+    }
+    heightsMm.splice(at, 0, ...heightsMm.slice(0, headN));
+    starts.push(at);
   }
   // A paper of whole sheets (F/PRD/21, §415): its head again over each page's lines, as it prints. A line is as tall as its
   // words need in the file; a page takes the lines that fit it, and its other lines share what is left, down to its foot.

@@ -17,7 +17,7 @@ import { mayWriteRecordsOf } from "./departmentScope";
 import { fillScaleLinesDue, SCALE_DAY_NOTE } from "./nominalFill";
 import { firstWeekDate } from "./calibrationWeeks";
 import { withComputedCells } from "./computedCells";
-import { bladeBridgeRow, bladeClosingBefore, bladeLineClosing, closedDayLine, isSharpMonthSheet, razorBladeRow, RAZOR_BLADE_DOCS, sharpIssueRows, sharpLineFigures, sharpLineHoldsFigure, sharpLineWritten, lineShift, sharpSteadyLine, assistantsLine, lineFingerprint, ASSISTANT_LINE, sharpSheetAssistantOwn, SHARP_FILL_NOTE, SHARP_TOOL_DOCS, withMonthDays } from "./sharpTools";
+import { bladeBridgeRow, bladeClosingBefore, bladeLineClosing, bladeOpening, bladeOwnKeys, closedDayLine, isSharpMonthSheet, razorBladeRow, RAZOR_BLADE_DOCS, sharpIssueRows, sharpLineFigures, sharpLineHoldsFigure, sharpLineWritten, lineShift, sharpSteadyLine, assistantsLine, lineFingerprint, ASSISTANT_LINE, sharpSheetAssistantOwn, SHARP_FILL_NOTE, SHARP_TOOL_DOCS, withMonthDays } from "./sharpTools";
 import { getLogSheetLayout } from "../data/seed/logSheetLayouts";
 import { blankLogRow } from "./recordDefaults";
 import { dayInfo, effectiveDueDatesInMonth } from "./holidays";
@@ -294,12 +294,12 @@ export function fillSharpToolsDue(referenceISO = todayISO(), onlyRecordId?: stri
         }
         // (steered only over the last three shift I lines before it: further off, a day goes as any day)
         const next = shift === "II" || between > 2 ? undefined : fixedAt(rows[j]);
-        const nextFixed = blades && !!next && bladeLineClosing(next) !== null && String(next.openingStock ?? "").trim() !== "";
+        const nextFixed = blades && !!next && bladeLineClosing(next) !== null && String(bladeOpening(id, next) ?? "").trim() !== "";
         // The OK stock steered toward the typed line's opening over the shift I lines left before it, at most three blades a
         // line; the last of them closes with it exactly (bladeBridgeRow).
         let bridge: Partial<LogSheetRow> | null = null;
         if (nextFixed && !day.isHoliday && next) {
-          const target = Number(next.openingStock);
+          const target = Number(bladeOpening(id, next));
           const ok = carried ? carried.ok : null;
           const need = ok === null ? 0 : ok - target;
           if (between === 0) bridge = bladeBridgeRow(id, date, carried, target, shift);
@@ -313,7 +313,7 @@ export function fillSharpToolsDue(referenceISO = todayISO(), onlyRecordId?: stri
         if (!line) continue;
         const { id: _drop, ...figures } = line as LogSheetRow;
         void _drop;
-        rows[k] = { ...blankLogRow(layout, row.id), ...figures, date };
+        rows[k] = { ...blankLogRow(layout, row.id), ...bladeOwnKeys(id, figures), date };
         // Marked as the assistant's (§261), unless it is a line a day's sheet held: a person's stays a person's.
         if (!persons) rows[k][ASSISTANT_LINE] = lineFingerprint(id, rows[k]);
         if (blades) carried = bladeLineClosing(rows[k]) ?? carried;

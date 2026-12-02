@@ -56,6 +56,8 @@ export interface PaperTableParts {
   rowCount?: number;
   /** For the print of a long register: the lines each later page starts at (utils/paperPages.ts, §277). */
   pageBreaks?: number[] | null;
+  /** Lines that always start a printed page (a month's 16th on F/PRD/11, LogSheetLayout.printPages, §417). */
+  pageStarts?: number[];
   /** On the screen: how many pages the print's breaks add (utils/print.ts printedPageBreaks, §391), for "Page No.: 1 Of N". */
   printBreaks?: number | null;
   /**
@@ -222,7 +224,7 @@ function lineMergeOf(layout: LogSheetLayout, cells: PaperCell[], held: (col: str
 }
 
 /** A row as drawn: a register's line knows its number, and whether it is one of the paper's blank lines (pad). */
-type DrawnRow = PaperRow & { line?: number; pad?: boolean; again?: boolean };
+type DrawnRow = PaperRow & { line?: number; pad?: boolean; again?: boolean; pageStart?: boolean };
 
 /** A printed line's words as compared: spaces evened, case and the paper's dash forms aside. */
 const lineWords = (s: string): string => s.replace(/[–—]/g, "-").replace(/\s+/g, " ").trim().toLowerCase();
@@ -515,6 +517,7 @@ function PaperRows({ rows, edges, parts, row0 }: { rows: DrawnRow[]; edges: numb
             data-pt-heading={row.head ? "" : undefined}
             data-pt-again={row.again ? "" : undefined}
             data-pt-line={row.line !== undefined ? row.line + 1 : undefined}
+            data-pt-page-start={row.pageStart ? "" : undefined}
             style={{ "--pt-h": String(row.h) } as React.CSSProperties}
           >
             {cells}
@@ -578,6 +581,7 @@ export function PaperTablePart({ part, parts }: { part: "head" | "body" | "foot"
           cells: lineRow(form, ln),
           line: ln,
           pad: ln >= held,
+          pageStart: parts.pageStarts?.includes(ln),
         }))
       : [];
   const breaks = form.ownWords ? (parts.pageBreaks ?? []).filter((b) => cut === undefined || b < cut) : [];

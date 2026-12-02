@@ -30,7 +30,8 @@ import type { DayInfo } from "./holidays";
 //     Manager checks and signs.
 
 export const SHARP_ISSUE_DOCS = ["prd-sharp-object-issue", "prd-pouching-cutter-issue"] as const;
-export const RAZOR_BLADE_DOCS = ["prd-pouching-blade", "prd-slitting-blade", "prd-label-sleeve-blade"] as const;
+// (F/PRD/11, the surgical blades of the slitting machine's blade holder, filled as the others: the owner, 02-Dec-2026, §417)
+export const RAZOR_BLADE_DOCS = ["prd-pouching-blade", "prd-slitting-blade", "prd-label-sleeve-blade", "prd-surgical-blade"] as const;
 export const SHARP_TOOL_DOCS: readonly string[] = [...SHARP_ISSUE_DOCS, ...RAZOR_BLADE_DOCS];
 
 /** The paper's stock note, as figures: what is kept of each. */
@@ -45,7 +46,24 @@ export const BLADE_STOCK: Record<string, { maintained: number; onMachine: number
   // F/PRD/12, the Label & Sleeve section's slitting machines (§306): its note's 30, 8 on the blade holders as on its old filled paper.
   // (varied: its own pattern, §310 - the store visit on no fixed day, all or part of the discarded back, always exactly 30)
   "prd-label-sleeve-blade": { maintained: 30, onMachine: 8, start: 22, most: 3, varied: true },
+  // F/PRD/11 (§417): its note's 20, and 5 on the slitting machine's blade holder as F/PRD/24 has (not given by the owner).
+  "prd-surgical-blade": { maintained: 20, onMachine: 5, start: 15, most: 2 },
 };
+
+/**
+ * F/PRD/11'S OWN COLUMN NAMES (§417): its opening OK stock and the new blades put on are keyed otherwise than on F/PRD/12, 22
+ * and 24 (its Machine Operator NAME, the person's, has no match). A line worked out for the others, in F/PRD/11's keys.
+ */
+const OWN_KEYS: Record<string, Record<string, string>> = { "prd-surgical-blade": { openingStock: "openingOkStock", replacedNos: "replacedNewBladeNos" } };
+export function bladeOwnKeys<T extends Partial<LogSheetRow>>(documentId: string, line: T): T {
+  const keys = OWN_KEYS[documentId];
+  if (!keys) return line;
+  const out: Partial<LogSheetRow> = {};
+  for (const [k, v] of Object.entries(line)) out[keys[k] ?? k] = v;
+  return out as T;
+}
+/** A blade line's opening OK stock, in its own sheet's column. */
+export const bladeOpening = (documentId: string, row: Partial<LogSheetRow> | undefined): unknown => row?.[OWN_KEYS[documentId]?.openingStock ?? "openingStock"];
 /** The OK stock at which the discarded blades go back to the store and new ones are issued. */
 export const BLADE_LOW = 4;
 
@@ -97,7 +115,9 @@ export function sharpSheetUnwritten(documentId: string, data: LogSheetData | und
       ? ["issuedScissor", "issuedManualCutter", "returnedScissor", "returnedManualCutter", "supervisorSign"]
       : documentId === "prd-pouching-cutter-issue"
         ? ["qtyIssued", "qtyReturned", "supervisorSign"]
-        : ["newIssuedFromStore", "replacedNos", "closingOkStock", "closingDiscarded", "discardedReturned", "verifiedBy"];
+        : documentId === "prd-surgical-blade"
+          ? ["newIssuedFromStore", "replacedNewBladeNos", "replacedOperator", "closingOkStock", "closingDiscarded", "discardedReturned", "verifiedBy"]
+          : ["newIssuedFromStore", "replacedNos", "closingOkStock", "closingDiscarded", "discardedReturned", "verifiedBy"];
   return rows.every((r) => keys.every((k) => blank(r[k])));
 }
 
@@ -133,7 +153,7 @@ export const SHARP_USUAL: Record<string, { scissor?: number; cutter: number }> =
  * line 0 issued, 0 returned, "-" broken and new; F/PRD/22 and 24 replace no blade and take none from the store in shift II,
  * the line carrying the stock as shift I closed it.
  */
-export const NO_SHIFT_II_ISSUE: readonly string[] = ["prd-sharp-object-issue", "prd-pouching-blade", "prd-pouching-cutter-issue", "prd-slitting-blade", "prd-label-sleeve-blade"];
+export const NO_SHIFT_II_ISSUE: readonly string[] = ["prd-sharp-object-issue", "prd-pouching-blade", "prd-pouching-cutter-issue", "prd-slitting-blade", "prd-label-sleeve-blade", "prd-surgical-blade"];
 
 /** Shift II's usual crew, with nobody named in it (§263): the F/PRD/10 register's own shift II lines, 4. */
 export const SHIFT_II_USUAL = 4;
@@ -396,6 +416,8 @@ const LINE_KEYS: Record<string, string[]> = {
   "prd-pouching-blade": ["openingStock", "newIssuedFromStore", "totalStock", "replacedShift", "replacedNos", "closingOkStock", "closingDiscarded", "discardedReturned", "verifiedBy"],
   "prd-slitting-blade": ["openingStock", "newIssuedFromStore", "totalStock", "replacedShift", "replacedNos", "closingOkStock", "closingDiscarded", "discardedReturned", "verifiedBy"],
   "prd-label-sleeve-blade": ["openingStock", "newIssuedFromStore", "totalStock", "replacedShift", "replacedNos", "closingOkStock", "closingDiscarded", "discardedReturned", "verifiedBy"],
+  // (its operator's name is the person's: written, the line is theirs, §417)
+  "prd-surgical-blade": ["openingOkStock", "newIssuedFromStore", "totalStock", "replacedShift", "replacedNewBladeNos", "replacedOperator", "closingOkStock", "closingDiscarded", "discardedReturned", "verifiedBy"],
 };
 
 /** Whether a day's line has anything written on it. */

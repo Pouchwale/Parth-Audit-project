@@ -77,7 +77,7 @@ const FORMATS: { id: string; formatNo: string; rev: string; revDate: string | nu
   // workbook prints F/PRD/31), the ink formulas (no revision date on the list) and the surgical blades.
   { id: "prd-ss-adhesive-mixing", formatNo: "F/PRD/30", rev: "00", revDate: "2026-08-17", section: "Sleeve", schedule: "as-required" },
   { id: "prd-ink-formulation", formatNo: "F-PRD-17", rev: "00", revDate: null, section: "Ink", schedule: "as-required" },
-  { id: "prd-surgical-blade", formatNo: "F/PRD/11", rev: "00", revDate: "2021-12-01", section: "Sharp Objects & Blades", schedule: "as-required" },
+  { id: "prd-surgical-blade", formatNo: "F/PRD/11", rev: "00", revDate: "2021-12-01", section: "Sharp Objects & Blades", schedule: "monthly" },
 ];
 const IDS = FORMATS.map((f) => f.id);
 /** The four drawn as the owner's papers (§327), whose layouts are their own (data/seed/sleeveLogbookLayouts.ts). */

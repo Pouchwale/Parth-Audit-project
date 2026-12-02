@@ -1083,6 +1083,10 @@ export function LogSheetRecordView({
       layout,
       rowCount: data.rows.length,
       pageBreaks,
+      // (a month printed on two pages, its 16th starting the second: F/PRD/11, §417)
+      pageStarts: layout.printPages
+        ? data.rows.flatMap((r, i) => (i > 0 && String(r.date ?? "").slice(8, 10) === "16" && String(data.rows[i - 1]?.date ?? "").slice(8, 10) !== "16" ? [i] : []))
+        : undefined,
       printBreaks,
       styled: !!styledAs,
       removeLine: ptCanRemove ? (line: number) => { const r = data.rows[line]; if (r) removeRow(r.id); } : undefined,

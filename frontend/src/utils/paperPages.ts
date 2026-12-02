@@ -53,11 +53,13 @@ export function breaksOf(sheet: HTMLElement): number[] {
   const firstTop = lines[0].getBoundingClientRect().top;
   const ownPage = Array.from(sheet.querySelectorAll(".paper-body tr.pt-pb")).filter((tr) => tr.getBoundingClientRect().top <= firstTop).pop();
   let used = ownPage ? firstTop - ownPage.getBoundingClientRect().top : head + (firstTop - bodyTop);
+  const fresh = again + heading;
   for (const tr of lines) {
     const h = tr.getBoundingClientRect().height;
-    if (used + h > room) {
+    // (or where a line always starts a page: a month's 16th on F/PRD/11, §417)
+    if (used + h > room || (tr.hasAttribute("data-pt-page-start") && used > fresh)) {
       breaks.push(lineOf(tr));
-      used = again + heading;
+      used = fresh;
     }
     used += h;
   }

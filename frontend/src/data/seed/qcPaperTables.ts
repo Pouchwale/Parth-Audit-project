@@ -30,6 +30,14 @@
 import { HR_PAPER_TABLES } from "./hrPaperTables";
 import { PRD_SLEEVE_PAPERS } from "./prdSleevePapers";
 import { DRIVE_PAPERS_332 } from "./drivePapers332";
+
+// F/PRD/11, A MONTH ON TWO PAGES (the owner, 02-Dec-2026, §417: filled like the other blade sheets, which print the 1st-15th
+// and the 16th-end, §263): its lines set closer, 4.6 mm and 10 pt, so a page holds the 32 lines of sixteen days.
+const SURGICAL = DRIVE_PAPERS_332["prd-surgical-blade"];
+const DRIVE_PAPERS: Record<string, PaperTable> = {
+  ...DRIVE_PAPERS_332,
+  ...(SURGICAL?.lines ? { "prd-surgical-blade": { ...SURGICAL, lines: { ...SURGICAL.lines, h: 4.6, cells: SURGICAL.lines.cells.map((c) => ({ ...c, pt: 10 })) } } } : {}),
+};
 import { QC_PORTABLE_ITEMS_ID, QC_PORTABLE_ITEMS_PAPER } from "./qcPortableItems341";
 import { QC_CURING_TIME_ID, QC_CURING_TIME_PAPER } from "./qcCuringTime410";
 import { formatEditFor } from "../formatEdits";
@@ -1660,7 +1668,7 @@ export function paperTableFits(
 // (and a format made from a Word file, whose paper is kept with the format: REQUIREMENTS §324)
 // (the page as issued; paperTableFor is the one in force, as designed in Indexing: §412)
 export const issuedPaperFor = (documentId: string): PaperTable | undefined =>
-  QC_PAPER_TABLES[documentId] ?? HR_PAPER_TABLES[documentId] ?? MNT_PAPER_TABLES[documentId] ?? MKT_PAPER_TABLES[documentId] ?? SYS_PAPER_TABLES[documentId] ?? (documentId === "sys-audit-plan" ? AUDIT_PLAN_PAPER : undefined) ?? PRD_SLEEVE_PAPERS[documentId] ?? DRIVE_PAPERS_332[documentId] ?? (documentId === QC_PORTABLE_ITEMS_ID ? QC_PORTABLE_ITEMS_PAPER : undefined) ?? (documentId === QC_CURING_TIME_ID ? QC_CURING_TIME_PAPER : undefined) ?? PRD_PAPERS_350[documentId] ?? LAMINATION_QC_PAPERS_350[documentId] ?? SYS_PAPERS_352[documentId] ?? PUR_PAPERS_353[documentId] ?? STR_PAPERS_353[documentId] ?? QC_PAPERS_370[documentId] ?? SYS_PAPERS_354[documentId] ?? DISP_PAPERS_355[documentId] ?? MKT_PAPERS_355[documentId] ?? HR_PAPERS_357[documentId] ?? formatEditFor(documentId)?.paper;
+  QC_PAPER_TABLES[documentId] ?? HR_PAPER_TABLES[documentId] ?? MNT_PAPER_TABLES[documentId] ?? MKT_PAPER_TABLES[documentId] ?? SYS_PAPER_TABLES[documentId] ?? (documentId === "sys-audit-plan" ? AUDIT_PLAN_PAPER : undefined) ?? PRD_SLEEVE_PAPERS[documentId] ?? DRIVE_PAPERS[documentId] ?? (documentId === QC_PORTABLE_ITEMS_ID ? QC_PORTABLE_ITEMS_PAPER : undefined) ?? (documentId === QC_CURING_TIME_ID ? QC_CURING_TIME_PAPER : undefined) ?? PRD_PAPERS_350[documentId] ?? LAMINATION_QC_PAPERS_350[documentId] ?? SYS_PAPERS_352[documentId] ?? PUR_PAPERS_353[documentId] ?? STR_PAPERS_353[documentId] ?? QC_PAPERS_370[documentId] ?? SYS_PAPERS_354[documentId] ?? DISP_PAPERS_355[documentId] ?? MKT_PAPERS_355[documentId] ?? HR_PAPERS_357[documentId] ?? formatEditFor(documentId)?.paper;
 /** The page in force at `asOf` (now when not given): the one designed in Indexing, or the issued one. */
 export const paperTableFor = (documentId: string, asOf?: string): PaperTable | undefined => pageDesignFor(documentId, asOf)?.paper ?? issuedPaperFor(documentId);
 

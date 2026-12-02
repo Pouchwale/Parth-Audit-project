@@ -1035,7 +1035,7 @@ export const SEED_DOCUMENTS: DocumentDefinition[] = [
     id: "prd-surgical-blade",
     kind: "log-sheet",
     // From the owner's Drive (REQUIREMENTS §332). One copy of his Master List marks it obsolete since 01.01.2026 (the blades no
-    // longer used), the other keeps it: kept here As Required, so it is never due by itself.
+    // longer used), the other keeps it. The owner, 02-Dec-2026 (§417): filled like the other blade sheets, one sheet a month.
     name: "Surgical Blade ( Used On Slitting Machine Blade Holder) Monitoring Record",
     formatNo: "F/PRD/11",
     revisionNo: "00",
@@ -1043,12 +1043,14 @@ export const SEED_DOCUMENTS: DocumentDefinition[] = [
     department: "Production",
     module: "Production",
     section: "Sharp Objects & Blades",
-    frequency: "As Required",
+    frequency: "Monthly",
     status: "Configured",
     description:
       "The surgical blades of the slitting machine's blade holder, a line per change: the opening stock of OK blades, the new blades issued from the store, the total, the shift, the new blades put on the machine and the operator who did, the closing stock of OK and of discarded blades, and the discarded blades returned to the store, checked by production. The loose blades in stock, those installed on the machine included, are always kept at 20.",
     sourceFile: "F-PRD-11_Surgical Machine Blade Change Record.xlsx (the owner's Google Drive, BRCGS 25-26 / Formats / 6 Production), F/PRD/11 (00/01.12.21)",
-    schedule: { type: "as-required" },
+    // One sheet a month, a line for each shift of every date, like F/PRD/12, 22 and 24 (§259).
+    schedule: { type: "monthly", dayOfMonth: 31 },
+    scheduleSince: "2026-11-01",
   },
 
   {

@@ -230,7 +230,8 @@ function logSheetObservations(doc: DocumentDefinition, d: LogSheetData, dueDate:
         continue;
       }
       // H-10: a running stock ledger opens with the last sheet's closing stock, and only that.
-      if (c.key === "openingStock" && (doc.id === "prd-pouching-blade" || doc.id === "prd-slitting-blade" || doc.id === "prd-label-sleeve-blade")) {
+      // (F/PRD/11's own column, §417)
+      if ((c.key === "openingStock" && (doc.id === "prd-pouching-blade" || doc.id === "prd-slitting-blade" || doc.id === "prd-label-sleeve-blade")) || (c.key === "openingOkStock" && doc.id === "prd-surgical-blade")) {
         const closing = [...(prior?.data.rows ?? [])].reverse().find((r) => typeof r.closingOkStock === "number")?.closingOkStock;
         if (i !== 0 || v !== closing) say(`line ${i + 1} opening stock ${v} is not the last sheet's closing stock (${closing})`);
         continue;

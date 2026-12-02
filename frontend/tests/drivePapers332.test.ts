@@ -33,6 +33,7 @@ const onA4 = (p: PaperTable): boolean => {
 };
 const words = (p: PaperTable): string => cells(p).map((c) => [c.t ?? "", ...(c.at ?? []).map((a) => a.t)].join(" ")).join(" ");
 
+// (F/PRD/11 a sheet a month since the owner asked it filled like the other blade sheets, 02-Dec-2026, §417)
 test("each is in the catalogue with its paper's number and revision, in its module, As Required, its file cited", () => {
   for (const [id, formatNo, rev, module] of PAPERS) {
     const doc = documentRepository.getById(id);
@@ -40,7 +41,7 @@ test("each is in the catalogue with its paper's number and revision, in its modu
     assert.equal(doc!.formatNo, formatNo, id);
     assert.equal(doc!.revisionNo, rev, id);
     assert.equal(doc!.module, module, id);
-    assert.equal(doc!.schedule.type, "as-required", id);
+    assert.equal(doc!.schedule.type, id === "prd-surgical-blade" ? "monthly" : "as-required", id);
     assert.match(doc!.sourceFile, /Google Drive/, id);
   }
   const ink = documentRepository.getById("prd-ink-formulation");
@@ -58,7 +59,9 @@ test("each prints as the owner's paper: his company, his title, his number line,
   for (const [id, , , , title, numberLine] of PAPERS) {
     const p = paperTableFor(id);
     assert.ok(p, `${id} is drawn as a paper`);
-    assert.equal(p, DRIVE_PAPERS_332[id]);
+    // (F/PRD/11's lines set closer, 4.6 mm and 10 pt, a month's sixteen days on a page: §417)
+    if (id === "prd-surgical-blade") assert.deepEqual({ ...p, lines: undefined }, { ...DRIVE_PAPERS_332[id], lines: undefined });
+    else assert.equal(p, DRIVE_PAPERS_332[id]);
     assert.equal(p!.ownWords, true, id);
     const w = words(p!);
     assert.ok(w.includes("GUJARAT PRINT PACK PUBLICATION PRIVATE LIMITED"), `${id}: the company as his paper writes it`);

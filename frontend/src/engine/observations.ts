@@ -151,4 +151,5 @@ export const CARRIED_FIGURES: Record<string, { to: string; from: string }[]> = {
   "prd-pouching-blade": [{ to: "openingStock", from: "closingOkStock" }],
   "prd-slitting-blade": [{ to: "openingStock", from: "closingOkStock" }],
   "prd-label-sleeve-blade": [{ to: "openingStock", from: "closingOkStock" }],
+  "prd-surgical-blade": [{ to: "openingOkStock", from: "closingOkStock" }],
 };

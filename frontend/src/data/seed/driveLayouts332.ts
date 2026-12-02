@@ -31,6 +31,9 @@ export const DRIVE_LAYOUTS_332: Record<string, LogSheetLayout> = {
   "prd-surgical-blade": {
     documentId: "prd-surgical-blade",
     paper: "landscape",
+    // A month, two lines a date (shift I and II), printed on two A4 pages, the 1st-15th and the 16th-end, as the other blade
+    // sheets (the owner, 02-Dec-2026, §417; §263).
+    printPages: 2,
     instructions: ["LOOSE BLADES IN STOCK INCLUDING - INSTALLED ON MACHINE + LOOSE OK BLADE + LOOSE DISCARDED BLADE) SHALL BE ALWAYS MAINTAINED 20 NOS"],
     headerFields: [],
     columns: [
