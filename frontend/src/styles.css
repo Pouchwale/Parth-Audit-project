@@ -4759,6 +4759,8 @@ html.print-measure [data-print-doc].print-close .paper-sheet:not([data-paper-for
   .paper-sheet[data-paper-own] .pt-table .pt-pick[role="button"]:hover { background: #e9ecef; }
 }
 .paper-sheet[data-paper-own] .pt-table select.input { appearance: none; -webkit-appearance: none; background-image: none; padding: 0; text-align: center; text-align-last: center; cursor: pointer; }
+/* A column the owner wants seen as a drop-down (PaperCell.arrow, §419): its arrow on the screen only, never in print. */
+@media screen { .paper-sheet[data-paper-own] .pt-table td.pt-c[data-pt-arrow] select.input:not(:disabled) { appearance: auto; -webkit-appearance: menulist; } }
 /* EVERY BOX ON AN HR PAPER IS TALL ENOUGH TO READ WHILE IT IS FILLED IN (§298; the owner, 23-Nov-2026, with F/HR/04's Name: "See how small
    this name field is"). The paper's own blanks are about 3 mm high, less than a line of letters. On the screen only: the paper, its print
    and its files keep their measures. A box stands on its centre and inside its cell; one written on a ruled blank grows up from the rule. */

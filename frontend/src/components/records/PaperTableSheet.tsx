@@ -427,6 +427,7 @@ function PaperRows({ rows, edges, parts, row0 }: { rows: DrawnRow[]; edges: numb
               // A cell of the record's grid says its line (from 0) and column; a cell the paper leaves blank says so.
               data-pt-ln={c.col !== undefined && c.ln !== undefined ? c.ln : undefined}
               data-pt-col={c.col}
+              data-pt-arrow={c.arrow ? "" : undefined}
               data-pt-blank={c.t === "" && !c.box && !c.col && !c.sentence && !c.img && !c.at && !c.num && c.lab === undefined ? "" : undefined}
               data-line-merge={merged && ci === merged.first ? "" : undefined}
               data-style-line={styleLine !== undefined && (c.t ?? "").trim() ? styleLine : undefined}

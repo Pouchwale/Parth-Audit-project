@@ -321,7 +321,7 @@ const HARA_MONTHLY: LogSheetLayout = {
     { key: "attribute", label: "Verification attributes", type: "text", fixed: true, width: 320 },
     { key: "status", label: "Status (Yes/No)", type: "yesno", width: 100, autoFill: { fresh: true } },
     { key: "reference", label: "Reference documents / records", type: "text", width: 200, multiline: true, autoFill: { fresh: true } },
-    { key: "verification", label: "Verification status (C / NC)", type: "select", options: ["C", "NC"], width: 120, autoFill: { fresh: true } },
+    { key: "verification", label: "Verification status (C / NC)", type: "select", options: ["C", "NC"], width: 120, autoFill: { fresh: true }, standard: "C" },
     // A comment runs to a sentence ("1 complaint received in Sleeve segment in
     // this month & has been actioned as per CAR form"), so it is written in a box
     // that shows all of it.

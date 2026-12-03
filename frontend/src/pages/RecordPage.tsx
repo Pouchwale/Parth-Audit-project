@@ -66,6 +66,7 @@ import { logActivity } from "../utils/activityLog";
 import { recordLabel } from "../engine/recordHistory";
 import { documentLayoutIn, documentTextIn, isGujaratiDocument } from "../i18n/documentText";
 import { formatDisplayDate, formatDisplayDateTime, todayISO } from "../utils/date";
+import { HARA_MONTHLY_FILL_NOTE, haraMonthlyFillOnOpen } from "../engine/haraMonthlyFill";
 import { waitsUntil } from "../engine/notBeforeDay";
 import { shownOnItsDay } from "../engine/beforeItsDay";
 import { masterRepository } from "../data/repositories/masterRepository";
@@ -290,6 +291,13 @@ export function RecordPage({ recordId }: { recordId?: string }) {
     if (record.dueDate > todayISO()) return;
     const filled = dailyPestFillOnOpen(record.data as DailyPestMonitoringData | undefined, DAILY_PEST_CHECKER, dailyPestRoundTime());
     if (filled) persistLocal(saveDraft(record, filled, currentUser, { note: DAILY_PEST_FILL_NOTE }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [record?.id, editable, superseded]);
+  // F/SYS/12 made before its C was the standard takes it when opened (REQUIREMENTS §419, engine/haraMonthlyFill.ts).
+  useEffect(() => {
+    if (!record || !doc || !editable || superseded || dirty) return;
+    const filled = haraMonthlyFillOnOpen(doc.id, record.data as LogSheetData | undefined);
+    if (filled) persistLocal(saveDraft(record, filled, currentUser, { note: HARA_MONTHLY_FILL_NOTE }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [record?.id, editable, superseded]);
   // A service report's fixed quantity (Deltamethrin's 150 ml) written when a person opens it (REQUIREMENTS §154).

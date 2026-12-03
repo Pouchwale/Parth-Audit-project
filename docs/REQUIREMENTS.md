@@ -15017,3 +15017,10 @@ sr number already written".
 - Proved on a local copy: a new record, Add Row twice (3 lines), the bin on line 2 (2 lines, numbered 1 and 2); the printout and
   the Excel and Word downloads pass tools/check_all_documents.py (F-QC-40.A PASS). The bins are not printed.
 - Files: frontend/src/data/seed/qcTemperatureLayouts.ts.
+
+## §419 F/SYS/12: Status shows its drop-down, Verification status comes as C (3-Dec-2026)
+
+The owner: "give me the drop down box containing yes/no in the first column and autofill every row of 3rd column with C but
+keep it editable". Status (Yes/No) shows its drop-down arrow on the screen (not in print). Every line's Verification status is
+C on a new sheet (the column's standard), and on an earlier unfilled one when a person who may fill it opens it
+(engine/haraMonthlyFill.ts); each can be changed to NC or cleared.

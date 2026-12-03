@@ -118,6 +118,8 @@ export interface PaperCell {
   lines?: true;
   /** Bulleted lines, the bullet drawn where the paper draws its bullet picture (mm in from the cell's left). */
   bullets?: number;
+  /** The drop-down's arrow shown on the screen, where a company paper otherwise hides it (§419); never printed. */
+  arrow?: true;
   /** Centred words standing this far right of the cell's middle (mm; negative: to the left), where Word set them so. */
   cx?: number;
   /**

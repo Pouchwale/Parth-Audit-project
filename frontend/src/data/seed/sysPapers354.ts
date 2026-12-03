@@ -103,7 +103,7 @@ const HARA_MONTHLY_PAPER: PaperTable = {
     cells: [
       { w: 12.8, num: "all", a: "c", vm: true },
       { w: 57.2, col: "attribute", x: 1.9, y: 0.9, lh: 4.3, lines: true, grow: true },
-      { w: 17.9, col: "status", a: "c", vm: true },
+      { w: 17.9, col: "status", a: "c", vm: true, arrow: true },
       { w: 36.9, col: "reference", x: 1.9, y: 0.9, lh: 4.3, lines: true, grow: true },
       { w: 22.6, col: "verification", a: "c", vm: true },
       { w: 32.5, col: "comments", x: 1.9, y: 0.9, lh: 4.3, lines: true, grow: true },
