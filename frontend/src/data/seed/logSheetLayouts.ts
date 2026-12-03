@@ -13,6 +13,7 @@ import { COA_WITHDRAWN_LINES, QC_COA_LAYOUTS } from "./qcCoaLayouts";
 import { QC_REPORT_LAYOUTS, QC_REPORT_WITHDRAWN_LINES } from "./qcReportLayouts";
 import { QC_TEST_RELIABILITY_LAYOUTS } from "./qcTestReliabilityLayouts";
 import { QC_TEMPERATURE_LAYOUTS } from "./qcTemperatureLayouts";
+import { RECOMMENDED_40C, recommendedBands } from "./recommendedRange";
 import { QC_RULER_VERIFICATION_LAYOUTS } from "./qcRulerVerificationLayouts";
 import { PURCHASE_LAYOUTS } from "./purchaseLayouts";
 import { DISPATCH_LAYOUTS } from "./dispatchLayouts";
@@ -42,8 +43,11 @@ import { withoutLineNumber } from "../../engine/lineNumbers";
  * took it (REQUIREMENTS §111, the review of 13-Oct-2026). The sign is a column of its own drawn on the entry's second
  * line, beneath its reading, with no heading of its own; the shift's QC tester signs (the day's three, the night's three).
  */
+/** The hot room's band, read from the line printed above its table (RECOMMENDED_40C: 45°C ± 2°C). */
+const HOT_ROOM_BAND = recommendedBands(RECOMMENDED_40C)[0];
+
 const hotRoomReading = (key: string, heading: string, time: string): LogColumn[] => [
-  { key, label: heading, type: "number", unit: "°C", nominal: 45, min: 43, max: 47, decimals: 0, required: true, width: 110 },
+  { key, label: heading, type: "number", unit: "°C", ...HOT_ROOM_BAND, decimals: 0, required: true, width: 110 },
   {
     key: `${key}Sign`,
     label: `${heading.replace(/ TEMP\. \+ SIGN$/, "")} SIGN`,
@@ -147,7 +151,7 @@ export const LOG_SHEET_LAYOUTS: Record<string, LogSheetLayout> = {
   "qc-temperature": {
     documentId: "qc-temperature",
     paperTitle: "TEMPERATURE MONITORING RECORD",
-    instructions: ["RECOMMENDED TEMPERATURE : HOT ROOM 45°C ± 2°C"],
+    instructions: [RECOMMENDED_40C],
     headingsAsPrinted: true,
     srNoLabel: "SR NO",
     // The sign is written in the reading's own cell: a second line with no heading of its own.

@@ -15024,3 +15024,18 @@ The owner: "give me the drop down box containing yes/no in the first column and 
 keep it editable". Status (Yes/No) shows its drop-down arrow on the screen (not in print). Every line's Verification status is
 C on a new sheet (the column's standard), and on an earlier unfilled one when a person who may fill it opens it
 (engine/haraMonthlyFill.ts); each can be changed to NC or cleared.
+
+## §420 F-QC-40.A, F-QC-40.B and F-QC-40.C: the range printed above the readings is the range they are judged by (3-Dec-2026)
+
+The owner, 3-Dec-2026: "RECOMMENDED TEMPERATURE & HUMIDITY : 25°C ± 2°C / 45 ± 5% . this kind of line is written at the top of the
+format qc 40 a, b, and c, read that line and fill the whole form automatically with this range that is mentioned above at the
+particular format".
+
+- The three sheets' printed lines are constants (frontend/src/data/seed/recommendedRange.ts: RECOMMENDED_40A, _40B, _40C), and the
+  limits of their readings are read from them by recommendedBands(): "25°C ± 2°C" gives nominal 25, min 23, max 27; "45 ± 5%" gives
+  45, 40, 50; "28°C ± 2°C" gives 28, 26, 30; "45°C ± 2°C" gives 45, 43, 47. The printed words and the limits come from the same line.
+- The values are the same as before, so nothing visible changes: the readings were already judged against these numbers.
+- The readings themselves are not filled in: each reading is a measurement the person takes, and this change does not invent one.
+- Proved: frontend/tests/recommendedRange.test.ts (the parsed bands; each sheet's columns carry the bands of its printed line).
+- Files: frontend/src/data/seed/recommendedRange.ts (new), frontend/src/data/seed/qcTemperatureLayouts.ts,
+  frontend/src/data/seed/logSheetLayouts.ts, frontend/tests/recommendedRange.test.ts, docs/REQUIREMENTS.md.

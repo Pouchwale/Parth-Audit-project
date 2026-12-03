@@ -1,4 +1,5 @@
 import type { LogColumn, LogSheetLayout } from "../../types";
+import { RECOMMENDED_40A, RECOMMENDED_40B, recommendedBands } from "./recommendedRange";
 
 // F-QC-40.A AND F-QC-40.B, THE TEMPERATURE MONITORING RECORDS OF THE PRINTING AREA, THE INK KITCHEN AND THE WARE
 // HOUSE, AND OF THE SLEEVE DIVISION (REQUIREMENTS §111, part 8). The owner sent both blank formats on 14-Oct-2026
@@ -26,7 +27,7 @@ const reading = (key: string, heading: string, time: string, band: { nominal: nu
 ];
 
 /** F-QC-40.B: "SLEEVE DIVISION 28°C ± 2°C". */
-const SLEEVE = { nominal: 28, min: 26, max: 30 };
+const SLEEVE = recommendedBands(RECOMMENDED_40B)[0];
 
 /**
  * F-QC-40.A's three times, each "08:30 HRS" over the one cell the temperature and the humidity are written in and
@@ -34,11 +35,14 @@ const SLEEVE = { nominal: 28, min: 26, max: 30 };
  * their own under the time (a group that prints no heading of its own over each, so the paper's one heading is drawn
  * over both), each judged by its own band; the sign is under the temperature, on the entry's second line.
  */
+/** The printing area's temperature and humidity bands, read from the line printed above the table (RECOMMENDED_40A). */
+const ROOM_BANDS = recommendedBands(RECOMMENDED_40A);
+
 const timeAndSign = (key: string, time: string): LogColumn[] => {
   const heading = `${time} HRS`;
   return [
-    { key, label: `${heading} TEMPERATURE`, printedLabel: "", group: heading, type: "number", unit: "°C", nominal: 25, min: 23, max: 27, decimals: 0, required: true, width: 80 },
-    { key: `${key}Humidity`, label: `${heading} HUMIDITY`, printedLabel: "", group: heading, type: "number", unit: "%", nominal: 45, min: 40, max: 50, decimals: 0, required: true, width: 80 },
+    { key, label: `${heading} TEMPERATURE`, printedLabel: "", group: heading, type: "number", unit: "°C", ...ROOM_BANDS[0], decimals: 0, required: true, width: 80 },
+    { key: `${key}Humidity`, label: `${heading} HUMIDITY`, printedLabel: "", group: heading, type: "number", unit: "%", ...ROOM_BANDS[1], decimals: 0, required: true, width: 80 },
     {
       key: `${key}Sign`,
       label: `${heading} SIGN`,
@@ -79,7 +83,7 @@ export const QC_TEMPERATURE_LAYOUTS: Record<string, LogSheetLayout> = {
         choicesAcross: ["PRINTING/", "INK KITCHEN/", "WARE HOUSE"],
         required: true,
         autoFill: { carryForward: true },
-        printedAbove: ["RECOMMENDED TEMPERATURE & HUMIDITY : 25°C ± 2°C / 45 ± 5%"],
+        printedAbove: [RECOMMENDED_40A],
         boxesPerLine: 2,
       },
       { key: "machineNo", label: "M/C NO. :", type: "text", list: "equipment-machines", autoFill: { carryForward: true } },
@@ -106,7 +110,7 @@ export const QC_TEMPERATURE_LAYOUTS: Record<string, LogSheetLayout> = {
   "qc-temperature-sleeve": {
     documentId: "qc-temperature-sleeve",
     paperTitle: "TEMPERATURE MONITORING RECORD",
-    instructions: ["RECOMMENDED TEMPERATURE : SLEEVE DIVISION 28°C ± 2°C"],
+    instructions: [RECOMMENDED_40B],
     headingsAsPrinted: true,
     srNoLabel: "SR NO",
     secondLine: { label: "" },
