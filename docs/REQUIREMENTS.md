@@ -15039,3 +15039,25 @@ particular format".
 - Proved: frontend/tests/recommendedRange.test.ts (the parsed bands; each sheet's columns carry the bands of its printed line).
 - Files: frontend/src/data/seed/recommendedRange.ts (new), frontend/src/data/seed/qcTemperatureLayouts.ts,
   frontend/src/data/seed/logSheetLayouts.ts, frontend/tests/recommendedRange.test.ts, docs/REQUIREMENTS.md.
+
+## §421 F-QC-40.A, B and C: a month's sheet, one dated line for every day, the range above it (3-Dec-2026)
+
+The owner, 3-Dec-2026: "the whole table should be autofilled with this range mentioned, all the rows according to the month days,
+and also autofill the date for all the months, if the month has 30 days mention 30 rows if 31 then mention 31 rows if 28 mention
+28 rows and so on. this whole document should be filled automatically according to the month days".
+
+- The three sheets are monthly (frequency Monthly, schedule monthly): one sheet for the month, not one a day.
+- A new sheet starts with a line for every date of its month, 28, 29, 30 or 31 (LogSheetLayout.monthlyDays; engine/recordDefaults.ts),
+  each dated; the date is the one column the person may correct.
+- The readings and signs are NOT filled in. Each is a measurement a person takes; in Live Mode the sheet is a real controlled record
+  (the owner was asked on 3-Dec-2026 and chose the rows and dates only). The range is printed above the table (§420) and each
+  reading is judged against it.
+- The printout draws only the month's lines (PaperTable lines.exact: no blank numbered lines after the last day).
+- In Demo Mode and sample fills, the sample line is the day the sheet is for (engine/autoFill.ts).
+- Proved: frontend/tests/recommendedRange.test.ts (a new F-QC-40 sheet has 28, 30 and 31 dated lines, readings blank);
+  frontend/tests/qcFormats14Oct.test.ts updated to Monthly. On a local copy the screen shows a dated line for each day of December
+  (31); the printouts of A and C show 31 lines, and the download and print checks pass for A, B and C.
+- Files: frontend/src/types/logSheet.ts, frontend/src/engine/recordDefaults.ts, frontend/src/engine/knownParts.ts,
+  frontend/src/engine/autoFill.ts, frontend/src/data/seed/qcTemperatureLayouts.ts, frontend/src/data/seed/logSheetLayouts.ts,
+  frontend/src/data/seed/documentDefinitions.ts, frontend/src/data/seed/qcPaperTables.ts, frontend/src/components/records/PaperTableSheet.tsx.
+- Not yet: existing daily F-QC-40 records keep their own days; the new monthly sheet starts from the next record.

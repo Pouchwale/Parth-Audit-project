@@ -158,7 +158,7 @@ export const LOG_SHEET_LAYOUTS: Record<string, LogSheetLayout> = {
     secondLine: { label: "" },
     headerFields: [],
     columns: [
-      { key: "date", label: "DATE", type: "date", width: 130, autoFill: { dueDate: true } },
+      { key: "date", label: "DATE", type: "date", width: 130 },
       ...hotRoomReading("t0830", "08:30 HRS TEMP. + SIGN", "08:30"),
       ...hotRoomReading("t1230", "12:30 HRS TEMP. + SIGN", "12:30"),
       ...hotRoomReading("t1630", "16:30 HRS TEMP. + SIGN", "16:30"),
@@ -166,7 +166,9 @@ export const LOG_SHEET_LAYOUTS: Record<string, LogSheetLayout> = {
       ...hotRoomReading("t0030", "12:30am HRS TEMP. + SIGN", "00:30"),
       ...hotRoomReading("t0430", "04:30 HRS TEMP. + SIGN", "04:30"),
     ],
-    rowMode: { kind: "single" },
+    // A line for every day of the month (the owner, 3-Dec-2026, §421).
+    rowMode: { kind: "free", minRows: 1, typicalRows: 1 },
+    monthlyDays: true,
     specimenRows: [
       { date: "2026-08-21", t0830: 45, t1230: 45, t1630: 46, t2030: 44, t0030: 45, t0430: 46 },
       { date: "2026-08-22", t0830: 44, t1230: 44, t1630: 45, t2030: 46, t0030: 44, t0430: 45 },

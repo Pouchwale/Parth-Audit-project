@@ -18,7 +18,7 @@ import { calendarPeriod, nextYearPlan, plannedCount, TRAINING_CALENDAR_ID } from
 import { withComputedCells } from "./computedCells";
 import { supersededRevisionOf, validateForSubmit } from "./validation";
 import { boxKind, CARRIED_FIGURES, columnKind, isPlaceholder, LIST_COLUMNS } from "./observations";
-import { compareISO, formatDisplayDate } from "../utils/date";
+import { compareISO, daysInMonth, formatDisplayDate, fromISODate, pad2 } from "../utils/date";
 import { tubeLightPairOn } from "./flyPattern";
 import { generateId } from "../utils/id";
 
@@ -313,6 +313,13 @@ function logSheet(doc: DocumentDefinition, dueDate: string, master: MasterData, 
   }
   const dateColumns = layout.columns.filter((c) => columnKind(c) === "date");
   for (const row of rows) for (const c of dateColumns) row[c.key] = dueDate;
+  // A month's sheet: a dated line for every day of the month, the record's own day among them (LogSheetLayout.monthlyDays).
+  const monthDate = layout.columns.find((c) => c.type === "date" && !c.fixed);
+  if (layout.monthlyDays && monthDate) {
+    const at = fromISODate(dueDate);
+    const dim = daysInMonth(at.getFullYear(), at.getMonth());
+    rows = Array.from({ length: dim }, (_, i) => ({ ...blankRow(), [monthDate.key]: `${at.getFullYear()}-${pad2(at.getMonth() + 1)}-${pad2(i + 1)}` }));
+  }
 
   // THE TRAINING PLAN CALENDAR PLANS THE COMING YEAR FROM THIS YEAR'S (F/HR/09, REQUIREMENTS §164; the owner, 2-Nov-2026):
   // every topic of the last calendar with writing on it, every planned month planned again on the same day of the month

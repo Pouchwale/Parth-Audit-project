@@ -964,6 +964,12 @@ function fillLogSheet(
     }
   }
 
+  // A month's sheet (LogSheetLayout.monthlyDays): the sample line is the day the sheet is for.
+  if (layout.monthlyDays) {
+    const dateKey = layout.columns.find((c) => c.type === "date")?.key ?? "date";
+    rows = rows.map((row) => ({ ...row, [dateKey]: dueDate }));
+  }
+
   if (RELIABILITY_DOCUMENTS.has(doc.id)) {
     // F-QC-14 as a real exercise (engine/testReliabilitySample.ts, REQUIREMENTS §111): the plant's reel and FG code,
     // QA's four people of that day, every reading inside its check's specification; not the workbook of 2022 copied.

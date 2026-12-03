@@ -769,11 +769,11 @@ export const SEED_DOCUMENTS: DocumentDefinition[] = [
     revisionDate: "2025-02-28",
     department: "Quality Control",
     module: "Lamination — Quality Control",
-    frequency: "Daily",
+    frequency: "Monthly",
     status: "Configured",
     description: "Hot room (curing) temperature logged six times a day — 08:30, 12:30, 16:30, 20:30, 00:30 and 04:30 — against the recommended 45 °C ± 2 °C, with sign.",
     sourceFile: "WhatsApp Image 2026-09-07 at 2.15.19 PM (1).jpeg (photographed F-QC-40.C register)",
-    schedule: { type: "daily" },
+    schedule: { type: "monthly", dayOfMonth: 31 },
   },
   {
     id: "qc-curing-time",
@@ -1876,12 +1876,12 @@ export const SEED_DOCUMENTS: DocumentDefinition[] = [
     revisionDate: "2026-07-01",
     department: "Quality Control",
     module: "Quality Control — Inspection Records",
-    frequency: "Daily",
+    frequency: "Monthly",
     status: "Configured",
     description:
       "The printing area's, the ink kitchen's or the ware house's temperature and humidity, read at 08:30, 12:30 and 16:30 against the recommended 25 °C ± 2 °C and 45 ± 5 %, each time signed; the area the sheet is for marked on its AREA line and the printing machine's number written.",
     sourceFile: "F-QC-40  -TEMPERATURE Monitoring-A.pdf (the blank format, as supplied 14-Oct-2026)",
-    schedule: { type: "daily" },
+    schedule: { type: "monthly", dayOfMonth: 31 },
   },
   {
     id: "qc-temperature-sleeve",
@@ -1893,12 +1893,12 @@ export const SEED_DOCUMENTS: DocumentDefinition[] = [
     revisionDate: "2025-02-28",
     department: "Quality Control",
     module: "Quality Control — Inspection Records",
-    frequency: "Daily",
+    frequency: "Monthly",
     status: "Configured",
     description:
       "The sleeve division's temperature logged six times a day — 08:30, 12:30, 16:30, 20:30, 00:30 and 04:30 — against the recommended 28 °C ± 2 °C, each reading signed under it.",
     sourceFile: "F-QC-40  -TEMPERATURE Monitoring-B.pdf (the blank format, as supplied 14-Oct-2026)",
-    schedule: { type: "daily" },
+    schedule: { type: "monthly", dayOfMonth: 31 },
   },
   {
     id: "qc-portable-items",

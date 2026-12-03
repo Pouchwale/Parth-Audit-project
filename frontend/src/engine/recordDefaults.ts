@@ -11,7 +11,7 @@ import type {
   ServiceReportData,
   TrainingRecordData,
 } from "../types";
-import { addDays, formatMonthYearShort, fromISODate } from "../utils/date";
+import { addDays, daysInMonth, formatMonthYearShort, fromISODate, pad2 } from "../utils/date";
 import { fixedMaterialForServiceArea } from "./serviceMaterials";
 import { dayInfo, isCompanyHoliday } from "./holidays";
 import { getLogSheetLayout } from "../data/seed/logSheetLayouts";
@@ -157,6 +157,16 @@ export function createDefaultData(
           else header[f.key] = isDecisionField(f.key) || boxKind(f, layout) !== "standing" ? "" : (f.autoFill?.default ?? "");
         }
         rows = emptyLogRows(doc.id);
+        // A month's sheet: a line for every date of its month, each dated (LogSheetLayout.monthlyDays).
+        if (layout.monthlyDays) {
+          const dateKey = layout.columns.find((c) => c.type === "date")?.key ?? "date";
+          const at = fromISODate(dueDateISO);
+          const dim = daysInMonth(at.getFullYear(), at.getMonth());
+          rows = Array.from({ length: dim }, (_, i) => {
+            const day = `${at.getFullYear()}-${pad2(at.getMonth() + 1)}-${pad2(i + 1)}`;
+            return { ...blankLogRow(layout), [dateKey]: day };
+          });
+        }
         // F/PUR/02: every audit point AUDITED Yes on a new sheet (REQUIREMENTS §229).
         if (doc.id === AUDIT_DOC) rows = withAuditedYes(rows);
       }

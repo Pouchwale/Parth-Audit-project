@@ -577,7 +577,7 @@ export function PaperTablePart({ part, parts }: { part: "head" | "body" | "foot"
   const cut = form.lines?.fullPages ? parts.pageBreaks?.find((b) => b >= held) : undefined;
   const lines: DrawnRow[] =
     part === "body" && form.lines
-      ? Array.from({ length: form.lines.fullPages ? (cut ?? Math.max(1, Math.ceil(held / form.lines.count)) * form.lines.count) : Math.max(form.lines.count, held) }, (_, ln) => ({
+      ? Array.from({ length: form.lines.fullPages ? (cut ?? Math.max(1, Math.ceil(held / form.lines.count)) * form.lines.count) : form.lines.exact ? held : Math.max(form.lines.count, held) }, (_, ln) => ({
           h: form.lines!.h,
           cells: lineRow(form, ln),
           line: ln,
@@ -614,7 +614,7 @@ export function PaperTablePart({ part, parts }: { part: "head" | "body" | "foot"
       : form.foot;
   const rows: DrawnRow[] = part === "head" && form.ownWords ? form.head.map((r) => ({ ...r, cells: r.cells.map((c) => onPage(c, 1, pages)) })) : part === "body" ? [...ownBody, ...lines] : part === "foot" ? [...ownFoot, ...lines] : [...form[part], ...lines];
   // (a paper whose words are kept by their place numbers its foot the same however many lines the record holds)
-  const row0 = part === "head" ? 0 : part === "body" ? form.head.length : form.head.length + form.body.length + (form.lines ? (form.ownWords ? form.lines.count : Math.max(form.lines.count, held)) : 0);
+  const row0 = part === "head" ? 0 : part === "body" ? form.head.length : form.head.length + form.body.length + (form.lines ? (form.lines.exact ? held : form.ownWords ? form.lines.count : Math.max(form.lines.count, held)) : 0);
   if (rows.length === 0) return null;
   const widths = edges.slice(1).map((e, i) => Math.round((e - edges[i]) * 100) / 100);
   const table = (drawn: DrawnRow[], first: number, heading?: DrawnRow[]) => (

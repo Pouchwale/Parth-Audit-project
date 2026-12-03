@@ -89,7 +89,7 @@ export const QC_TEMPERATURE_LAYOUTS: Record<string, LogSheetLayout> = {
       { key: "machineNo", label: "M/C NO. :", type: "text", list: "equipment-machines", autoFill: { carryForward: true } },
     ],
     columns: [
-      { key: "date", label: "DATE", type: "date", width: 130, autoFill: { dueDate: true } },
+      { key: "date", label: "DATE", type: "date", width: 130 },
       ...timeAndSign("t0830", "08:30"),
       ...timeAndSign("t1230", "12:30"),
       ...timeAndSign("t1630", "16:30"),
@@ -97,6 +97,7 @@ export const QC_TEMPERATURE_LAYOUTS: Record<string, LogSheetLayout> = {
     // Lines can be added and taken off, each numbered by its place on the sheet (the owner, 3-Dec-2026, §413): the paper's
     // SR NO is printed on each line the record holds, as F/QC/16's are.
     rowMode: { kind: "free", minRows: 1, typicalRows: 1 },
+    monthlyDays: true,
     // Demo Mode's and a sample day's sheet is the printing area's (engine/autoFill.ts names its machine); a Live sheet's
     // area and machine are the person's.
     specimenHeader: { area: "PRINTING" },
@@ -116,7 +117,7 @@ export const QC_TEMPERATURE_LAYOUTS: Record<string, LogSheetLayout> = {
     secondLine: { label: "" },
     headerFields: [],
     columns: [
-      { key: "date", label: "DATE", type: "date", width: 130, autoFill: { dueDate: true } },
+      { key: "date", label: "DATE", type: "date", width: 130 },
       ...reading("t0830", "08:30 HRS TEMP. + SIGN", "08:30", SLEEVE),
       ...reading("t1230", "12:30 HRS TEMP. + SIGN", "12:30", SLEEVE),
       ...reading("t1630", "16:30 HRS TEMP. + SIGN", "16:30", SLEEVE),
@@ -124,7 +125,9 @@ export const QC_TEMPERATURE_LAYOUTS: Record<string, LogSheetLayout> = {
       ...reading("t0030", "12:30am HRS TEMP. + SIGN", "00:30", SLEEVE),
       ...reading("t0430", "04:30 HRS TEMP. + SIGN", "04:30", SLEEVE),
     ],
-    rowMode: { kind: "single" },
+    // A line for every day of the month (§420's range printed above; the owner, 3-Dec-2026).
+    rowMode: { kind: "free", minRows: 1, typicalRows: 1 },
+    monthlyDays: true,
     specimenSource: "F-QC-40  -TEMPERATURE Monitoring-B.pdf (the blank format, Rev 00 of 28.02.25, supplied 14-Oct-2026)",
     originalPages: [{ src: "/source/fqc40b-temperature-monitoring-sleeve.jpg", caption: "F-QC-40.B (00/28.02.25) - Temperature Monitoring Record, Sleeve Division, the blank format as supplied on 14-Oct-2026" }],
   },

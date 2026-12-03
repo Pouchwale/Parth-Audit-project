@@ -247,6 +247,8 @@ export interface PaperTable {
   lines?: {
     h: number;
     count: number;
+    /** Only the lines the record holds are drawn: a month's sheet of 28, 29, 30 or 31 days (F-QC-40.A, B, C; §421). */
+    exact?: true;
     cells: PaperCell[];
     /** Every page is the whole sheet again, its lines ruled to the foot: the head, then `count` lines (F/PRD/21, §415). */
     fullPages?: true;
@@ -940,6 +942,7 @@ const TEMPERATURE_HUMIDITY: PaperTable = {
     },
   ],
   lines: {
+    exact: true,
     h: 5.123,
     count: 31,
     cells: [
@@ -1000,6 +1003,7 @@ const TEMPERATURE_SLEEVE: PaperTable = {
     },
   ],
   lines: {
+    exact: true,
     h: 5.284,
     count: 31,
     cells: [

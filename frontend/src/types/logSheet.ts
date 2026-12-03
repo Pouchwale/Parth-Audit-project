@@ -480,6 +480,9 @@ export interface LogSheetLayout {
   headerFields: LogHeaderField[];
   columns: LogColumn[];
   rowMode: LogRowMode;
+  // ONE LINE FOR EVERY DAY OF THE MONTH (F-QC-40.A, B and C, the owner, 3-Dec-2026): a new sheet starts with a line for each
+  // date of its month - 28, 29, 30 or 31 - each dated, its readings and signs left for the person (engine/recordDefaults.ts).
+  monthlyDays?: true;
   // THE FORM NUMBERS ITS OWN LINES (REQUIREMENTS §102): a "#", "No.", "Sr.No.",
   // "Number" or "Index" column of the paper's own, or each printed line opening
   // with the paper's own number (F/HR/04's "06. — Diabetes"). The sheet then
