@@ -90,7 +90,9 @@ export const QC_TEMPERATURE_LAYOUTS: Record<string, LogSheetLayout> = {
       ...timeAndSign("t1230", "12:30"),
       ...timeAndSign("t1630", "16:30"),
     ],
-    rowMode: { kind: "single" },
+    // Lines can be added and taken off, each numbered by its place on the sheet (the owner, 3-Dec-2026, §413): the paper's
+    // SR NO is printed on each line the record holds, as F/QC/16's are.
+    rowMode: { kind: "free", minRows: 1, typicalRows: 1 },
     // Demo Mode's and a sample day's sheet is the printing area's (engine/autoFill.ts names its machine); a Live sheet's
     // area and machine are the person's.
     specimenHeader: { area: "PRINTING" },

@@ -15004,3 +15004,16 @@ blank sheet every working day that nothing wrote on. The owner: "for prd/11 fill
   draws the head again over the 16th (DRAWN_ROW_FIT 0.92 keeps the 32 lines on that page); Excel is the owner's own workbook,
   filled, which already prints the two pages. Its footer "Format no. - F/PR/09, Rev. no. - 00, Effective date : 21.05.2016" is
   the workbook's own and is left as it is.
+
+## §418 F-QC-40.A: lines can be added and taken off, each numbered by its place (3-Dec-2026)
+
+The owner, 3-Dec-2026, with F-QC-40.A open at its one line (SR 1): "in qc 40 format give the option to add row and delete rows with
+sr number already written".
+
+- The sheet's rows are free (rowMode free, minRows 1): "Add Row" under the table puts in a line, and each line's bin beside its
+  SR number takes it off, as on every free register. A line put in is numbered by its place, so the SR numbers stay 1, 2, 3 ...
+  with the numbers the paper prints on each line (its SR NO column, num all).
+- The sheet keeps at least one line (minRows 1), so the last line has no bin.
+- Proved on a local copy: a new record, Add Row twice (3 lines), the bin on line 2 (2 lines, numbered 1 and 2); the printout and
+  the Excel and Word downloads pass tools/check_all_documents.py (F-QC-40.A PASS). The bins are not printed.
+- Files: frontend/src/data/seed/qcTemperatureLayouts.ts.
