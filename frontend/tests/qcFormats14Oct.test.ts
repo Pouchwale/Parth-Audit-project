@@ -100,7 +100,7 @@ const SLOTS_A = ["t0830", "t1230", "t1630"];
 test("F-QC-40.B: the sleeve division's TEMPERATURE MONITORING RECORD as its paper — its number, its line, its six readings with their signs", async () => {
   const id = "qc-temperature-sleeve";
   const doc = docOf(id);
-  assert.deepEqual([doc.formatNo, doc.revisionNo, doc.revisionDate, doc.frequency, doc.schedule.type], ["F-QC-40.B", "00", "2025-02-28", "Daily", "daily"]);
+  assert.deepEqual([doc.formatNo, doc.revisionNo, doc.revisionDate, doc.frequency, doc.schedule.type], ["F-QC-40.B", "00", "2025-02-28", "Monthly", "monthly"]);
   assert.equal(qcGroupOf(id), "Registers & Records");
   assert.deepEqual(defaultResponsible({ id, formatNo: doc.formatNo, department: "QC" }), ["ajay.zala@gpp.local"], "the owner's table: QC-40 A and B are Ajay Zala's");
   const layout = layoutOf(id);
@@ -132,7 +132,8 @@ test("F-QC-40.B: a sample day reads inside 26–30 °C, signed by the lab execut
   assert.deepEqual(validateForSubmit(docOf(id), recordOf(id, filled)).errors, []);
   // Live: the date and nothing observed.
   const known = live(id).rows[0];
-  assert.equal(known.date, DAY);
+  // (a month's sheet: a dated line for every day, the record's own day among them - REQUIREMENTS §421)
+  assert.ok(live(id).rows.some((r) => r.date === DAY), "the record's own day is one of its lines");
   for (const key of SLOTS_B) {
     assert.ok(known[key] === null || known[key] === "", `${key} is the person's`);
     assert.equal(known[`${key}Sign`], "", `${key}'s sign is the person's`);
@@ -149,7 +150,7 @@ test("F-QC-40.B: a sample day reads inside 26–30 °C, signed by the lab execut
 test("F-QC-40.A: TEMPERATURE & HUMIDITY MONITORING RECORD as its paper — the recommended line, AREA and M/C NO., the table's own heading, three times", async () => {
   const id = "qc-temperature-humidity";
   const doc = docOf(id);
-  assert.deepEqual([doc.formatNo, doc.revisionNo, doc.revisionDate, doc.frequency], ["F-QC-40.A", "02", "2026-07-01", "Daily"]);
+  assert.deepEqual([doc.formatNo, doc.revisionNo, doc.revisionDate, doc.frequency], ["F-QC-40.A", "02", "2026-07-01", "Monthly"]);
   assert.deepEqual(defaultResponsible({ id, formatNo: doc.formatNo, department: "QC" }), ["ajay.zala@gpp.local"]);
   const layout = layoutOf(id);
   assert.equal(layout.paperTitle, "TEMPERATURE & HUMIDITY MONITORING RECORD");
@@ -202,7 +203,7 @@ test("F-QC-40.A: a sample day is the printing area's at one of its presses, insi
   assert.deepEqual(validateForSubmit(docOf(id), recordOf(id, filled)).errors, []);
   const known = live(id);
   assert.deepEqual([known.header.area, known.header.machineNo], ["", ""]);
-  assert.equal(known.rows[0].date, DAY);
+  assert.ok(known.rows.some((r) => r.date === DAY), "the record's own day is one of its lines");
   for (const key of SLOTS_A) assert.ok(known.rows[0][key] === null || known.rows[0][key] === "", key);
   // A humidity outside 45 ± 5% is highlighted, as a temperature outside 25 ± 2 °C is.
   const damp = { ...filled, rows: [{ ...row, t1230Humidity: 53, t1630: 28 }] };

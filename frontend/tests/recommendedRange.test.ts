@@ -31,3 +31,29 @@ test("F-QC-40.B and F-QC-40.C read their bands from their printed lines", () => 
   const hotTemp = hot.columns.find((c) => c.key === "t0830")!;
   assert.deepEqual([hotTemp.nominal, hotTemp.min, hotTemp.max], [45, 43, 47]);
 });
+
+// A MONTH'S SHEET: a new F-QC-40 sheet has a dated line for every day of its month, 28 to 31, readings left for the person
+// (REQUIREMENTS §421).
+import { documentRepository, ensureSeeded as ensureDocumentsSeeded } from "../src/data/repositories/documentRepository";
+import { masterRepository, ensureSeeded as ensureMasterSeeded } from "../src/data/repositories/masterRepository";
+import { createDefaultData } from "../src/engine/recordDefaults";
+import type { LogSheetData } from "../src/types";
+
+ensureDocumentsSeeded();
+ensureMasterSeeded();
+
+test("a new F-QC-40 sheet has one dated line for every day of its month, readings left blank", () => {
+  for (const [id, due, days] of [
+    ["qc-temperature-humidity", "2026-02-27", 28],
+    ["qc-temperature-sleeve", "2026-04-30", 30],
+    ["qc-temperature", "2026-12-15", 31],
+  ] as const) {
+    const doc = documentRepository.getByIdUnscoped(id)!;
+    const data = createDefaultData(doc, due, masterRepository.get()) as LogSheetData;
+    assert.equal(data.rows.length, days, `${id} rows`);
+    const dates = data.rows.map((r) => String(r.date));
+    assert.equal(dates[0], due.slice(0, 8) + "01");
+    assert.equal(dates[days - 1], due.slice(0, 8) + String(days).padStart(2, "0"));
+    assert.ok(data.rows.every((r) => r.t0830 === null || r.t0830 === ""), `${id} readings blank`);
+  }
+});
