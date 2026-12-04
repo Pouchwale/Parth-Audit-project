@@ -49,7 +49,7 @@ const MAX_FIELD = 200;
 function employeeCodeOf(employee: unknown): string {
   if (!employee || typeof employee !== "object") return "";
   const e = employee as Record<string, unknown>;
-  for (const key of ["employeeCode", "employee_code", "code", "gp3No", "gp3_no"]) {
+  for (const key of ["employeeCode", "employee_code", "gp3No", "gp3_no", "gp3Code"]) {
     const v = e[key];
     if (typeof v === "string" && v.trim() && v.length <= MAX_FIELD) return v.trim();
   }
@@ -90,13 +90,38 @@ export async function askPortalSignIn(
   }
   const b = (body ?? {}) as Record<string, unknown>;
   if (b.error) return { ok: false, reason: "wrong" };
-  const code = employeeCodeOf(b.employee);
-  if (!code) return { ok: false, reason: "unavailable" };
-  const e = b.employee as Record<string, unknown>;
+  // The employee wherever the answer puts it: { employee }, { data: { employee } }, { user }, { data } (§423).
+  const data = b.data && typeof b.data === "object" ? (b.data as Record<string, unknown>) : {};
+  let e = ([b.employee, data.employee, b.user, data.user, data, b].find((x) => employeeCodeOf(x)) ?? null) as Record<string, unknown> | null;
+  // No GP3 code in the answer: the portal's own employee list, by the username the portal has just accepted.
+  if (!e) e = await employeeByUsername(config, username.trim(), fetchImpl);
+  const code = employeeCodeOf(e);
+  if (!e || !code) return { ok: false, reason: "unavailable" };
   const status = typeof e.status === "string" ? e.status.trim().toLowerCase() : "";
   if (status && status !== "active") return { ok: false, reason: "wrong" };
   const fullName = typeof e.fullName === "string" ? e.fullName.trim().slice(0, MAX_FIELD) : "";
   return { ok: true, employeeCode: code, fullName };
+}
+
+/** The portal's employee whose username is this one (letter case aside), or null. Never throws. */
+async function employeeByUsername(config: PortalSignInConfig, username: string, fetchImpl: typeof fetch): Promise<Record<string, unknown> | null> {
+  const login = portalLoginUrl(config.url);
+  if (!login) return null;
+  try {
+    const res = await fetchImpl(new URL(`${config.url.replace(/\/+$/, "")}/employees`), {
+      headers: { "X-API-Key": config.apiKey, "X-App-Code": config.appCode },
+      redirect: "error",
+      signal: AbortSignal.timeout(PORTAL_SIGN_IN_TIMEOUT_MS),
+    });
+    if (!res.ok) return null;
+    const j = (await res.json()) as unknown;
+    const list = Array.isArray(j) ? j : Array.isArray((j as { data?: unknown })?.data) ? ((j as { data: unknown[] }).data) : [];
+    const want = username.toLowerCase();
+    const found = list.filter((x) => x && typeof x === "object" && String((x as Record<string, unknown>).username ?? "").trim().toLowerCase() === want);
+    return found.length === 1 ? (found[0] as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
 }
 
 /** GP3 codes compared as the plant writes them: "GP3.1251", "gp3.1251 " and "GP3 .1251" are one code. */

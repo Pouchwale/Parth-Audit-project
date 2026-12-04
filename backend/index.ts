@@ -762,9 +762,23 @@ app.post("/api/auth/login", async (req: Request, res: Response): Promise<void> =
         logActivity(req, toPublicUser(row), "Signed in with the GP3 portal", portalName.slice(0, MAX_EMAIL_LENGTH), `GP3 code ${portal.employeeCode}`);
       } else {
         failure = linked.length === 0 ? `GP3 portal password right, but no DCRS account has GP3 code ${portal.employeeCode}` : `GP3 portal password right, but ${linked.length} DCRS accounts have GP3 code ${portal.employeeCode}`;
+        // SAID PLAINLY (§423): the person knows their GP3 password, so telling them it was right gives nothing away, and
+        // "Invalid password" would send them round in circles. Only after the portal said the password was right.
+        logActivity(req, null, "Sign-in refused", portalName.slice(0, MAX_EMAIL_LENGTH), failure);
+        res.status(403).json({
+          error:
+            linked.length === 0
+              ? `Your GP3 username and password are right, but DCRS has no account for GP3 ID ${portal.employeeCode} yet. Ask the administrator to add you in Users & Access with this GP3 ID.`
+              : `Your GP3 username and password are right, but more than one DCRS account has GP3 ID ${portal.employeeCode}. Ask the administrator to keep only one.`,
+          code: "gp3-no-account",
+        });
+        return;
       }
     } else if (portal.reason === "unavailable" && !row) {
       failure = "No such account (the GP3 portal could not be asked)";
+      logActivity(req, null, "Sign-in failed", portalName.slice(0, MAX_EMAIL_LENGTH), failure);
+      res.status(503).json({ error: "The GP3 portal could not be reached to check this sign-in. Try again in a minute, or use your DCRS password." });
+      return;
     }
   }
   if (!row || !ok) {

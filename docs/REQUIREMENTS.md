@@ -15076,3 +15076,15 @@ and also autofill the date for all the months, if the month has 30 days mention 
 - Files: backend/portalSignIn.ts (new), backend/index.ts (POST /api/auth/login), backend/db.ts (getUsersByGp3),
   backend/tests/portalSignIn.test.ts (new). Checked on a private local run with a fake portal: 9 of 9 by API, and a sign-in
   through the page.
+
+## §423 GP3 portal sign-in: said plainly when no DCRS account is linked; the GP3 code found however the portal answers (4-Dec-2026)
+- The owner, 4-Dec-2026: "i am not able to login with the gp3 username and password in dcrs. fix that". The plant's key was
+  checked (read-only, a made-up user): the portal's /auth/login answers it ("bad_credentials" for a wrong user), and its
+  employee list has the people with their usernames (e.g. srutiben.l = GP3.1465).
+- When the portal says the password is right but no DCRS account has that GP3 ID, the sign-in page now says so (403,
+  "Your GP3 username and password are right, but DCRS has no account for GP3 ID ... yet. Ask the administrator to add you in
+  Users & Access with this GP3 ID."), instead of "Invalid email or password". Two accounts with one GP3 ID are said likewise.
+- The employee is read from { employee }, { data: { employee } }, { user } or { data }; with no GP3 code in the answer, the
+  portal's own employee list is read for the username the portal has just accepted.
+- A portal that cannot be reached is said plainly (503) when there is no DCRS account by that name either.
+- Files: backend/portalSignIn.ts, backend/index.ts. Checked on a private local run with a fake portal: 10 of 10.
