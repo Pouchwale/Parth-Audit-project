@@ -367,6 +367,46 @@ export function storeOnlyIssueLine(day: StoreDay): Partial<LogSheetRow> | null {
   };
 }
 
+/**
+ * F/PRD/12 FROM F/PRD/10 (the owner, 4-Dec-2026, §430; asked): the day's manual cutters issued on F/PRD/10 are the new blades
+ * issued from the store and put on (New Blade nos.), its manual cutters returned the discarded blades returned. The stock is
+ * worked out from the line before: opening = its closing OK (30 with none), total = opening + new, closing OK = total - new
+ * put on, discarded = before + put on - returned (never below 0). Null with nothing issued or returned.
+ */
+export function bladeLineFromIssue(date: string, cutters: { issued: number; returned: number }, before: { ok: number; discarded: number } | null): Partial<LogSheetRow> | null {
+  const { issued, returned } = cutters;
+  if (!issued && !returned) return null;
+  const opening = before ? before.ok : BLADE_STOCK["prd-label-sleeve-blade"].maintained;
+  const held = before ? before.discarded : 0;
+  const total = opening + issued;
+  return {
+    date,
+    openingStock: opening,
+    newIssuedFromStore: issued,
+    totalStock: total,
+    replacedShift: "I",
+    replacedNos: issued,
+    closingOkStock: total - issued,
+    closingDiscarded: Math.max(0, held + issued - returned),
+    discardedReturned: returned,
+  };
+}
+
+/** F/PRD/10's shift I manual cutters of a date: a line a person wrote there, else what F/STR/02 gives it (§429). */
+export function prd10Cutters(prd10: readonly Pick<RecordInstance, "status" | "data" | "isDemo">[], store: readonly Pick<RecordInstance, "status" | "data" | "isDemo">[], date: string): { issued: number; returned: number } {
+  for (const r of prd10) {
+    if (r.isDemo || NOT_COUNTED.includes(r.status)) continue;
+    for (const row of (r.data as LogSheetData | undefined)?.rows ?? []) {
+      if (String(row.date ?? "").slice(0, 10) !== date || lineShift("prd-sharp-object-issue", row) !== "I") continue;
+      if (sharpLineWritten("prd-sharp-object-issue", row) && !assistantsLine("prd-sharp-object-issue", row)) {
+        return { issued: num(row.issuedManualCutter) ?? 0, returned: num(row.returnedManualCutter) ?? 0 };
+      }
+    }
+  }
+  const { cutter } = storeDay(store, date);
+  return { issued: cutter.issued, returned: cutter.returned };
+}
+
 /** F/PRD/10's four replacement boxes for a day's shift. */
 export function storeIssueColumns(day: StoreDay, shift: "I" | "II"): Partial<LogSheetRow> {
   const box = (n: number) => (shift === "I" && n > 0 ? String(n) : NONE);

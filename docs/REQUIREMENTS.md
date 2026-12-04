@@ -15152,3 +15152,16 @@ is getting autofilled, stop that it should only be filled when str 2 is filled w
 - An F/STR/02 line counts once it is saved (a draft too), not only once submitted (§428 changed); a rejected sheet does not.
 - F/PRD/12 as §428.
 - F/PRD/10's Issued and Returned columns are no longer required, so the month's sheet can be submitted with blank days.
+
+## §430 F/PRD/12 only from F/PRD/10 (owner, 4-Dec-2026)
+
+"as of now the prd 12 document is getting autofilled stop that, and now it should be filled with the same data as prd 10 in
+the respective columns". Asked: cutters; stock worked out; other days blank. From 1-Dec-2026 F/PRD/12's shift I line of a
+date is F/PRD/10's of that date (a line a person typed there, else what F/STR/02 gives it):
+- Manual cutter Issued -> New Blades Issued from Store and New Blade nos.; Manual cutter Returned -> Nos. of discarded
+  blades returned to Store. Scissors are not carried.
+- Opening stock = the line before's closing OK (30 with none); Total = opening + new; Closing OK = total - new blades put
+  on; Closing discarded = before + put on - returned, never below 0.
+- A date with nothing on F/PRD/10, and every shift II line, stays blank; the assistant's earlier lines are taken off; a
+  line a person wrote stays. F/PRD/12's columns are no longer required, so the month can be submitted with blank days.
+- F/STR/02's razor blade lines no longer go to F/PRD/12 (§428 replaced).

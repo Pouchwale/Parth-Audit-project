@@ -5,7 +5,7 @@ import type { LogSheetRow, RecordInstance } from "../src/types";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { bladeClosing, BLADE_STOCK, razorBladeRow, sharpIssueRows, sharpSheetUnwritten, shiftsOf, shiftWord, sharpPeople, storeDay, storeIssueColumns, storeOnlyIssueLine } from "../src/engine/sharpTools";
+import { bladeClosing, BLADE_STOCK, razorBladeRow, sharpIssueRows, sharpSheetUnwritten, shiftsOf, shiftWord, sharpPeople, storeDay, storeIssueColumns, storeOnlyIssueLine, bladeLineFromIssue, prd10Cutters } from "../src/engine/sharpTools";
 
 const ROOT = process.env.DCRS_REPO_ROOT ?? process.cwd();
 const src = (f: string) => readFileSync(path.join(ROOT, "frontend", "src", ...f.split("/")), "utf8");
@@ -538,4 +538,17 @@ test("F/PRD/10 only from F/STR/02 (§429): a saved line counts, the same figures
   const day = storeDay([sheet("In Progress", { date: "2026-12-02", sharpToolDescription: "cutter blade", qtyIssued: 3, returnQty: 3, department: "post press" })], "2026-12-02");
   assert.deepEqual(storeOnlyIssueLine(day), { shift: "I", issuedScissor: 0, issuedManualCutter: 3, returnedScissor: 0, returnedManualCutter: 3, brokenScissor: "-", brokenCutterBlade: "-", newScissor: "-", newCutterBlade: "-", remarks: "" });
   assert.equal(storeOnlyIssueLine(storeDay([], "2026-12-03")), null);
+});
+
+test("F/PRD/12 only from F/PRD/10's manual cutters, the stock worked out (§430)", () => {
+  const sheet = (status: string, ...rows: object[]) => ({ status, isDemo: false, data: { header: {}, rows } }) as unknown as RecordInstance;
+  const store = [sheet("In Progress", { date: "2026-12-02", sharpToolDescription: "cutter blade", qtyIssued: 3, returnQty: 3, department: "post press" })];
+  // from F/STR/02 when F/PRD/10's line is not a person's
+  assert.deepEqual(prd10Cutters([], store, "2026-12-02"), { issued: 3, returned: 3 });
+  // a person's F/PRD/10 line wins
+  const typed = sheet("In Progress", { date: "2026-12-02", shift: "I", issuedScissor: 0, issuedManualCutter: 5, returnedScissor: 0, returnedManualCutter: 2 });
+  assert.deepEqual(prd10Cutters([typed], store, "2026-12-02"), { issued: 5, returned: 2 });
+  assert.deepEqual(bladeLineFromIssue("2026-12-02", { issued: 3, returned: 3 }, null), { date: "2026-12-02", openingStock: 30, newIssuedFromStore: 3, totalStock: 33, replacedShift: "I", replacedNos: 3, closingOkStock: 30, closingDiscarded: 0, discardedReturned: 3 });
+  assert.deepEqual(bladeLineFromIssue("2026-12-03", { issued: 2, returned: 0 }, { ok: 20, discarded: 4 })?.closingDiscarded, 6);
+  assert.equal(bladeLineFromIssue("2026-12-04", { issued: 0, returned: 0 }, null), null);
 });

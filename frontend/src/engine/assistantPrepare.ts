@@ -17,7 +17,7 @@ import { mayWriteRecordsOf } from "./departmentScope";
 import { fillScaleLinesDue, SCALE_DAY_NOTE } from "./nominalFill";
 import { firstWeekDate } from "./calibrationWeeks";
 import { withComputedCells } from "./computedCells";
-import { bladeBridgeRow, bladeClosingBefore, bladeLineClosing, bladeOpening, bladeOwnKeys, closedDayLine, isSharpMonthSheet, razorBladeRow, RAZOR_BLADE_DOCS, sharpIssueRows, sharpLineFigures, sharpLineHoldsFigure, sharpLineWritten, lineShift, sharpSteadyLine, assistantsLine, lineFingerprint, ASSISTANT_LINE, sharpSheetAssistantOwn, SHARP_FILL_NOTE, SHARP_TOOL_DOCS, withMonthDays, storeDay, storeOnlyIssueLine, STORE_LINKED, STORE_LINK_FROM, STORE_REGISTER_ID } from "./sharpTools";
+import { bladeBridgeRow, bladeClosingBefore, bladeLineClosing, bladeOpening, bladeOwnKeys, closedDayLine, isSharpMonthSheet, razorBladeRow, RAZOR_BLADE_DOCS, sharpIssueRows, sharpLineFigures, sharpLineHoldsFigure, sharpLineWritten, lineShift, sharpSteadyLine, assistantsLine, lineFingerprint, ASSISTANT_LINE, sharpSheetAssistantOwn, SHARP_FILL_NOTE, SHARP_TOOL_DOCS, withMonthDays, storeDay, storeOnlyIssueLine, bladeLineFromIssue, prd10Cutters, STORE_LINKED, STORE_LINK_FROM, STORE_REGISTER_ID } from "./sharpTools";
 import { getLogSheetLayout } from "../data/seed/logSheetLayouts";
 import { blankLogRow } from "./recordDefaults";
 import { dayInfo, effectiveDueDatesInMonth } from "./holidays";
@@ -224,6 +224,8 @@ export function fillSharpToolsDue(referenceISO = todayISO(), onlyRecordId?: stri
   const changed: RecordInstance[] = [];
   // F/STR/02's entries, for F/PRD/10 and 12 (§428).
   const store = recordRepository.queryUnscoped({ documentId: STORE_REGISTER_ID, isDemo: false });
+  // ...and F/PRD/10's, for F/PRD/12 (§430).
+  const prd10 = recordRepository.queryUnscoped({ documentId: "prd-sharp-object-issue", isDemo: false });
   for (const id of SHARP_TOOL_DOCS) {
     if (!systemFills(id)) continue;
     const doc = documentRepository.getByIdUnscoped(id);
@@ -317,8 +319,19 @@ export function fillSharpToolsDue(referenceISO = todayISO(), onlyRecordId?: stri
           if (own) rows[k][ASSISTANT_LINE] = lineFingerprint(id, rows[k]);
           continue;
         }
+        // F/PRD/12 IS F/PRD/10'S, NOTHING ELSE (the owner, 4-Dec-2026, §430): its shift I line from F/PRD/10's manual cutters, the
+        // stock worked out from the line before; every other line blank.
+        if (fromStore && blades && !persons) {
+          const own = shift === "I" ? bladeLineFromIssue(date, prd10Cutters(prd10, store, date), carried) : null;
+          const blankLine: LogSheetRow = { ...blankLogRow(layout, row.id), date, replacedShift: shift } as LogSheetRow;
+          rows[k] = own ? { ...blankLine, ...own, date } : blankLine;
+          if (own) {
+            rows[k][ASSISTANT_LINE] = lineFingerprint(id, rows[k]);
+            carried = bladeLineClosing(rows[k]) ?? carried;
+          }
+          continue;
+        }
         if (persons) line = sharpLineFigures(id, persons);
-        else if (fromStore && blades) line = razorBladeRow(id, date, carried, shift, { ...fromStore.razor, closed: day.isHoliday });
         else if (day.isHoliday) line = closedDayLine(id, date, day, carried, shift);
         else if (bridge) line = bridge;
         else if (blades) line = razorBladeRow(id, date, carried, shift);

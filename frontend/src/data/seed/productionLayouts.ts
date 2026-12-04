@@ -268,7 +268,8 @@ export const PRODUCTION_LAYOUTS: Record<string, LogSheetLayout> = {
     onePage: true,
     printPages: 2,
     headerFields: [],
-    columns: bladeColumns(),
+    // Not required (§430): a day with nothing on F/PRD/10 stays blank.
+    columns: bladeColumns().map((c) => ({ ...c, required: false })),
     rowMode: { kind: "free", minRows: 1, typicalRows: 1 },
     // 20 loose OK blades and 2 discarded at the close, with 8 on the slitting machines' blade holders: the 30 NOS.
     specimenRows: [{ date: "", openingStock: 22, newIssuedFromStore: 0, totalStock: 22, replacedShift: "I", replacedNos: 2, closingOkStock: 20, closingDiscarded: 2, discardedReturned: 0, verifiedBy: "" }],
