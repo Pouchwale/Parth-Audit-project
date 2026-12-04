@@ -26,6 +26,8 @@ import { PasswordInput } from "../common/PasswordInput";
 // `onStanding` tells the sign-in screen's cartoon how the attempt stands (REQUIREMENTS §122; the owner,
 // 24-Oct-2026: "...that cartoon will closing eye and opening it has some emotions"): asking the server,
 // refused, or nothing the matter — AuthScreen turns it into the face's mood.
+const GP3_NOTICE_KEY = "dcrs.gp3SignInNotice";
+
 export function LoginForm({ onSwitchToSignup, onStanding }: { onSwitchToSignup?: () => void; onStanding?: (s: "trying" | "failed" | "fine") => void }) {
   const { login, notice } = useAuth();
   const [email, setEmail] = useState("");
@@ -57,8 +59,39 @@ export function LoginForm({ onSwitchToSignup, onStanding }: { onSwitchToSignup?:
     }
   }
 
+  // THE GP3 NOTICE (REQUIREMENTS §427; the owner, 4-Dec-2026): before anyone signs in, once per browser, a notice
+  // that the username and password are the GP3 portal's; the form is behind it until OK is pressed.
+  const [gp3NoticeOpen, setGp3NoticeOpen] = useState(() => {
+    try {
+      return localStorage.getItem(GP3_NOTICE_KEY) !== "seen";
+    } catch {
+      return true;
+    }
+  });
+  function closeGp3Notice() {
+    try {
+      localStorage.setItem(GP3_NOTICE_KEY, "seen");
+    } catch {
+      /* private mode: it shows again next time */
+    }
+    setGp3NoticeOpen(false);
+  }
+
   return (
     <form onSubmit={handleSubmit}>
+      {gp3NoticeOpen && (
+        <div className="modal-overlay" data-section="gp3-signin-notice" style={{ zIndex: 1000 }}>
+          <div className="modal-box" role="alertdialog" aria-modal="true" aria-labelledby="gp3-notice-title" style={{ maxWidth: 420, padding: 24, textAlign: "center" }}>
+            <h3 id="gp3-notice-title" style={{ marginTop: 0 }}>Notice</h3>
+            <p style={{ fontSize: 16, lineHeight: 1.5 }}>
+              Your username and password are the same as your <b>GP3 Home</b>. Please log in with them.
+            </p>
+            <button type="button" className="btn btn-primary" style={{ minWidth: 120 }} autoFocus onClick={closeGp3Notice}>
+              OK
+            </button>
+          </div>
+        </div>
+      )}
       {shownNotice && (
         <div className="auth-error" data-section="signed-out-notice" style={{ background: "var(--color-warning-bg)", color: "var(--color-text)" }}>
           {shownNotice}

@@ -15122,3 +15122,9 @@ and also autofill the date for all the months, if the month has 30 days mention 
 - Files: backend/index.ts, frontend/src/components/access/PersonPicker.tsx, frontend/src/pages/UsersPage.tsx,
   frontend/src/api/client.ts. Checked on a private local run: a duplicate Kapila B Barad with GP3.202, Reset password on
   Kapila Barad moved it, and kapila.b with the fake portal's password signed in to the old account.
+
+## §427 The GP3 sign-in notice (owner, 4-Dec-2026)
+
+Before anyone signs in, the sign-in screen shows a notice: "Your username and password are the same as your GP3 Home.
+Please log in with them." The form stays behind it until OK is pressed. It is shown once per browser (remembered in
+the browser's local storage); a browser that cannot remember it shows it again next time.
