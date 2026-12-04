@@ -9,6 +9,7 @@ import { PersonPicker } from "../components/access/PersonPicker";
 import { ACCESS_MODULES, buildAccess } from "../engine/accessRules";
 import { accountOf, lastSuperAdmin } from "../engine/accessEditing";
 import { shortSignIn, signInAddress } from "../engine/accountNames";
+import { accountWithGp3 } from "../engine/accountGp3";
 import { accountWord, type AccountKey } from "../engine/accountWords";
 import { reminderAddress, REMINDER_LANGUAGE_NAMES, REMINDER_LANGUAGES, type ReminderLanguage } from "../engine/reminderEmail";
 import { useAuth } from "../store/AuthContext";
@@ -306,7 +307,7 @@ export function UsersPage() {
       if (ask.kind === "reset" && resetMode === "gp3") {
         const gp3 = ask.user.gp3No || resetGp3;
         const done = await usersApi.useGp3SignIn(ask.user.id, gp3);
-        setUsers((list) => list.map((u) => (u.id === ask.user.id ? { ...u, gp3No: done.gp3No } : u)));
+        setUsers((list) => list.map((u) => (u.id === ask.user.id ? { ...u, gp3No: done.gp3No } : done.movedFrom && u.id === done.movedFrom ? { ...u, gp3No: "" } : u)));
         setNote(`${ask.user.name} signs in with their GP3 portal username and password from now on (GP3 ID ${done.gp3No}). Their DCRS password no longer works.`);
         setResetMode("password");
         setResetGp3("");
@@ -1200,8 +1201,22 @@ export function UsersPage() {
                         accounts={(everyone ?? []).filter((u) => u.id !== ask.user.id)}
                         onPick={(p) => setResetGp3(p.gp3No.trim())}
                         onClear={() => setResetGp3("")}
+                        moveFrom
                       />
                     )}
+                    {(() => {
+                      const holder = accountWithGp3(ask.user.gp3No || resetGp3, (everyone ?? []).filter((u) => u.id !== ask.user.id), (u) => u.gp3No);
+                      return holder ? (
+                        <p className="text-sm mt-2" data-note="gp3-moves" style={{ color: "var(--color-warning-text, inherit)" }}>
+                          {ask.user.gp3No || resetGp3} is now on the account{" "}
+                          <strong className="notranslate" translate="no">
+                            {holder.name}
+                          </strong>{" "}
+                          ({holder.email}). It moves to {ask.user.name}; {holder.name} keeps everything else but can no longer sign in with GP3. You can remove that account
+                          afterwards if it is a duplicate.
+                        </p>
+                      ) : null;
+                    })()}
                   </div>
                 ) : (
                 <>

@@ -682,15 +682,21 @@ app.post("/api/users/:id/gp3-sign-in", requireAdmin, async (req: Request, res: R
     res.status(400).json({ error: "Choose the person's GP3 ID first: GP3 sign-in finds the account by it." });
     return;
   }
+  // §426: a GP3 ID another account holds (a second account made for the same person) moves to this one when asked; that
+  // account keeps everything else, and can no longer be signed in to with GP3.
   const same = accountWithGp3(gp3No, (await listAllUsers()).filter((u) => u.id !== target.id), (u) => u.gp3_no);
-  if (same) {
+  if (same && (req.body ?? {}).move !== true) {
     res.status(409).json({ error: `GP3 ID ${gp3No} already has another account: ${same.name}.`, code: "gp3-has-account" });
     return;
+  }
+  if (same) {
+    await setUserGp3(same.id, "");
+    logActivity(req, (req as AuthedRequest).user, "GP3 ID moved to another account", `${same.name} <${same.email}>`, `GP3 ID ${gp3No} moved to ${target.name} <${target.email}>`);
   }
   await setUserGp3(target.id, gp3No);
   await setUserPassword(target.id, await hashPassword(crypto.randomBytes(32).toString("base64url")), false);
   logActivity(req, (req as AuthedRequest).user, "Switched to GP3 sign-in by the administrator", `${target.name} <${target.email}>`, `GP3 ID ${gp3No}: they sign in with their GP3 portal username and password; the DCRS password no longer works`);
-  res.json({ ok: true, gp3No });
+  res.json({ ok: true, gp3No, ...(same ? { movedFrom: same.id } : {}) });
 });
 
 // SOMEBODY WHO HAS LEFT. Their account is switched off, not deleted: their name

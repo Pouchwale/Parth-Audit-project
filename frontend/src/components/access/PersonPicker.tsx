@@ -17,12 +17,15 @@ export function PersonPicker({
   accounts,
   onPick,
   onClear,
+  moveFrom,
 }: {
   /** The GP3 No. of the person picked; "" while nobody with one is. */
   gp3No: string;
   accounts: readonly ManagedUser[];
   onPick: (person: HrMasterPerson) => void;
   onClear: () => void;
+  /** §426, Reset password's GP3 sign-in: a GP3 ID another account holds may be picked; it moves to this account. */
+  moveFrom?: true;
 }) {
   const [query, setQuery] = useState("");
   // One more than is shown, to know that there are more.
@@ -69,14 +72,16 @@ export function PersonPicker({
             style={{ justifyContent: "flex-start", textAlign: "left", whiteSpace: "normal", width: "100%" }}
             data-action="pick-person"
             data-gp3={p.gp3No}
-            disabled={!!holder}
+            disabled={!!holder && !moveFrom}
             onClick={() => {
               setQuery("");
               onPick(p);
             }}
           >
             <FiUser size={12} /> {describePerson(p)}
-            {holder ? ` (${holder.removedAt ? "has a removed account: bring it back" : "already has an account"}: ${holder.name})` : !p.gp3No.trim() ? " (no GP3 ID)" : ""}
+            {holder && moveFrom
+              ? ` (now on ${holder.removedAt ? "a removed account" : "the account"} ${holder.name}: it moves to this one)`
+              : holder ? ` (${holder.removedAt ? "has a removed account: bring it back" : "already has an account"}: ${holder.name})` : !p.gp3No.trim() ? " (no GP3 ID)" : ""}
           </button>
         );
       })}

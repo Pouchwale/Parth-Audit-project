@@ -15110,3 +15110,15 @@ and also autofill the date for all the months, if the month has 30 days mention 
 - Files: backend/index.ts, backend/db.ts (setUserGp3), frontend/src/api/client.ts, frontend/src/pages/UsersPage.tsx.
   Checked on a private local run with a fake portal: Kapila switched to GP3 sign-in (GP3.202 picked), then signed in as
   kapila.b with the fake portal's password (the fake portal sends GP3.0202).
+
+## §426 Reset password's GP3 sign-in: a GP3 ID held by a second account moves to the account being reset (4-Dec-2026)
+- The owner, 4-Dec-2026, resetting Kapila Barad (the old account, kapilabarad) to GP3 sign-in: GP3.202 was greyed out
+  because a second account, Kapila B Barad, made that day with Add a person, already held it. "i want to reset the password
+  of the user already created, fix that".
+- In Reset password's GP3 sign-in the person can now be picked even when another account holds their GP3 ID; the box says
+  which account holds it and that it moves. On Switch, that account's GP3 ID is cleared (it keeps everything else and its
+  records; the activity log says so) and the one being reset gets it. The super admin can remove the duplicate afterwards.
+  Add a person still refuses a GP3 ID that already has an account (§414).
+- Files: backend/index.ts, frontend/src/components/access/PersonPicker.tsx, frontend/src/pages/UsersPage.tsx,
+  frontend/src/api/client.ts. Checked on a private local run: a duplicate Kapila B Barad with GP3.202, Reset password on
+  Kapila Barad moved it, and kapila.b with the fake portal's password signed in to the old account.
