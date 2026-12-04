@@ -15140,3 +15140,15 @@ A day with no entry fills as before with nothing new and nothing returned (asked
 go on shift I's line. From 1-Dec-2026; a line a person wrote or signed, and a sheet already submitted, are not touched. The
 sheets take the entry when they are next opened. On F/PRD/12 the stock follows the store's entries, so with none it runs
 down, and no blade is shown replaced once there is none.
+
+## §429 F/PRD/10 only from F/STR/02 (owner, 4-Dec-2026)
+
+The owner, with F/STR/02's line of 02-12-2026 (cutter blade, 3 issued, 3 returned) not on F/PRD/10: "as of now the prd 10
+is getting autofilled, stop that it should only be filled when str 2 is filled with the same data". From 1-Dec-2026:
+- F/PRD/10 is no longer filled from the Sharp Objects Master Data or the paper's usual count. A date's shift I line takes
+  F/STR/02's scissors and cutters of that date: QTY. ISSUED -> Issued (Scissor / Manual cutter), RETURN QTY. -> Returned.
+  Broken and New are "-". A date with no F/STR/02 entry, and every shift II line, stays blank; the assistant's earlier
+  lines are taken off. A line a person wrote stays.
+- An F/STR/02 line counts once it is saved (a draft too), not only once submitted (§428 changed); a rejected sheet does not.
+- F/PRD/12 as §428.
+- F/PRD/10's Issued and Returned columns are no longer required, so the month's sheet can be submitted with blank days.

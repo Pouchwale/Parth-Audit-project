@@ -321,7 +321,8 @@ export const STORE_REGISTER_ID = "str-sharp-metal-objects";
 export const STORE_LINKED: readonly string[] = ["prd-sharp-object-issue", "prd-label-sleeve-blade"];
 /** Days before this are as they were filled. */
 export const STORE_LINK_FROM = "2026-12-01";
-const HANDED_IN: readonly string[] = ["Submitted", "Pending Verification", "Verified"];
+// §429: a line counts once it is written on F/STR/02 (saved), not only once submitted; a rejected sheet does not.
+const NOT_COUNTED: readonly string[] = ["Rejected"];
 
 export interface StoreDay {
   scissor: { issued: number; returned: number };
@@ -334,7 +335,7 @@ export interface StoreDay {
 export function storeDay(records: readonly Pick<RecordInstance, "status" | "data" | "isDemo">[], date: string): StoreDay {
   const day: StoreDay = { scissor: { issued: 0, returned: 0 }, cutter: { issued: 0, returned: 0 }, razor: { issued: 0, returned: 0 } };
   for (const r of records) {
-    if (r.isDemo || !HANDED_IN.includes(r.status)) continue;
+    if (r.isDemo || NOT_COUNTED.includes(r.status)) continue;
     for (const row of (r.data as LogSheetData | undefined)?.rows ?? []) {
       if (String(row.date ?? "").slice(0, 10) !== date) continue;
       const tool = String(row.sharpToolDescription ?? "");
@@ -346,6 +347,24 @@ export function storeDay(records: readonly Pick<RecordInstance, "status" | "data
     }
   }
   return day;
+}
+
+/** F/PRD/10's line for a day from F/STR/02 alone (§429): issued and returned as the store wrote them; null with no entry. */
+export function storeOnlyIssueLine(day: StoreDay): Partial<LogSheetRow> | null {
+  const { scissor, cutter } = day;
+  if (!scissor.issued && !scissor.returned && !cutter.issued && !cutter.returned) return null;
+  return {
+    shift: "I",
+    issuedScissor: scissor.issued,
+    issuedManualCutter: cutter.issued,
+    returnedScissor: scissor.returned,
+    returnedManualCutter: cutter.returned,
+    brokenScissor: NONE,
+    brokenCutterBlade: NONE,
+    newScissor: NONE,
+    newCutterBlade: NONE,
+    remarks: "",
+  };
 }
 
 /** F/PRD/10's four replacement boxes for a day's shift. */

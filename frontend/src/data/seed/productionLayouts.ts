@@ -157,10 +157,11 @@ export const PRODUCTION_LAYOUTS: Record<string, LogSheetLayout> = {
       lineDate("Date"),
       // Chosen, I or II (the owner, 20-Nov-2026, REQUIREMENTS §259): the plant's two shifts.
       { key: "shift", label: "Shift", type: "select", options: SHIFTS, width: 70 },
-      { key: "issuedScissor", label: "Scissor", type: "number", decimals: 0, required: true, group: "Description of Sharp Metal Object Issued", width: 90 },
-      { key: "issuedManualCutter", label: "Manual cutter", type: "number", decimals: 0, required: true, group: "Description of Sharp Metal Object Issued", width: 100 },
-      { key: "returnedScissor", label: "Scissor", type: "number", decimals: 0, required: true, group: "Description of Sharp Metal Object Returned", width: 90 },
-      { key: "returnedManualCutter", label: "Manual cutter", type: "number", decimals: 0, required: true, group: "Description of Sharp Metal Object Returned", width: 100 },
+      // Not required (§429): a day with nothing on F/STR/02 stays blank.
+      { key: "issuedScissor", label: "Scissor", type: "number", decimals: 0, group: "Description of Sharp Metal Object Issued", width: 90 },
+      { key: "issuedManualCutter", label: "Manual cutter", type: "number", decimals: 0, group: "Description of Sharp Metal Object Issued", width: 100 },
+      { key: "returnedScissor", label: "Scissor", type: "number", decimals: 0, group: "Description of Sharp Metal Object Returned", width: 90 },
+      { key: "returnedManualCutter", label: "Manual cutter", type: "number", decimals: 0, group: "Description of Sharp Metal Object Returned", width: 100 },
       { key: "brokenScissor", label: "Scissor", type: "text", group: "Broken / Damaged or Worn-out Qty. if any", width: 90 },
       { key: "brokenCutterBlade", label: "Cutter blade", type: "text", group: "Broken / Damaged or Worn-out Qty. if any", width: 100 },
       { key: "newScissor", label: "Scissor", type: "text", group: "New Qty. Issued if any", width: 90 },

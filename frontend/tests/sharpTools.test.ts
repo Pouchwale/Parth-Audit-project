@@ -5,7 +5,7 @@ import type { LogSheetRow, RecordInstance } from "../src/types";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { bladeClosing, BLADE_STOCK, razorBladeRow, sharpIssueRows, sharpSheetUnwritten, shiftsOf, shiftWord, sharpPeople, storeDay, storeIssueColumns } from "../src/engine/sharpTools";
+import { bladeClosing, BLADE_STOCK, razorBladeRow, sharpIssueRows, sharpSheetUnwritten, shiftsOf, shiftWord, sharpPeople, storeDay, storeIssueColumns, storeOnlyIssueLine } from "../src/engine/sharpTools";
 
 const ROOT = process.env.DCRS_REPO_ROOT ?? process.cwd();
 const src = (f: string) => readFileSync(path.join(ROOT, "frontend", "src", ...f.split("/")), "utf8");
@@ -516,7 +516,7 @@ test("F/STR/02's submitted entries fill F/PRD/10's and F/PRD/12's replacement bo
   const day = storeDay(
     [
       sheet("Submitted", line("Scissor - 8 inch", 2, 1), line("Cutter blade - small", 3, null), line("Razor Blade", 5, 4, "Shrink Sleeve"), line("Razor Blade", 9, 9, "Plate Making")),
-      sheet("In Progress", line("Scissor", 7, 7)),
+      sheet("Rejected", line("Scissor", 7, 7)),
     ],
     "2026-12-07"
   );
@@ -531,4 +531,11 @@ test("F/STR/02's submitted entries fill F/PRD/10's and F/PRD/12's replacement bo
   // no entry: nothing from the store, however low the stock; none left, none replaced
   const none = razorBladeRow("prd-label-sleeve-blade", "2026-12-08", { ok: 0, discarded: 22 }, "I", { issued: 0, returned: 0 })!;
   assert.deepEqual([none.newIssuedFromStore, none.replacedNos, none.closingOkStock, none.discardedReturned], [0, 0, 0, 0]);
+});
+
+test("F/PRD/10 only from F/STR/02 (§429): a saved line counts, the same figures in Issued and Returned, nothing on a day without", () => {
+  const sheet = (status: string, ...rows: object[]) => ({ status, isDemo: false, data: { header: {}, rows } }) as unknown as RecordInstance;
+  const day = storeDay([sheet("In Progress", { date: "2026-12-02", sharpToolDescription: "cutter blade", qtyIssued: 3, returnQty: 3, department: "post press" })], "2026-12-02");
+  assert.deepEqual(storeOnlyIssueLine(day), { shift: "I", issuedScissor: 0, issuedManualCutter: 3, returnedScissor: 0, returnedManualCutter: 3, brokenScissor: "-", brokenCutterBlade: "-", newScissor: "-", newCutterBlade: "-", remarks: "" });
+  assert.equal(storeOnlyIssueLine(storeDay([], "2026-12-03")), null);
 });

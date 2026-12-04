@@ -17,7 +17,7 @@ import { mayWriteRecordsOf } from "./departmentScope";
 import { fillScaleLinesDue, SCALE_DAY_NOTE } from "./nominalFill";
 import { firstWeekDate } from "./calibrationWeeks";
 import { withComputedCells } from "./computedCells";
-import { bladeBridgeRow, bladeClosingBefore, bladeLineClosing, bladeOpening, bladeOwnKeys, closedDayLine, isSharpMonthSheet, razorBladeRow, RAZOR_BLADE_DOCS, sharpIssueRows, sharpLineFigures, sharpLineHoldsFigure, sharpLineWritten, lineShift, sharpSteadyLine, assistantsLine, lineFingerprint, ASSISTANT_LINE, sharpSheetAssistantOwn, SHARP_FILL_NOTE, SHARP_TOOL_DOCS, withMonthDays, storeDay, storeIssueColumns, STORE_LINKED, STORE_LINK_FROM, STORE_REGISTER_ID } from "./sharpTools";
+import { bladeBridgeRow, bladeClosingBefore, bladeLineClosing, bladeOpening, bladeOwnKeys, closedDayLine, isSharpMonthSheet, razorBladeRow, RAZOR_BLADE_DOCS, sharpIssueRows, sharpLineFigures, sharpLineHoldsFigure, sharpLineWritten, lineShift, sharpSteadyLine, assistantsLine, lineFingerprint, ASSISTANT_LINE, sharpSheetAssistantOwn, SHARP_FILL_NOTE, SHARP_TOOL_DOCS, withMonthDays, storeDay, storeOnlyIssueLine, STORE_LINKED, STORE_LINK_FROM, STORE_REGISTER_ID } from "./sharpTools";
 import { getLogSheetLayout } from "../data/seed/logSheetLayouts";
 import { blankLogRow } from "./recordDefaults";
 import { dayInfo, effectiveDueDatesInMonth } from "./holidays";
@@ -308,6 +308,15 @@ export function fillSharpToolsDue(referenceISO = todayISO(), onlyRecordId?: stri
           else if (ok !== null && need > 0) bridge = bladeBridgeRow(id, date, carried, ok - Math.min(3, Math.ceil(need / (between + 1))), shift);
         }
         const fromStore = STORE_LINKED.includes(id) && date >= STORE_LINK_FROM ? storeDay(store, date) : null;
+        // F/PRD/10 IS F/STR/02'S, NOTHING ELSE (the owner, 4-Dec-2026, §429: "it should only be filled when str 2 is filled with
+        // the same data"): the store's scissors and cutters issued and returned on shift I's line; every other line blank.
+        if (fromStore && !blades && !persons) {
+          const own = shift === "I" ? storeOnlyIssueLine(fromStore) : null;
+          const blankLine: LogSheetRow = { ...blankLogRow(layout, row.id), date, shift } as LogSheetRow;
+          rows[k] = own ? { ...blankLine, ...own, date } : blankLine;
+          if (own) rows[k][ASSISTANT_LINE] = lineFingerprint(id, rows[k]);
+          continue;
+        }
         if (persons) line = sharpLineFigures(id, persons);
         else if (fromStore && blades) line = razorBladeRow(id, date, carried, shift, { ...fromStore.razor, closed: day.isHoliday });
         else if (day.isHoliday) line = closedDayLine(id, date, day, carried, shift);
@@ -315,7 +324,6 @@ export function fillSharpToolsDue(referenceISO = todayISO(), onlyRecordId?: stri
         else if (blades) line = razorBladeRow(id, date, carried, shift);
         else line = sharpIssueRows(id, date, master, shift)?.[0] ?? null;
         if (!line) continue;
-        if (fromStore && !blades && !persons) line = { ...line, ...storeIssueColumns(fromStore, shift) };
         const { id: _drop, ...figures } = line as LogSheetRow;
         void _drop;
         rows[k] = { ...blankLogRow(layout, row.id), ...bladeOwnKeys(id, figures), date };
