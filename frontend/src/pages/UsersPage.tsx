@@ -248,8 +248,9 @@ export function UsersPage() {
   const newReminderCheck = newReminder.trim() ? reminderAddress(newReminder) : null;
   const readyToAdd =
     name.trim().length > 0 &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) &&
-    password.length >= MIN_PASSWORD &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(signInAddress(email)) &&
+    // GP3 SIGN-IN ONLY (§424): a person picked by GP3 ID may be made with no password; they sign in with their GP3 portal one.
+    (password.length >= MIN_PASSWORD || (gp3No !== "" && password === "")) &&
     (everyModule || picked.length > 0) &&
     (newReminderCheck === null || newReminderCheck.ok);
 
@@ -270,9 +271,13 @@ export function UsersPage() {
     setBusy(true);
     setError(null);
     try {
-      const res = await usersApi.create({ name: name.trim(), email: email.trim(), password, departments: everyModule ? [] : picked, gp3No });
+      const res = await usersApi.create({ name: name.trim(), email: signInAddress(email), password, departments: everyModule ? [] : picked, gp3No });
       setUsers((list) => [...list, res.user]);
-      setNote(`${res.user.name} can sign in with ${res.user.email}. Give them the password you typed: it is the one they sign in with, and only you can change it.`);
+      setNote(
+        password === ""
+          ? `${res.user.name} signs in with their GP3 portal username and password (GP3 ID ${res.user.gp3No}). No DCRS password was set.`
+          : `${res.user.name} can sign in with ${res.user.email}. Give them the password you typed: it is the one they sign in with, and only you can change it.`,
+      );
       // The reminder email given with the account, set once the account is there; refused, the account stays made.
       if (newReminderCheck?.ok) {
         try {
@@ -873,13 +878,18 @@ export function UsersPage() {
               )}
             </div>
             <div className="field">
-              <label htmlFor="new-user-password">First password</label>
+              <label htmlFor="new-user-password">First password{gp3No ? " (leave empty for GP3 sign-in)" : ""}</label>
               <div className="flex gap-2">
                 <PasswordInput id="new-user-password" name="new-user-password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
                 <button className="btn btn-secondary btn-sm" type="button" data-action="suggest-password" onClick={() => setPassword(suggestPassword())}>
                   Suggest one
                 </button>
               </div>
+              {gp3No && password === "" && (
+                <p className="text-xs text-muted mt-1" data-note="gp3-sign-in">
+                  Leave it empty: they sign in with their GP3 portal username and password. DCRS asks the portal each time and keeps no password.
+                </p>
+              )}
               <p className="text-xs text-muted mt-1">
                 At least {MIN_PASSWORD} characters. Tell it to them once: it is the password they sign in with, only you can change it, and it is never shown
                 again.

@@ -15088,3 +15088,13 @@ and also autofill the date for all the months, if the month has 30 days mention 
   portal's own employee list is read for the username the portal has just accepted.
 - A portal that cannot be reached is said plainly (503) when there is no DCRS account by that name either.
 - Files: backend/portalSignIn.ts, backend/index.ts. Checked on a private local run with a fake portal: 10 of 10.
+
+## §424 Add a person by GP3 ID with no password: they sign in with their GP3 portal username and password (4-Dec-2026)
+- The owner, 4-Dec-2026, on "Add a person" asking for a first password: "i dont want to add the passwords manually".
+  Portal passwords are never fetched or copied (the portal gives none); instead the first password is optional for a
+  person picked by GP3 ID. Left empty, the account gets a long random password nobody is told, so the only way in is the
+  GP3 portal's username and password (§422/§423). The form says so, and the note after adding says no DCRS password was set.
+- "Signs in with" takes a short name (srutiben.l): it is kept as srutiben.l@gpp.local, as at sign-in (§110).
+- A person typed by hand, with no GP3 ID, still needs a first password of at least 8 characters.
+- Files: backend/index.ts (POST /api/users), frontend/src/pages/UsersPage.tsx. Checked on a private local run with a fake
+  portal: Srutiben (GP3.1465) added with no password, then signed in as srutiben.l with the fake portal's password.

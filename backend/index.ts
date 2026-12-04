@@ -566,18 +566,22 @@ app.post("/api/users", requireAdmin, async (req: Request, res: Response): Promis
     res.status(400).json({ error: "A valid sign-in address is required." });
     return;
   }
-  if (typeof password !== "string" || password.length < 8) {
-    res.status(400).json({ error: "The first password must be at least 8 characters." });
+  const gp3No = readAccountGp3((req.body ?? {}).gp3No);
+  if (gp3No === null) {
+    res.status(400).json({ error: "That GP3 ID cannot be used: choose the person again." });
+    return;
+  }
+  // GP3 SIGN-IN ONLY (§424; the owner, 4-Dec-2026: "i dont want to add the passwords manually"): a person picked by GP3 ID
+  // may be made with no first password. They sign in with their GP3 portal username and password (§422); the account's own
+  // password is a long random one that nobody is told and that is not kept anywhere but as its hash.
+  const gp3Only = (password === undefined || password === null || password === "") && gp3No !== "";
+  if (!gp3Only && (typeof password !== "string" || password.length < 8)) {
+    res.status(400).json({ error: gp3No ? "The first password must be at least 8 characters, or leave it empty for GP3 sign-in." : "The first password must be at least 8 characters." });
     return;
   }
   const departments = readDepartments((req.body ?? {}).departments);
   if ("error" in departments) {
     res.status(400).json({ error: departments.error });
-    return;
-  }
-  const gp3No = readAccountGp3((req.body ?? {}).gp3No);
-  if (gp3No === null) {
-    res.status(400).json({ error: "That GP3 ID cannot be used: choose the person again." });
     return;
   }
   // Normalised exactly as signing in normalises it, so the same person cannot be
@@ -612,7 +616,7 @@ app.post("/api/users", requireAdmin, async (req: Request, res: Response): Promis
     id: crypto.randomUUID(),
     name: name.trim(),
     email: normalizedEmail,
-    password_hash: await hashPassword(password),
+    password_hash: await hashPassword(gp3Only ? crypto.randomBytes(32).toString("base64url") : (password as string)),
     created_at: new Date().toISOString(),
     departments: departments.codes.join(","),
     gp3_no: gp3No,
