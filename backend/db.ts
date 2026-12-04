@@ -671,6 +671,11 @@ export async function createStaffUser(u: {
 }
 
 /** The password, and whether its owner must now choose one of their own (REQUIREMENTS §66). */
+/** Links an account to a GP3 ID (§414, §425). */
+export async function setUserGp3(id: string, gp3No: string): Promise<void> {
+  await database().query("UPDATE users SET gp3_no = $1 WHERE id = $2", [gp3No, id]);
+}
+
 export async function setUserPassword(id: string, passwordHash: string, mustChange = false): Promise<void> {
   await database().query("UPDATE users SET password_hash = $1, must_change_password = $2 WHERE id = $3", [passwordHash, mustChange, id]);
 }

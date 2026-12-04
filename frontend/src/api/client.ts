@@ -261,6 +261,8 @@ export const usersApi = {
   // requireAdmin). A password is sent to be stored and never comes back.
   create: (person: { name: string; email: string; password: string; departments: string[]; gp3No?: string }) => api.post<{ user: ManagedUser }>("/users", person),
   resetPassword: (userId: string, password: string) => api.post<{ ok: true }>(`/users/${encodeURIComponent(userId)}/password`, { password }),
+  /** §425: from a DCRS password to GP3 portal sign-in, linked by GP3 ID. */
+  useGp3SignIn: (userId: string, gp3No: string) => api.post<{ ok: true; gp3No: string }>(`/users/${encodeURIComponent(userId)}/gp3-sign-in`, { gp3No }),
   setActive: (userId: string, active: boolean) => api.post<{ user: ManagedUser }>(`/users/${encodeURIComponent(userId)}/active`, { active }),
   // Anybody signed in may read this one (REQUIREMENTS §64): every account for
   // the administrator and for an account with no departments, the accounts

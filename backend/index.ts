@@ -14,6 +14,7 @@ import {
   database,
   getUserByEmail,
   getUsersByGp3,
+  setUserGp3,
   getUserById,
   insertActivity,
   insertUser,
@@ -57,7 +58,7 @@ import { createDatabaseAgreementStore, registerAgreementRoutes } from "./supplie
 import { createDatabaseDriveStore, registerDriveRoutes } from "./supplierDrive.ts";
 import { createDatabaseCustomerCopyStore, registerCustomerPortalRoutes } from "./customerPortal.ts";
 import { CUSTOMER_NAME_DOC_IDS } from "../frontend/src/engine/customerNameDocs.ts";
-import { accountWithGp3, readAccountGp3 } from "../frontend/src/engine/accountGp3.ts";
+import { accountGp3Key, accountWithGp3, readAccountGp3 } from "../frontend/src/engine/accountGp3.ts";
 import { holdsPurchaseMaster, writesPurchaseMaster } from "./accessLevels.ts";
 import { accessViewOf } from "./accessStore.ts";
 import { registerActivityArchiveRoutes } from "./archiveRoutes.ts";
@@ -666,6 +667,32 @@ app.post("/api/users/:id/password", requireAdmin, async (req: Request, res: Resp
   res.json({ ok: true });
 });
 
+// FROM A DCRS PASSWORD TO GP3 SIGN-IN (§425; the owner, 4-Dec-2026: "give me the option in password to switch from manual
+// password to gp3 password"). The account is linked to the person's GP3 ID and its own password is replaced by a long random
+// one nobody is told: from now on they sign in with their GP3 portal username and password (§422). Nobody's GP3 password is
+// fetched or kept. A GP3 ID another account already has is refused, as in "Add a person" (§414).
+app.post("/api/users/:id/gp3-sign-in", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  const target = await getUserById(String(req.params.id ?? ""));
+  if (!target || target.removed_at) {
+    res.status(404).json({ error: "No such account." });
+    return;
+  }
+  const gp3No = readAccountGp3((req.body ?? {}).gp3No ?? target.gp3_no ?? "");
+  if (!gp3No) {
+    res.status(400).json({ error: "Choose the person's GP3 ID first: GP3 sign-in finds the account by it." });
+    return;
+  }
+  const same = accountWithGp3(gp3No, (await listAllUsers()).filter((u) => u.id !== target.id), (u) => u.gp3_no);
+  if (same) {
+    res.status(409).json({ error: `GP3 ID ${gp3No} already has another account: ${same.name}.`, code: "gp3-has-account" });
+    return;
+  }
+  await setUserGp3(target.id, gp3No);
+  await setUserPassword(target.id, await hashPassword(crypto.randomBytes(32).toString("base64url")), false);
+  logActivity(req, (req as AuthedRequest).user, "Switched to GP3 sign-in by the administrator", `${target.name} <${target.email}>`, `GP3 ID ${gp3No}: they sign in with their GP3 portal username and password; the DCRS password no longer works`);
+  res.json({ ok: true, gp3No });
+});
+
 // SOMEBODY WHO HAS LEFT. Their account is switched off, not deleted: their name
 // stays on every record they signed, and their sessions stop at the next request
 // (getSessionUser). The administrator cannot switch their own account off — there
@@ -759,7 +786,7 @@ app.post("/api/auth/login", async (req: Request, res: Response): Promise<void> =
   if (!ok && portalSignInConfig()) {
     const portal = await askPortalSignIn(portalName, password);
     if (portal.ok) {
-      const linked = (await getUsersByGp3(portal.employeeCode)).filter((u) => !u.removed_at);
+      const linked = (await listAllUsers()).filter((u) => !u.removed_at && u.gp3_no && accountGp3Key(u.gp3_no) === accountGp3Key(portal.employeeCode));
       if (linked.length === 1) {
         row = linked[0];
         ok = true;

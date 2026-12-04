@@ -15098,3 +15098,15 @@ and also autofill the date for all the months, if the month has 30 days mention 
 - A person typed by hand, with no GP3 ID, still needs a first password of at least 8 characters.
 - Files: backend/index.ts (POST /api/users), frontend/src/pages/UsersPage.tsx. Checked on a private local run with a fake
   portal: Srutiben (GP3.1465) added with no password, then signed in as srutiben.l with the fake portal's password.
+
+## §425 Reset password: switch an account to GP3 sign-in (4-Dec-2026)
+- The owner, 4-Dec-2026, on Kapila Barad's account: "i want to change the kapila password from current password to gp3
+  password but i dont know that ... give me the option in password to switch from manual password to gp3 password".
+- Users & Access, Reset password now offers "A password I type" or "GP3 sign-in". GP3 sign-in links the account to the
+  person's GP3 ID (shown when the account has one; otherwise picked from HR Master Data, as in Add a person) and replaces the
+  DCRS password with a long random one nobody is told. From then on they sign in with their GP3 portal username and password
+  (§422); nobody's GP3 password is fetched or kept. A GP3 ID another account has is refused. POST /api/users/:id/gp3-sign-in.
+- GP3 IDs at sign-in now match as everywhere else in DCRS (accountGp3Key): the portal's GP3.061 is DCRS's GP3.61.
+- Files: backend/index.ts, backend/db.ts (setUserGp3), frontend/src/api/client.ts, frontend/src/pages/UsersPage.tsx.
+  Checked on a private local run with a fake portal: Kapila switched to GP3 sign-in (GP3.202 picked), then signed in as
+  kapila.b with the fake portal's password (the fake portal sends GP3.0202).

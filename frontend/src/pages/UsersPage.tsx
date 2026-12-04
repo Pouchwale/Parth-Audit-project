@@ -163,6 +163,9 @@ export function UsersPage() {
   const [picked, setPicked] = useState<string[]>([]);
   // The password the administrator is about to give somebody, for a reset.
   const [resetTo, setResetTo] = useState("");
+  // §425: Reset password either to one the super admin types, or to GP3 sign-in (their GP3 portal username and password).
+  const [resetMode, setResetMode] = useState<"password" | "gp3">("password");
+  const [resetGp3, setResetGp3] = useState("");
 
   /** The accounts on the plant's list: everyone but the removed. */
   const users = useMemo(() => (everyone === null ? null : everyone.filter((u) => !u.removedAt)), [everyone]);
@@ -300,7 +303,14 @@ export function UsersPage() {
     setBusy(true);
     setError(null);
     try {
-      if (ask.kind === "reset") {
+      if (ask.kind === "reset" && resetMode === "gp3") {
+        const gp3 = ask.user.gp3No || resetGp3;
+        const done = await usersApi.useGp3SignIn(ask.user.id, gp3);
+        setUsers((list) => list.map((u) => (u.id === ask.user.id ? { ...u, gp3No: done.gp3No } : u)));
+        setNote(`${ask.user.name} signs in with their GP3 portal username and password from now on (GP3 ID ${done.gp3No}). Their DCRS password no longer works.`);
+        setResetMode("password");
+        setResetGp3("");
+      } else if (ask.kind === "reset") {
         await usersApi.resetPassword(ask.user.id, resetTo);
         setNote(`${ask.user.name}'s password is reset. Give them the new one: it is the one they sign in with from now on.`);
       } else if (ask.kind === "admin" || ask.kind === "staff") {
@@ -631,6 +641,8 @@ export function UsersPage() {
                           data-action="reset-password"
                           onClick={() => {
                             setResetTo(suggestPassword());
+                            setResetMode("password");
+                            setResetGp3("");
                             setAsk({ kind: "reset", user: u });
                           }}
                         >
@@ -1101,6 +1113,8 @@ export function UsersPage() {
           onClose={() => {
             setAsk(null);
             setResetTo("");
+            setResetMode("password");
+            setResetGp3("");
           }}
           width={480}
           footer={
@@ -1117,12 +1131,16 @@ export function UsersPage() {
               <button
                 className={ask.kind === "off" || ask.kind === "remove" ? "btn btn-danger btn-sm" : "btn btn-primary btn-sm"}
                 data-action="confirm-ask"
-                disabled={busy || (ask.kind === "reset" && resetTo.length < MIN_PASSWORD)}
+                disabled={
+                  busy ||
+                  (ask.kind === "reset" && resetMode === "password" && resetTo.length < MIN_PASSWORD) ||
+                  (ask.kind === "reset" && resetMode === "gp3" && !(ask.user.gp3No || resetGp3))
+                }
                 onClick={() => void doAsk()}
               >
                 {ask.kind === "reset" ? (
                   <>
-                    <FiKey size={12} /> Reset it
+                    <FiKey size={12} /> {resetMode === "gp3" ? "Switch to GP3 sign-in" : "Reset it"}
                   </>
                 ) : ask.kind === "admin" ? (
                   <>
@@ -1152,6 +1170,41 @@ export function UsersPage() {
           <div data-section="confirm-user-action">
             {ask.kind === "reset" && (
               <>
+                <div className="flex gap-4 mb-3 text-sm" data-section="reset-mode">
+                  <label className="flex items-center gap-2">
+                    <input type="radio" name="reset-mode" data-field="reset-mode-password" checked={resetMode === "password"} onChange={() => setResetMode("password")} /> A password I type
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input type="radio" name="reset-mode" data-field="reset-mode-gp3" checked={resetMode === "gp3"} onChange={() => setResetMode("gp3")} /> GP3 sign-in
+                  </label>
+                </div>
+                {resetMode === "gp3" ? (
+                  <div data-section="reset-gp3">
+                    <p className="text-sm mb-3">
+                      <strong className="notranslate" translate="no">
+                        {ask.user.name}
+                      </strong>{" "}
+                      will sign in with their GP3 portal username and password. DCRS asks the portal each time and keeps no password; their DCRS password stops
+                      working at once.
+                    </p>
+                    {ask.user.gp3No ? (
+                      <p className="text-sm">
+                        GP3 ID:{" "}
+                        <strong className="notranslate" translate="no" data-field="reset-gp3-no">
+                          {ask.user.gp3No}
+                        </strong>
+                      </p>
+                    ) : (
+                      <PersonPicker
+                        gp3No={resetGp3}
+                        accounts={(everyone ?? []).filter((u) => u.id !== ask.user.id)}
+                        onPick={(p) => setResetGp3(p.gp3No.trim())}
+                        onClear={() => setResetGp3("")}
+                      />
+                    )}
+                  </div>
+                ) : (
+                <>
                 <p className="text-sm mb-3">
                   <strong className="notranslate" translate="no">
                     {ask.user.name}
@@ -1167,6 +1220,8 @@ export function UsersPage() {
                     </button>
                   </div>
                 </div>
+                </>
+                )}
               </>
             )}
             {ask.kind === "off" && (
