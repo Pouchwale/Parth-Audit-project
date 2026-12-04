@@ -13,6 +13,7 @@ import {
   createStaffUser,
   database,
   getUserByEmail,
+  getUsersByGp3,
   getUserById,
   insertActivity,
   insertUser,
@@ -85,6 +86,7 @@ import { viewFor } from "./accessLevels.ts";
 import { seedAccountsToAdd } from "./seedAccounts.ts";
 import { managedAccount, registerAccountRoutes } from "./accountRoutes.ts";
 import { signInAddress } from "../frontend/src/engine/accountNames.ts";
+import { askPortalSignIn, portalSignInConfig } from "./portalSignIn.ts";
 import { accountLanguageOf, accountWord } from "../frontend/src/engine/accountWords.ts";
 
 const PORT = Number(process.env.API_PORT || process.env.PORT || 4000);
@@ -729,14 +731,15 @@ app.post("/api/auth/login", async (req: Request, res: Response): Promise<void> =
   // THE SHORT NAME (REQUIREMENTS §110): "kapila.barad", "kapila barad" or "KAPILA BARAD" signs in to
   // kapila.barad@gpp.local, the plant's own sign-in, and to nothing else; an address is taken as it always was
   // (frontend/src/engine/accountNames.ts signInAddress). Only an exact match of that: nothing is guessed.
-  const normalizedEmail = signInAddress(email);
-  // No account can have an address like this (signup refuses it), so answer
-  // exactly as for a wrong password — but without adding it to the throttle
-  // map, which would otherwise keep one entry per made-up "email" forever.
-  if (normalizedEmail.length > MAX_EMAIL_LENGTH || !EMAIL_RE.test(normalizedEmail)) {
+  const signInAddressOk = signInAddress(email).length <= MAX_EMAIL_LENGTH && EMAIL_RE.test(signInAddress(email));
+  // A GP3 PORTAL USERNAME (§422) need not look like an address: it is tried at the portal alone. Anything too long for
+  // either is answered as a wrong password without adding it to the throttle map.
+  const portalName = email.trim();
+  if (!signInAddressOk && (portalName.length > MAX_EMAIL_LENGTH || !portalSignInConfig())) {
     res.status(401).json({ error: "Invalid email or password." });
     return;
   }
+  const normalizedEmail = signInAddressOk ? signInAddress(email) : `portal:${portalName.toLowerCase()}`;
   // Held back: too many wrong passwords for this address from THIS computer lately. The same address signs in at once
   // from any other — the super admin's above all, who may sign in at any time (backend/signInAndOut.ts).
   if (signInThrottle.held(normalizedEmail, req.ip)) {
@@ -744,11 +747,29 @@ app.post("/api/auth/login", async (req: Request, res: Response): Promise<void> =
     return;
   }
 
-  const row = await getUserByEmail(normalizedEmail);
-  const ok = row ? await verifyPassword(password, row.password_hash) : false;
+  let row = signInAddressOk ? await getUserByEmail(normalizedEmail) : undefined;
+  let ok = row ? await verifyPassword(password, row.password_hash) : false;
+  let failure = row ? "Wrong password" : "No such account";
+  // NOT DCRS'S OWN PASSWORD: THE GP3 PORTAL'S (§422). The portal says whether the username and password are right and
+  // whose they are; the DCRS account linked to that GP3 code comes in, with its own role. The password is not kept.
+  if (!ok && portalSignInConfig()) {
+    const portal = await askPortalSignIn(portalName, password);
+    if (portal.ok) {
+      const linked = (await getUsersByGp3(portal.employeeCode)).filter((u) => !u.removed_at);
+      if (linked.length === 1) {
+        row = linked[0];
+        ok = true;
+        logActivity(req, toPublicUser(row), "Signed in with the GP3 portal", portalName.slice(0, MAX_EMAIL_LENGTH), `GP3 code ${portal.employeeCode}`);
+      } else {
+        failure = linked.length === 0 ? `GP3 portal password right, but no DCRS account has GP3 code ${portal.employeeCode}` : `GP3 portal password right, but ${linked.length} DCRS accounts have GP3 code ${portal.employeeCode}`;
+      }
+    } else if (portal.reason === "unavailable" && !row) {
+      failure = "No such account (the GP3 portal could not be asked)";
+    }
+  }
   if (!row || !ok) {
     signInThrottle.failed(normalizedEmail, req.ip);
-    logActivity(req, row ? toPublicUser(row) : null, "Sign-in failed", normalizedEmail, row ? "Wrong password" : "No such account");
+    logActivity(req, row ? toPublicUser(row) : null, "Sign-in failed", normalizedEmail.slice(0, MAX_EMAIL_LENGTH), failure);
     res.status(401).json({ error: "Invalid email or password." });
     return;
   }

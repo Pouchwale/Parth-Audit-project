@@ -568,6 +568,15 @@ export async function getUserByEmail(email: string): Promise<UserRow | undefined
   return rows[0];
 }
 
+/** The accounts linked to a GP3 code (§414 keeps it in users.gp3_no), spaces and letter case aside (§422). */
+export async function getUsersByGp3(code: string): Promise<UserRow[]> {
+  const { rows } = await database().query<UserRow>(
+    "SELECT * FROM users WHERE gp3_no <> '' AND upper(regexp_replace(gp3_no, '\\s', '', 'g')) = upper(regexp_replace($1, '\\s', '', 'g'))",
+    [code],
+  );
+  return rows;
+}
+
 export async function getUserById(id: string): Promise<UserRow | undefined> {
   const { rows } = await database().query<UserRow>("SELECT * FROM users WHERE id = $1", [id]);
   return rows[0];

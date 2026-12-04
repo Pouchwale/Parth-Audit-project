@@ -15061,3 +15061,18 @@ and also autofill the date for all the months, if the month has 30 days mention 
   frontend/src/engine/autoFill.ts, frontend/src/data/seed/qcTemperatureLayouts.ts, frontend/src/data/seed/logSheetLayouts.ts,
   frontend/src/data/seed/documentDefinitions.ts, frontend/src/data/seed/qcPaperTables.ts, frontend/src/components/records/PaperTableSheet.tsx.
 - Not yet: existing daily F-QC-40 records keep their own days; the new monthly sheet starts from the next record.
+
+## §422 Signing in with the GP3 portal's username and password (4-Dec-2026)
+- The owner, 4-Dec-2026: "they should login to dcrs with the same username and password like gp3" (Kapila Barad, Vinay
+  Bhojak, Harsh Parmar, Meet Patel, Roshni Senam, Chirag Parmar, Ajay Vaghela first).
+- DCRS never copies or keeps a portal password. When the name and password typed at sign-in are not a DCRS account's, the
+  server asks the portal (POST {MASTER_URL}/auth/login with X-API-Key and X-App-Code from backend/.env). If the portal says
+  they are right, the DCRS account linked to that employee's GP3 code (users.gp3_no, "Add a person", §414) signs in, with
+  its own role and departments. A portal employee with no linked account, a suspended one, a wrong password or a portal that
+  cannot be reached is refused as a wrong password; the activity log says which. Switched-off, removed, working-hours and
+  device rules apply as for every sign-in, and so does the throttle.
+- So each person needs a DCRS account made by the super admin with their GP3 ID; the role is chosen there.
+- DCRS's own passwords keep working; the super admin's sign-in is unchanged.
+- Files: backend/portalSignIn.ts (new), backend/index.ts (POST /api/auth/login), backend/db.ts (getUsersByGp3),
+  backend/tests/portalSignIn.test.ts (new). Checked on a private local run with a fake portal: 9 of 9 by API, and a sign-in
+  through the page.
