@@ -17,7 +17,7 @@ import { mayWriteRecordsOf } from "./departmentScope";
 import { fillScaleLinesDue, SCALE_DAY_NOTE } from "./nominalFill";
 import { firstWeekDate } from "./calibrationWeeks";
 import { withComputedCells } from "./computedCells";
-import { bladeBridgeRow, bladeClosingBefore, bladeLineClosing, bladeOpening, bladeOwnKeys, closedDayLine, isSharpMonthSheet, razorBladeRow, RAZOR_BLADE_DOCS, sharpIssueRows, sharpLineFigures, sharpLineHoldsFigure, sharpLineWritten, lineShift, sharpSteadyLine, assistantsLine, lineFingerprint, ASSISTANT_LINE, sharpSheetAssistantOwn, SHARP_FILL_NOTE, SHARP_TOOL_DOCS, withMonthDays } from "./sharpTools";
+import { bladeBridgeRow, bladeClosingBefore, bladeLineClosing, bladeOpening, bladeOwnKeys, closedDayLine, isSharpMonthSheet, razorBladeRow, RAZOR_BLADE_DOCS, sharpIssueRows, sharpLineFigures, sharpLineHoldsFigure, sharpLineWritten, lineShift, sharpSteadyLine, assistantsLine, lineFingerprint, ASSISTANT_LINE, sharpSheetAssistantOwn, SHARP_FILL_NOTE, SHARP_TOOL_DOCS, withMonthDays, storeDay, storeIssueColumns, STORE_LINKED, STORE_LINK_FROM, STORE_REGISTER_ID } from "./sharpTools";
 import { getLogSheetLayout } from "../data/seed/logSheetLayouts";
 import { blankLogRow } from "./recordDefaults";
 import { dayInfo, effectiveDueDatesInMonth } from "./holidays";
@@ -222,6 +222,8 @@ export function fillSharpToolsDue(referenceISO = todayISO(), onlyRecordId?: stri
   const master = masterRepository.get();
   const now = new Date().toISOString();
   const changed: RecordInstance[] = [];
+  // F/STR/02's entries, for F/PRD/10 and 12 (§428).
+  const store = recordRepository.queryUnscoped({ documentId: STORE_REGISTER_ID, isDemo: false });
   for (const id of SHARP_TOOL_DOCS) {
     if (!systemFills(id)) continue;
     const doc = documentRepository.getByIdUnscoped(id);
@@ -305,12 +307,15 @@ export function fillSharpToolsDue(referenceISO = todayISO(), onlyRecordId?: stri
           if (between === 0) bridge = bladeBridgeRow(id, date, carried, target, shift);
           else if (ok !== null && need > 0) bridge = bladeBridgeRow(id, date, carried, ok - Math.min(3, Math.ceil(need / (between + 1))), shift);
         }
+        const fromStore = STORE_LINKED.includes(id) && date >= STORE_LINK_FROM ? storeDay(store, date) : null;
         if (persons) line = sharpLineFigures(id, persons);
+        else if (fromStore && blades) line = razorBladeRow(id, date, carried, shift, { ...fromStore.razor, closed: day.isHoliday });
         else if (day.isHoliday) line = closedDayLine(id, date, day, carried, shift);
         else if (bridge) line = bridge;
         else if (blades) line = razorBladeRow(id, date, carried, shift);
         else line = sharpIssueRows(id, date, master, shift)?.[0] ?? null;
         if (!line) continue;
+        if (fromStore && !blades && !persons) line = { ...line, ...storeIssueColumns(fromStore, shift) };
         const { id: _drop, ...figures } = line as LogSheetRow;
         void _drop;
         rows[k] = { ...blankLogRow(layout, row.id), ...bladeOwnKeys(id, figures), date };

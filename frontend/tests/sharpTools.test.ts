@@ -5,7 +5,7 @@ import type { LogSheetRow, RecordInstance } from "../src/types";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { bladeClosing, BLADE_STOCK, razorBladeRow, sharpIssueRows, sharpSheetUnwritten, shiftsOf, shiftWord, sharpPeople } from "../src/engine/sharpTools";
+import { bladeClosing, BLADE_STOCK, razorBladeRow, sharpIssueRows, sharpSheetUnwritten, shiftsOf, shiftWord, sharpPeople, storeDay, storeIssueColumns } from "../src/engine/sharpTools";
 
 const ROOT = process.env.DCRS_REPO_ROOT ?? process.cwd();
 const src = (f: string) => readFileSync(path.join(ROOT, "frontend", "src", ...f.split("/")), "utf8");
@@ -508,4 +508,27 @@ test("the HR module's print: numbers in the middle by column, short words on one
   const css = src("styles.css");
   assert.match(css, /td\.print-one-line\.print-one-line :is\(\.cell-text, \.print-box-text, span, div, \*\) \{ white-space: nowrap; \}/);
   assert.match(css, /td\.print-center :is\(\.print-box-text, \.cell-text, input, select\) \{ text-align: center;/);
+});
+
+test("F/STR/02's submitted entries fill F/PRD/10's and F/PRD/12's replacement boxes (§428)", () => {
+  const sheet = (status: string, ...rows: object[]) => ({ status, isDemo: false, data: { header: {}, rows } }) as unknown as RecordInstance;
+  const line = (tool: string, qtyIssued: number, returnQty: number | null, department = "Label") => ({ date: "2026-12-07", sharpToolDescription: tool, qtyIssued, returnQty, department });
+  const day = storeDay(
+    [
+      sheet("Submitted", line("Scissor - 8 inch", 2, 1), line("Cutter blade - small", 3, null), line("Razor Blade", 5, 4, "Shrink Sleeve"), line("Razor Blade", 9, 9, "Plate Making")),
+      sheet("In Progress", line("Scissor", 7, 7)),
+    ],
+    "2026-12-07"
+  );
+  assert.deepEqual(day, { scissor: { issued: 2, returned: 1 }, cutter: { issued: 3, returned: 0 }, razor: { issued: 5, returned: 4 } });
+  assert.deepEqual(storeIssueColumns(day, "I"), { brokenScissor: "1", brokenCutterBlade: "-", newScissor: "2", newCutterBlade: "3" });
+  assert.deepEqual(storeIssueColumns(day, "II"), { brokenScissor: "-", brokenCutterBlade: "-", newScissor: "-", newCutterBlade: "-" });
+  const row = razorBladeRow("prd-label-sleeve-blade", "2026-12-07", { ok: 10, discarded: 12 }, "I", day.razor)!;
+  assert.equal(row.newIssuedFromStore, 5);
+  assert.equal(row.discardedReturned, 4);
+  assert.equal(Number(row.closingOkStock), 15 - Number(row.replacedNos));
+  assert.equal(Number(row.closingDiscarded), 8 + Number(row.replacedNos));
+  // no entry: nothing from the store, however low the stock; none left, none replaced
+  const none = razorBladeRow("prd-label-sleeve-blade", "2026-12-08", { ok: 0, discarded: 22 }, "I", { issued: 0, returned: 0 })!;
+  assert.deepEqual([none.newIssuedFromStore, none.replacedNos, none.closingOkStock, none.discardedReturned], [0, 0, 0, 0]);
 });

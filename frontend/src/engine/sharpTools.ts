@@ -309,8 +309,53 @@ export function bladeClosing(data: LogSheetData | undefined): { ok: number; disc
   return { ok: num(last.closingOkStock)!, discarded: num(last.closingDiscarded) ?? 0 };
 }
 
+// ---------------------------------------------------------------------------
+// F/STR/02 INTO F/PRD/10 AND F/PRD/12 (the owner, 4-Dec-2026, REQUIREMENTS §428). The store person fills F/STR/02 by hand;
+// once it is submitted, its lines are what the two sheets say was newly issued and what came back:
+//   F/PRD/10 - scissor and cutter lines: QTY. ISSUED -> New Qty. Issued, RETURN QTY. -> Broken / Damaged or Worn-out.
+//   F/PRD/12 - razor blade lines whose DEPARTMENT is Label or (Shrink) Sleeve: QTY. ISSUED -> New Blade Issued From Store,
+//              RETURN QTY. -> Discarded Blades Returned.
+// A day with no such entry fills as before, with nothing new and nothing returned. On shift I's line (nothing in II, §265).
+
+export const STORE_REGISTER_ID = "str-sharp-metal-objects";
+export const STORE_LINKED: readonly string[] = ["prd-sharp-object-issue", "prd-label-sleeve-blade"];
+/** Days before this are as they were filled. */
+export const STORE_LINK_FROM = "2026-12-01";
+const HANDED_IN: readonly string[] = ["Submitted", "Pending Verification", "Verified"];
+
+export interface StoreDay {
+  scissor: { issued: number; returned: number };
+  cutter: { issued: number; returned: number };
+  /** Razor blades issued to the Label & Sleeve section. */
+  razor: { issued: number; returned: number };
+}
+
+/** What the submitted F/STR/02 sheets say was issued and returned on a day. */
+export function storeDay(records: readonly Pick<RecordInstance, "status" | "data" | "isDemo">[], date: string): StoreDay {
+  const day: StoreDay = { scissor: { issued: 0, returned: 0 }, cutter: { issued: 0, returned: 0 }, razor: { issued: 0, returned: 0 } };
+  for (const r of records) {
+    if (r.isDemo || !HANDED_IN.includes(r.status)) continue;
+    for (const row of (r.data as LogSheetData | undefined)?.rows ?? []) {
+      if (String(row.date ?? "").slice(0, 10) !== date) continue;
+      const tool = String(row.sharpToolDescription ?? "");
+      // ("Scisssor" as F/PRD/10's paper spells it too)
+      const kind = /razor/i.test(tool) ? "razor" : /scis+[eo]r/i.test(tool) ? "scissor" : /cutter/i.test(tool) ? "cutter" : null;
+      if (!kind || (kind === "razor" && !/label|sleeve/i.test(String(row.department ?? "")))) continue;
+      day[kind].issued += num(row.qtyIssued) ?? 0;
+      day[kind].returned += num(row.returnQty) ?? 0;
+    }
+  }
+  return day;
+}
+
+/** F/PRD/10's four replacement boxes for a day's shift. */
+export function storeIssueColumns(day: StoreDay, shift: "I" | "II"): Partial<LogSheetRow> {
+  const box = (n: number) => (shift === "I" && n > 0 ? String(n) : NONE);
+  return { brokenScissor: box(day.scissor.returned), brokenCutterBlade: box(day.cutter.returned), newScissor: box(day.scissor.issued), newCutterBlade: box(day.cutter.issued) };
+}
+
 /** F/PRD/22 and F/PRD/24: the day's line, from the stock the day before closed with (none: the specimen's day). */
-export function razorBladeRow(documentId: string, dueDate: string, before: { ok: number; discarded: number } | null, shift: "I" | "II" = "I"): LogSheetRow | null {
+export function razorBladeRow(documentId: string, dueDate: string, before: { ok: number; discarded: number } | null, shift: "I" | "II" = "I", store?: { issued: number; returned: number; closed?: boolean }): LogSheetRow | null {
   const layout = getLogSheetLayout(documentId);
   const plan = BLADE_STOCK[documentId];
   if (!layout || !plan) return null;
@@ -322,14 +367,17 @@ export function razorBladeRow(documentId: string, dueDate: string, before: { ok:
   // one, two now and then on the pouching machines.
   // Shift II replaces none and takes none from the store (§265): its line carries the stock.
   const wanted =
-    shift === "II" && NO_SHIFT_II_ISSUE.includes(documentId)
+    store?.closed || (shift === "II" && NO_SHIFT_II_ISSUE.includes(documentId))
       ? 0
       : plan.varied
         ? roll < 0.38 ? 1 : roll < 0.76 ? 2 : 3
         : plan.most >= 3 ? (roll < 0.45 ? 1 : roll < 0.85 ? 2 : 3) : roll < 0.6 ? 1 : 2;
   let returned = 0;
   let issued = 0;
-  if (plan.varied && wanted > 0) {
+  if (store) {
+    // The store's own entry (F/STR/02, §428), and nothing else.
+    if (shift === "I") ({ issued, returned } = store);
+  } else if (plan.varied && wanted > 0) {
     // F/PRD/12 (the owner, 24-Nov-2026, REQUIREMENTS §310): "SHALL BE ALWAYS MAINTAINED 30 NOS ... pattern should also be very
     // different all time". Blades put on: one, two or three, at odds of their own. The discarded go back to the store on no
     // fixed day - for certain once the OK stock is down to 3 or cannot cover the day, else now and then when it is down to
@@ -364,7 +412,7 @@ export function razorBladeRow(documentId: string, dueDate: string, before: { ok:
     replacedShift: shift,
     replacedNos: replaced,
     closingOkStock: total - replaced,
-    closingDiscarded: held - returned + replaced,
+    closingDiscarded: Math.max(0, held - returned + replaced),
     discardedReturned: returned,
   };
 }

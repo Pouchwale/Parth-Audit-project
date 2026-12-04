@@ -15128,3 +15128,15 @@ and also autofill the date for all the months, if the month has 30 days mention 
 Before anyone signs in, the sign-in screen shows a notice: "Your username and password are the same as your GP3 Home.
 Please log in with them." The form stays behind it until OK is pressed. It is shown once per browser (remembered in
 the browser's local storage); a browser that cannot remember it shows it again next time.
+
+## §428 F/STR/02 fills F/PRD/10 and F/PRD/12 (owner, 4-Dec-2026)
+
+The store person fills F/STR/02 by hand. Once it is submitted (asked: "When submitted"), its lines go to:
+- F/PRD/10: scissor and cutter lines, any department. QTY. ISSUED -> New Qty. Issued; RETURN QTY. -> Broken / Damaged or
+  Worn-out.
+- F/PRD/12: razor blade lines whose DEPARTMENT is Label or Sleeve. QTY. ISSUED -> New Blade Issued From Store;
+  RETURN QTY. -> Discarded Blades Returned.
+A day with no entry fills as before with nothing new and nothing returned (asked: "Keep filling, nothing new"). The figures
+go on shift I's line. From 1-Dec-2026; a line a person wrote or signed, and a sheet already submitted, are not touched. The
+sheets take the entry when they are next opened. On F/PRD/12 the stock follows the store's entries, so with none it runs
+down, and no blade is shown replaced once there is none.
