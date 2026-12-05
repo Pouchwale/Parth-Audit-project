@@ -24,6 +24,25 @@ export function signKeys(documentId: string | undefined, row: LogSheetRow): stri
   return [];
 }
 
+/**
+ * THE QC PEOPLE'S NAMES (the owner, 5-Dec-2026, §432; asked): F/QC/11's Sign. line and F/QC/12's Tested By and Sign offer the
+ * QC department's names from HR Master Data to pick from - its "Lab" department and every section named for quality, QC or
+ * the lab - and any other name can still be typed. The boxes still start empty (§288).
+ */
+export const QC_PEOPLE_LIST = "qc-people";
+const QC_WORDS = /quality|\bqc\b|\blab\b/i;
+export function qcPeopleNames(people: readonly { fullName: string; department: string; subDepartment?: string }[]): string[] {
+  const names = people.filter((p) => p.fullName.trim() && (QC_WORDS.test(p.department) || QC_WORDS.test(p.subDepartment ?? ""))).map((p) => p.fullName.trim());
+  return [...new Set(names)].sort((a, b) => a.localeCompare(b));
+}
+
+/** The name boxes of this line that offer the QC people's names (§432): by column key, for a cell's list. */
+export function qcNameLists(documentId: string | undefined, row: LogSheetRow, lists: Record<string, string> | undefined): Record<string, string> | undefined {
+  const keys = signKeys(documentId, row);
+  if (keys.length === 0 || documentId === RULER_600_ID || documentId === RULER_300_ID) return lists;
+  return { ...lists, ...Object.fromEntries(keys.map((k) => [k, QC_PEOPLE_LIST])) };
+}
+
 /** The sheet with nobody's name in its sign boxes: what a new sheet starts from when it is written as the last one was. */
 export function withoutSignNames(documentId: string | undefined, data: LogSheetData): LogSheetData {
   let changed = false;

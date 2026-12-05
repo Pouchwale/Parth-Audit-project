@@ -15172,3 +15172,11 @@ date is F/PRD/10's of that date (a line a person typed there, else what F/STR/02
 The schedule (engine/recordGenerator.ts) made a record again for any due period that had none, so a record the schedule
 had made came back, blank, the next time a page loaded. Now a period in the deletions log (Document Library -> Records
 deleted) is not made again, for every document; New record still starts it by hand. The log keeps 2000 deletions (was 200).
+
+## §432 QC names to pick on F/QC/11 and F/QC/12 (owner, 5-Dec-2026)
+
+"i need in Qc 11 drop down section for sign as names should be shown ... and in qc 12 in tested by section the drop down
+section should be there". Asked: QC department only; list plus typing; F/QC/12's Sign too. F/QC/11's Sign. line and
+F/QC/12's Tested By and Sign offer the names of HR Master Data's QC people - the "Lab" department and every person whose
+department or section names quality, QC or the lab - in name order. Any other name can still be typed. The boxes still
+start empty (§288); a picked name is the person's, as a typed one.

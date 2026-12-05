@@ -88,7 +88,7 @@ import { GSM_DOC, gsmLineInserted, gsmLinesInOrder, isGsmTestLine } from "../../
 import { followHeader } from "../../engine/headerFollowers";
 import { registerFills } from "../../engine/hrMasterRegisters";
 import { READINGS_TO_CONFIRM, nominalFillAdded, settleScaleLines } from "../../engine/nominalFill";
-import { typedNameMark } from "../../engine/calibrationSigner";
+import { QC_PEOPLE_LIST, qcNameLists, qcPeopleNames, typedNameMark } from "../../engine/calibrationSigner";
 import { useProgressiveCount } from "../../utils/useProgressive";
 import { SheetChart } from "../charts/SheetChart";
 import { BIND_APPEND_ATTR, BIND_SECOND_LINE_ATTR, BIND_TABLE_ATTR, bindColAttrs } from "../../engine/roundTrip/bindPath";
@@ -1364,6 +1364,7 @@ export function LogSheetRecordView({
             <option key={e.id} value={e.name} />
           ))}
         </datalist>
+        <QcPeopleList />
         {trainingBox && (
           <datalist id={TRAININGS_LIST}>
             {trainings.map((t) => (
@@ -1699,7 +1700,7 @@ export function LogSheetRecordView({
                 editable={editable}
                 lang={lang}
                 employees={employeeNames}
-                lists={lists}
+                lists={qcNameLists(doc.id, row, lists)}
                 personKey={fetching && link?.where === "rows" ? link.nameField : undefined}
                 machineKey={eqFetching && eqLink?.where === "rows" ? eqLink.idField : undefined}
                 supplierKey={supFetching && supLink?.where === "rows" ? supLink.idField : undefined}
@@ -1818,6 +1819,7 @@ export function LogSheetRecordView({
           <option key={e.id} value={e.name} />
         ))}
       </datalist>
+      <QcPeopleList />
       {trainingBox && (
         <datalist id={TRAININGS_LIST}>
           {trainings.map((t) => (
@@ -3191,6 +3193,18 @@ function withOrdinals(text: string): React.ReactNode {
 
 /** A line of a printed cell that the paper sets in bold: capitals ending in a colon ("PVC BLOWN:", "PET:"). */
 const PAPER_HEADING_LINE = /^[A-Z][A-Z .&/+-]*:$/;
+
+/** The QC department's names from HR Master Data, for F/QC/11's and F/QC/12's name boxes (§432). */
+function QcPeopleList() {
+  const names = React.useMemo(() => qcPeopleNames(hrMasterRepository.all()), []);
+  return (
+    <datalist id={QC_PEOPLE_LIST}>
+      {names.map((n) => (
+        <option key={n} value={n} />
+      ))}
+    </datalist>
+  );
+}
 
 function CellInput({
   col,
