@@ -15165,3 +15165,10 @@ date is F/PRD/10's of that date (a line a person typed there, else what F/STR/02
 - A date with nothing on F/PRD/10, and every shift II line, stays blank; the assistant's earlier lines are taken off; a
   line a person wrote stays. F/PRD/12's columns are no longer required, so the month can be submitted with blank days.
 - F/STR/02's razor blade lines no longer go to F/PRD/12 (§428 replaced).
+
+## §431 A deleted record stays deleted (owner, 5-Dec-2026)
+
+"when i am deleting any of the document from the superadmin, it is not getting deleted ... fix that for all the documents".
+The schedule (engine/recordGenerator.ts) made a record again for any due period that had none, so a record the schedule
+had made came back, blank, the next time a page loaded. Now a period in the deletions log (Document Library -> Records
+deleted) is not made again, for every document; New record still starts it by hand. The log keeps 2000 deletions (was 200).

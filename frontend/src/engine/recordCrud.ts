@@ -60,7 +60,8 @@ export interface DeletionEntry {
 }
 
 const DELETIONS_KEY = "deletions";
-const MAX_DELETIONS_KEPT = 200;
+// (2000: the log is also what keeps a deleted period from being made again, §431)
+const MAX_DELETIONS_KEPT = 2000;
 
 export function deletionLog(isDemo?: boolean): DeletionEntry[] {
   const all = readJSON<DeletionEntry[]>(DELETIONS_KEY, []);

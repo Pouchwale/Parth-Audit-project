@@ -13,6 +13,7 @@ import { isRulerVerification } from "../data/seed/qcRulerVerificationLayouts";
 import { rulerSlotsFor } from "./rulerSlots";
 import { isPscSurvey, roundFormsFor } from "./pscSurveyRound";
 import { hrMasterRepository } from "../data/repositories/hrMasterRepository";
+import { readJSON } from "../data/storageAdapter";
 
 /**
  * A SHEET FILLED THROUGH THE YEAR AND DUE AT ITS END (REQUIREMENTS §86, §164): F/HR/16,
@@ -56,6 +57,12 @@ export function ensureRecordsGeneratedForMonth(
     // below Write, and its morning job makes the plant's sheets for every document (engine/departmentScope.ts).
     .filter((d) => (!opts.documentIds || opts.documentIds.includes(d.id)) && (!!opts.isDemo || mayWriteRecordsOf(d.id)));
   const existing = recordRepository.periodKeys(!!opts.isDemo);
+  // A RECORD DELETED STAYS DELETED (the owner, 5-Dec-2026, REQUIREMENTS §431: "when i am deleting any of the document from
+  // the superadmin, it is not getting deleted"): a period whose record was deleted (Document Library -> Records deleted)
+  // is not made again by the schedule. New record still starts it by hand.
+  for (const d of readJSON<{ documentId?: string; periodKey?: string; isDemo?: boolean }[]>("deletions", [])) {
+    if (d?.documentId && d.periodKey && !!d.isDemo === !!opts.isDemo) existing.add(`${d.documentId}|${d.periodKey}`);
+  }
   // Demo data is isolated and explicitly opt-in (Demo Mode), so it has no
   // business having a launch-date floor — only real Live obligations do.
   // ensureLiveStartDate() is idempotent, so this is just a read after the
