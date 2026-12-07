@@ -89,7 +89,7 @@ test("F/QC/11 and F/QC/12 stand 10 mm clear of the A4 page's left and right edge
 });
 import { describe, it, expect } from "vitest";
 
-import { qcPeopleNames, qcNameLists, QC_PEOPLE_LIST } from "../src/engine/calibrationSigner";
+import { qcPeopleNames, qcNameLists, qcFirstNames, QC_PEOPLE_LIST, QC_FIRST_NAMES_LIST } from "../src/engine/calibrationSigner";
 
 test("§432 offers the Lab department and the quality sections, once each, in order", () => {
   const names = qcPeopleNames([
@@ -106,6 +106,10 @@ test("§432 offers the Lab department and the quality sections, once each, in or
 test("§432 lists the names on F/QC/11's Sign. line and F/QC/12's Tested By and Sign only", () => {
   assert.ok(Object.values(qcNameLists("qc-gsm-plate-calibration", { id: "r", parameter: "Sign." } as never, undefined)!).includes(QC_PEOPLE_LIST));
   assert.equal(qcNameLists("qc-gsm-plate-calibration", { id: "r", parameter: "2" } as never, undefined), undefined);
-  assert.deepEqual(qcNameLists("qc-weight-scale-calibration", { id: "r" } as never, { x: "y" }), { x: "y", testedBy: QC_PEOPLE_LIST, sign: QC_PEOPLE_LIST });
+  assert.deepEqual(qcNameLists("qc-weight-scale-calibration", { id: "r" } as never, { x: "y" }), { x: "y", testedBy: QC_FIRST_NAMES_LIST, sign: QC_PEOPLE_LIST });
   assert.equal(qcNameLists("prd-sharp-object-issue", { id: "r" } as never, undefined), undefined);
+});
+
+test("§433 F/QC/12's Tested By offers each first name once", () => {
+  assert.deepEqual(qcFirstNames(["Roshni Maheshbhai Senma", "Ajay P Zala", "Ajay P. Thakor", " Milan Rajput ", "ajay x"]), ["Ajay", "Milan", "Roshni"]);
 });

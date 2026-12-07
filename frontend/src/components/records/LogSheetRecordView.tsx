@@ -88,7 +88,7 @@ import { GSM_DOC, gsmLineInserted, gsmLinesInOrder, isGsmTestLine } from "../../
 import { followHeader } from "../../engine/headerFollowers";
 import { registerFills } from "../../engine/hrMasterRegisters";
 import { READINGS_TO_CONFIRM, nominalFillAdded, settleScaleLines } from "../../engine/nominalFill";
-import { QC_PEOPLE_LIST, qcNameLists, qcPeopleNames, typedNameMark } from "../../engine/calibrationSigner";
+import { QC_FIRST_NAMES_LIST, QC_PEOPLE_LIST, qcFirstNames, qcNameLists, qcPeopleNames, typedNameMark } from "../../engine/calibrationSigner";
 import { useProgressiveCount } from "../../utils/useProgressive";
 import { SheetChart } from "../charts/SheetChart";
 import { BIND_APPEND_ATTR, BIND_SECOND_LINE_ATTR, BIND_TABLE_ATTR, bindColAttrs } from "../../engine/roundTrip/bindPath";
@@ -3197,12 +3197,21 @@ const PAPER_HEADING_LINE = /^[A-Z][A-Z .&/+-]*:$/;
 /** The QC department's names from HR Master Data, for F/QC/11's and F/QC/12's name boxes (§432). */
 function QcPeopleList() {
   const names = React.useMemo(() => qcPeopleNames(hrMasterRepository.all()), []);
+  const firsts = React.useMemo(() => qcFirstNames(names), [names]);
   return (
-    <datalist id={QC_PEOPLE_LIST}>
-      {names.map((n) => (
-        <option key={n} value={n} />
-      ))}
-    </datalist>
+    <>
+      <datalist id={QC_PEOPLE_LIST}>
+        {names.map((n) => (
+          <option key={n} value={n} />
+        ))}
+      </datalist>
+      {/* F/QC/12's Tested By: first names only (§433) */}
+      <datalist id={QC_FIRST_NAMES_LIST}>
+        {firsts.map((n) => (
+          <option key={n} value={n} />
+        ))}
+      </datalist>
+    </>
   );
 }
 

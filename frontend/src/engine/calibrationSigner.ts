@@ -36,11 +36,26 @@ export function qcPeopleNames(people: readonly { fullName: string; department: s
   return [...new Set(names)].sort((a, b) => a.localeCompare(b));
 }
 
+/**
+ * F/QC/12'S TESTED BY OFFERS FIRST NAMES ONLY (the owner, 7-Dec-2026, §433: "in qc12 ... tested by section the dropbox should
+ * show only first names for only this format"): the first word of each QC name, each once, in order. Its Sign and F/QC/11's
+ * Sign. keep the full names.
+ */
+export const QC_FIRST_NAMES_LIST = "qc-first-names";
+export function qcFirstNames(fullNames: readonly string[]): string[] {
+  const seen = new Map<string, string>();
+  for (const n of fullNames) {
+    const first = n.trim().split(/\s+/)[0] ?? "";
+    if (first && !seen.has(first.toLowerCase())) seen.set(first.toLowerCase(), first);
+  }
+  return [...seen.values()].sort((a, b) => a.localeCompare(b));
+}
+
 /** The name boxes of this line that offer the QC people's names (§432): by column key, for a cell's list. */
 export function qcNameLists(documentId: string | undefined, row: LogSheetRow, lists: Record<string, string> | undefined): Record<string, string> | undefined {
   const keys = signKeys(documentId, row);
   if (keys.length === 0 || documentId === RULER_600_ID || documentId === RULER_300_ID) return lists;
-  return { ...lists, ...Object.fromEntries(keys.map((k) => [k, QC_PEOPLE_LIST])) };
+  return { ...lists, ...Object.fromEntries(keys.map((k) => [k, documentId === SCALE && k === "testedBy" ? QC_FIRST_NAMES_LIST : QC_PEOPLE_LIST])) };
 }
 
 /** The sheet with nobody's name in its sign boxes: what a new sheet starts from when it is written as the last one was. */

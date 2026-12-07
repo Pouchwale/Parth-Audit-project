@@ -15180,3 +15180,9 @@ section should be there". Asked: QC department only; list plus typing; F/QC/12's
 F/QC/12's Tested By and Sign offer the names of HR Master Data's QC people - the "Lab" department and every person whose
 department or section names quality, QC or the lab - in name order. Any other name can still be typed. The boxes still
 start empty (§288); a picked name is the person's, as a typed one.
+
+## §433 F/QC/12 Tested By: first names only (owner, 7-Dec-2026)
+
+"in qc12 i want in "tested by" section the dropbox should show only first names for only this format". F/QC/12's Tested By
+offers the first word of each QC name from §432, each once, in name order; any name can still be typed. F/QC/12's Sign and
+F/QC/11's Sign. keep the full names.
