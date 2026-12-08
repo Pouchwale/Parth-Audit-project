@@ -10,9 +10,13 @@
 import type { RecordInstance } from "../types";
 import { compareISO } from "../utils/date";
 
+// THROUGH THE YEAR (the owner, 8-Dec-2026, §435: "the serial should be in continuous manner for the whole year, as of now it is
+// restarting every month ... it should restart every year"): F/QC/11's weeks are 01, 02 … 52 through the year too, starting
+// again each January - no document's count starts again in a month any more.
+
 /** The documents whose records are numbered so, and the period the count starts again in. */
 export const RUNNING_NUMBER_SPAN: Readonly<Record<string, "month" | "year">> = {
-  "qc-gsm-plate-calibration": "month",
+  "qc-gsm-plate-calibration": "year",
   "qc-weight-scale-calibration": "year",
 };
 export const RUNNING_NUMBER_DOCS: ReadonlySet<string> = new Set(Object.keys(RUNNING_NUMBER_SPAN));

@@ -85,7 +85,7 @@ test("F/QC/11's and F/QC/12's records numbered 1, 2, 3 oldest first; the list sa
     { id: "e", dueDate: "2027-01-05", createdAt: "2026-11-02" },
   ];
   // Two figures, the count starting again each month (F/QC/11, a sheet a week) or each year (F/QC/12, a sheet a month) (§234).
-  assert.deepEqual([...runningNumbers(GSM, recs)!.entries()], [["a", "01"], ["b", "02"], ["c", "03"], ["d", "01"], ["e", "01"]], "F/QC/11: 01 to 04 in each month");
+  assert.deepEqual([...runningNumbers(GSM, recs)!.entries()], [["a", "01"], ["b", "02"], ["c", "03"], ["d", "04"], ["e", "01"]], "F/QC/11: through the year, again each January (§435)");
   assert.deepEqual([...runningNumbers(SCALE, recs)!.entries()], [["a", "01"], ["b", "02"], ["c", "03"], ["d", "04"], ["e", "01"]], "F/QC/12: 01 to 12 in each year");
   assert.equal(runningNumbers("qc-viscosity", recs), null);
   const page = readFileSync(path.join(ROOT, "frontend", "src", "pages", "DocumentRecordsPage.tsx"), "utf8");
@@ -115,7 +115,8 @@ test("the Serial No box holds the record's running number: an empty box takes it
     // A record dated earlier comes in: DCRS's numbers follow the list on every sheet, the verified one's too (§234); October
     // is F/QC/11's month of its own, the same year for F/QC/12.
     made(`${id}-0`, "2026-10-27", "In Progress");
-    const gsm = id === GSM;
+    // (F/QC/11 counts through the year as F/QC/12 does, §435)
+    const gsm = false;
     assert.equal(serialNumbersOnSheets(id), gsm ? 1 : 3);
     assert.deepEqual([h(`${id}-0`), h(`${id}-1`), h(`${id}-2`), h(`${id}-3`)], gsm ? ["01", "01", "02", "GPP-SC-9"] : ["01", "02", "03", "GPP-SC-9"], `${id}: renumbered in its period`);
     // The 1, 2 written before §234 (DCRS's own) become 01, 02.

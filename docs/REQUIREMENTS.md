@@ -15193,3 +15193,12 @@ F/QC/11's Sign. keep the full names.
 filter is also getting removed. Filter should stay the same until we change it again." The month (or All months) picked on
 a format's records page is kept for that format in the browser tab (sessionStorage) and comes back with the page: after
 Back, after a refresh. Every format's page, each with its own month. A new tab or a new sign-in window starts on this month.
+
+## §435 Serial numbers run through the year (owner, 8-Dec-2026)
+
+"the serial should be in continuous manner for the whole year, as of now it is restarting every month. In all the formats
+update this serial number sequence, it should restart every year". F/QC/11's records were numbered 01 to 04 (05) in each
+month (§234); they are now 01, 02 ... through the year, oldest first, starting again each January - as F/QC/12 (01 to 12)
+and F/QC/17 already are. No format's count starts again in a month. The list's Serial number column and each sheet's
+Serial No box follow: a number DCRS wrote is rewritten to the new one (a line in the sheet's history), a number a person
+typed stays.
