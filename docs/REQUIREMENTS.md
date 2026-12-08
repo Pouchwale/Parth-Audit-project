@@ -15186,3 +15186,10 @@ start empty (§288); a picked name is the person's, as a typed one.
 "in qc12 i want in "tested by" section the dropbox should show only first names for only this format". F/QC/12's Tested By
 offers the first word of each QC name from §432, each once, in name order; any name can still be typed. F/QC/12's Sign and
 F/QC/11's Sign. keep the full names.
+
+## §434 The chosen month stays after Back (owner, 8-Dec-2026)
+
+"In qc 11 when we filter the month ... if i select november and open any of the documents below and then press back the
+filter is also getting removed. Filter should stay the same until we change it again." The month (or All months) picked on
+a format's records page is kept for that format in the browser tab (sessionStorage) and comes back with the page: after
+Back, after a refresh. Every format's page, each with its own month. A new tab or a new sign-in window starts on this month.

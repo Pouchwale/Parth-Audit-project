@@ -71,6 +71,25 @@ const shownValue = (v: unknown): string => {
   return ISO.test(s) ? formatDisplayDate(s) : s;
 };
 
+const PERIOD_KEY = "dcrs.recordsPeriod.";
+/** The month a person last chose on this format's page, in this browser tab (§434); null with none. */
+function keptPeriod(docId: string): RecordsPeriod | null {
+  try {
+    const p = JSON.parse(window.sessionStorage.getItem(PERIOD_KEY + docId) ?? "null") as RecordsPeriod | null;
+    const monthOk = p && (p.month === "all" || (Number.isInteger(p.month) && p.month >= 0 && p.month <= 11));
+    return p && monthOk && Number.isInteger(p.year) && p.year > 2000 ? { year: p.year, month: p.month } : null;
+  } catch {
+    return null;
+  }
+}
+function keepPeriod(docId: string, p: RecordsPeriod): void {
+  try {
+    window.sessionStorage.setItem(PERIOD_KEY + docId, JSON.stringify(p));
+  } catch {
+    // (a browser that keeps nothing: the month is this visit's only)
+  }
+}
+
 /** What tells this record from the format's other records: its position, period, trainee… */
 /**
  * THE RECORDS NUMBERED IN PLACE OF DETAILS (REQUIREMENTS §226, §233; the owner, 16-Nov-2026, of F/QC/11's list and then
@@ -198,7 +217,12 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
   const t = useT();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // The month the list is for (REQUIREMENTS §227): this month, or every month for a document filled once a quarter or less.
+  // THE CHOSEN MONTH STAYS (the owner, 8-Dec-2026, §434: "if i select november and open any of the documents below and then
+  // press back the filter is also getting removed. Filter should stay the same until we change it again"): the month picked
+  // on a format's page is kept for that format in this browser tab, and comes back with the page.
   const [period, setPeriodState] = useState<RecordsPeriod>(() => {
+    const kept = keptPeriod(docId);
+    if (kept) return kept;
     const t = todayISO();
     const kind = documentRepository.getById(docId)?.schedule.type;
     return { year: Number(t.slice(0, 4)), month: kind === "yearly" || kind === "half-yearly" || kind === "quarterly" ? "all" : Number(t.slice(5, 7)) - 1 };
@@ -206,6 +230,7 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
   const setPeriod = (p: RecordsPeriod) => {
     setPeriodState(p);
     setSelectedId(null);
+    keepPeriod(docId, p);
   };
   const [cvOpen, setCvOpen] = useState(false);
   // Opening a format's page is a line of the activity log (REQUIREMENTS §62).
