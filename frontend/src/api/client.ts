@@ -263,8 +263,8 @@ export const usersApi = {
   resetPassword: (userId: string, password: string) => api.post<{ ok: true }>(`/users/${encodeURIComponent(userId)}/password`, { password }),
   /** §425: from a DCRS password to GP3 portal sign-in, linked by GP3 ID. */
   useGp3SignIn: (userId: string, gp3No: string) => api.post<{ ok: true; gp3No: string; movedFrom?: string }>(`/users/${encodeURIComponent(userId)}/gp3-sign-in`, { gp3No, move: true }),
-  /** Lets a person sign in on the weekly off, or not (REQUIREMENTS §436). */
-  setWeekOff: (userId: string, on: boolean) => api.post<{ ok: true; worksWeekOff: boolean }>(`/users/${encodeURIComponent(userId)}/week-off`, { on }),
+  /** A person's own week off day: 0 to 6, -1 for none, null for the plant's day (REQUIREMENTS §436). */
+  setWeekOff: (userId: string, day: number | null) => api.post<{ ok: true; weekOffDay: number | null }>(`/users/${encodeURIComponent(userId)}/week-off`, { day }),
   setActive: (userId: string, active: boolean) => api.post<{ user: ManagedUser }>(`/users/${encodeURIComponent(userId)}/active`, { active }),
   // Anybody signed in may read this one (REQUIREMENTS §64): every account for
   // the administrator and for an account with no departments, the accounts

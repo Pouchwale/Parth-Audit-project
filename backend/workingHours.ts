@@ -27,12 +27,12 @@
 // backend/tests/workingHours.test.ts, with a clock the test sets.
 import { database, plantTimeZone } from "./db.ts";
 import {
+  calendarForPerson,
   outsideHoursRefusal,
   personHours,
   plantNow,
   publicHours,
   sessionEndsAt,
-  weekOffOpened,
   type HoursCalendar,
   type OutsideHoursRefusal,
   type PersonHours,
@@ -120,13 +120,14 @@ export interface SessionAnswer {
 }
 
 /**
- * Who the gate is asked about: the role, and whether the super admin lets this person sign in on the weekly off
- * (REQUIREMENTS §436) - `worksWeekOff` on the account as the server hands it round, `works_week_off` on its row.
+ * Who the gate is asked about: the role, and the person's own week off when the super admin gave them one
+ * (REQUIREMENTS §436) - `weekOffDay` on the account as the server hands it round, `week_off_day` on its row:
+ * 0 to 6 their own day (0 = Sunday), -1 no week off, null or left out the plant's day.
  */
 export interface HoursPerson {
   role: string;
-  worksWeekOff?: boolean;
-  works_week_off?: boolean;
+  weekOffDay?: number | null;
+  week_off_day?: number | null;
 }
 
 export interface WorkingHoursGate {
@@ -178,12 +179,13 @@ export function createWorkingHoursGate(opts: WorkingHoursGateOptions = {}): Work
 
   const state = async (): Promise<PlantNow> => plantNow(await calendar(), clock(), zone());
   const heldToHours = (user: HoursPerson): boolean => enforced && user.role !== "admin";
-  // THE WEEKLY OFF, FOR SOMEBODY WHO WORKS IT (REQUIREMENTS §436): today reads as an adjustment day for them, so the
-  // staff's hours hold as on any working day. A festival holiday stays closed, and so does every other account.
+  // A PERSON'S OWN WEEK OFF (REQUIREMENTS §436): the plant's calendar with their day in place of the plant's, or with
+  // none. The plant's weekly off is then a working day for them and their own day is closed; a festival holiday
+  // stays closed, the hours are the staff's, and every other account is as it was.
   const stateFor = async (user: HoursPerson): Promise<PlantNow> => {
-    const plain = await state();
-    if (user.role === "admin" || !(user.worksWeekOff === true || user.works_week_off === true) || plain.today.kind !== "weekly-off") return plain;
-    return plantNow(weekOffOpened(await calendar(), plain.today.date), plain.now, zone());
+    const own = user.weekOffDay ?? user.week_off_day ?? null;
+    if (user.role === "admin" || own === null) return state();
+    return plantNow(calendarForPerson(await calendar(), own), clock(), zone());
   };
 
   return {

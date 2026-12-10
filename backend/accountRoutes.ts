@@ -19,6 +19,7 @@ import type { SessionEndReason } from "../frontend/src/engine/deviceWords.ts";
 import { moveAccount, normalizeAccessRules } from "../frontend/src/engine/accessRules.ts";
 import { RELEASED_MARK, releasedFrom, shownSignIn, signInAddress } from "../frontend/src/engine/accountNames.ts";
 import { accountLanguageOf, accountWord, type AccountKey, type AccountLanguage } from "../frontend/src/engine/accountWords.ts";
+import { personWeekOff } from "../frontend/src/engine/workingHoursCore.ts";
 
 // THE ACCOUNTS THE PLANT KEEPS (REQUIREMENTS §110): RENAME, REMOVE, BRING BACK, KEEP ONLY THESE.
 //
@@ -104,8 +105,8 @@ export interface ManagedAccount {
   formerSignIns: string[];
   /** The person's GP3 No. (§414); "" when the account has none. */
   gp3No: string;
-  /** The super admin lets this person sign in on the weekly off (§436). */
-  worksWeekOff: boolean;
+  /** The person's own week off (§436): 0 to 6 their day, -1 none, null the plant's day. */
+  weekOffDay: number | null;
 }
 
 const splitCodes = (value: unknown): string[] =>
@@ -132,7 +133,7 @@ export function managedAccount(row: UserRow, nameOf: (id: string) => string | nu
     signInGivenUp: releasedFrom(row.email),
     formerSignIns: formerSignIns(row),
     gp3No: row.gp3_no ?? "",
-    worksWeekOff: row.works_week_off === true,
+    weekOffDay: personWeekOff(row.week_off_day),
   };
 }
 

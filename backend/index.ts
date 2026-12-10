@@ -30,7 +30,7 @@ import {
   openDatabase,
   seedUser,
   setUserActive,
-  setUserWorksWeekOff,
+  setUserWeekOffDay,
   setUserDepartments,
   setUserPassword,
   type UserRow,
@@ -42,7 +42,7 @@ import { deviceLanguageOf } from "../frontend/src/engine/deviceWords.ts";
 import { BUILT_IN_FIRST_PASSWORD, NO_PASSWORD_YET, hasNoPasswordYet, mayChangeOwnPassword, settleFirstPasswords } from "./passwordPolicy.ts";
 import { SIGN_IN_WINDOW_MS, createSignInThrottle, endsThisSession, signOutWords } from "./signInAndOut.ts";
 import { createWorkingHoursGate } from "./workingHours.ts";
-import type { OutsideHoursRefusal } from "../frontend/src/engine/workingHoursCore.ts";
+import { NO_WEEKLY_OFF, personWeekOff, weekdayName, type OutsideHoursRefusal } from "../frontend/src/engine/workingHoursCore.ts";
 import { distDir } from "./paths.ts";
 import { ensureWebsiteBuilt } from "./websiteBuild.ts";
 import { ALLOW_SIGNUP, FEATURES } from "./features.ts";
@@ -155,7 +155,7 @@ function toPublicUser(row: UserRow): PublicUser {
       .split(",")
       .map((c) => c.trim().toUpperCase())
       .filter(Boolean),
-    ...(row.works_week_off === true ? { worksWeekOff: true } : {}),
+    ...(personWeekOff(row.week_off_day) !== null ? { weekOffDay: personWeekOff(row.week_off_day) as number } : {}),
   };
 }
 
@@ -737,25 +737,27 @@ app.post("/api/users/:id/active", requireAdmin, async (req: Request, res: Respon
   res.json({ user: { ...toPublicUser(row), createdAt: row.created_at, mustChangePassword: row.must_change_password, noPasswordYet: hasNoPasswordYet(row), active: row.active, lastSignIn: row.last_sign_in } });
 });
 
-// THE WEEKLY OFF, FOR ONE PERSON (REQUIREMENTS §436): the super admin lets an account sign in on the plant's weekly
-// off, at the staff's hours, or takes that away again. A festival holiday stays closed for them. The gate reads the
-// account's row at every request (readSession), so it holds from the very next one.
+// A PERSON'S OWN WEEK OFF (REQUIREMENTS §436): the super admin gives an account its own week off day, no week off at
+// all, or the plant's day again. On the plant's weekly off they then sign in at the staff's hours and on their own day
+// they are refused; a festival holiday stays closed for them. The gate reads the account's row at every request
+// (readSession), so it holds from the very next one.
 app.post("/api/users/:id/week-off", requireAdmin, async (req: Request, res: Response): Promise<void> => {
   const target = await getUserById(String(req.params.id ?? ""));
   if (!target) {
     res.status(404).json({ error: "No such account." });
     return;
   }
-  const on = (req.body ?? {}).on;
-  if (typeof on !== "boolean") {
-    res.status(400).json({ error: "Say whether this person may sign in on the weekly off." });
+  const asked = (req.body ?? {}).day;
+  const day = asked === null ? null : personWeekOff(asked);
+  if (asked !== null && day === null) {
+    res.status(400).json({ error: "Say the week off day: 0 (Sunday) to 6 (Saturday), -1 for no week off, or null for the plant's day." });
     return;
   }
   if (target.removed_at) {
     res.status(409).json({ error: "This account has been removed. Bring it back first (Users & Access, Show removed accounts).", code: "removed-account" });
     return;
   }
-  const row = await setUserWorksWeekOff(target.id, on);
+  const row = await setUserWeekOffDay(target.id, day);
   if (!row) {
     res.status(404).json({ error: "No such account." });
     return;
@@ -763,11 +765,11 @@ app.post("/api/users/:id/week-off", requireAdmin, async (req: Request, res: Resp
   logActivity(
     req,
     (req as AuthedRequest).user,
-    on ? "Sign-in on the weekly off allowed" : "Sign-in on the weekly off taken away",
+    "Week off changed",
     `${target.name} <${target.email}>`,
-    on ? "They can sign in on the weekly off, at the staff's hours" : "They are refused on the weekly off like other staff"
+    day === null ? "The plant's weekly off day, like other staff" : day === NO_WEEKLY_OFF ? "No week off: they can sign in every day but a festival holiday" : `Their week off is ${weekdayName(day)}`
   );
-  res.json({ ok: true, worksWeekOff: row.works_week_off === true });
+  res.json({ ok: true, weekOffDay: personWeekOff(row.week_off_day) });
 });
 
 app.post("/api/users/:id/departments", requireAdmin, async (req: Request, res: Response): Promise<void> => {

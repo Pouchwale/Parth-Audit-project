@@ -308,7 +308,8 @@ function calendarOf(master: HoursCalendar | null | undefined): ReadCalendar {
     if (row && typeof row.date === "string" && !adjustments.has(row.date)) adjustments.set(row.date, typeof row.forHoliday === "string" && row.forHoliday.trim() ? row.forHoliday.trim() : null);
   }
   const w = master.weeklyOffDay;
-  const read: ReadCalendar = { festivals, adjustments, weeklyOff: typeof w === "number" && Number.isInteger(w) && w >= 0 && w <= 6 ? w : DEFAULT_WEEKLY_OFF_DAY };
+  // -1 is no weekly off at all: only one person's calendar has it (calendarForPerson, §436), never the plant's own.
+  const read: ReadCalendar = { festivals, adjustments, weeklyOff: typeof w === "number" && Number.isInteger(w) && w >= -1 && w <= 6 ? w : DEFAULT_WEEKLY_OFF_DAY };
   readCalendars.set(master, read);
   return read;
 }
@@ -329,13 +330,25 @@ export function plantDay(date: string, master: HoursCalendar | null | undefined)
   return { date, weekday, kind: "working", open: true, name: null };
 }
 
+/** A weekly off day that is no day at all: somebody with no week off (REQUIREMENTS §436). */
+export const NO_WEEKLY_OFF = -1;
+
 /**
- * The calendar as it stands for somebody who works the weekly off (REQUIREMENTS §436): `date` is an adjustment day in
- * it, so a weekly off is open for them at the staff's hours. A festival holiday stays closed (plantDay reads it first).
+ * A person's own week off as it is kept (REQUIREMENTS §436): null follows the plant's day, 0 to 6 is their own day
+ * (0 = Sunday), NO_WEEKLY_OFF is no week off. Anything else reads as null.
  */
-export function weekOffOpened(master: HoursCalendar | null | undefined, date: string): HoursCalendar {
-  const m: HoursCalendar = master && typeof master === "object" ? master : {};
-  return { ...m, adjustmentDays: [...(Array.isArray(m.adjustmentDays) ? m.adjustmentDays : []), { date }] };
+export function personWeekOff(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value >= NO_WEEKLY_OFF && value <= 6 ? value : null;
+}
+
+/**
+ * The plant's calendar as it stands for one person (REQUIREMENTS §436): with their own week off day in place of the
+ * plant's, or none. The festival holidays and the hours are the plant's still. Null leaves the calendar as it is.
+ */
+export function calendarForPerson(master: HoursCalendar | null | undefined, weekOff: unknown): HoursCalendar | null | undefined {
+  const day = personWeekOff(weekOff);
+  if (day === null) return master;
+  return { ...(master && typeof master === "object" ? master : {}), weeklyOffDay: day };
 }
 
 /** The first working day after `date` (not `date` itself), within a year; null when the calendar has none. */

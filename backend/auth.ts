@@ -19,8 +19,8 @@ export interface PublicUser {
    * See frontend/src/engine/departmentScope.ts.
    */
   departments: string[];
-  /** True when the super admin lets this person sign in on the weekly off (REQUIREMENTS §436); left out otherwise. */
-  worksWeekOff?: boolean;
+  /** The person's own week off (REQUIREMENTS §436): 0 to 6 their day (0 = Sunday), -1 none; left out when it is the plant's day. */
+  weekOffDay?: number;
 }
 
 // A signing secret is required to issue trustworthy session tokens. Rather

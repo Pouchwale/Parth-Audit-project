@@ -36,6 +36,6 @@ export interface ManagedUser extends AuthUser {
   formerSignIns?: string[];
   /** The person's GP3 No., when they were picked from HR Master Data (REQUIREMENTS §414). */
   gp3No?: string;
-  /** The super admin lets this person sign in on the plant's weekly off (REQUIREMENTS §436). */
-  worksWeekOff?: boolean;
+  /** The person's own week off (REQUIREMENTS §436): 0 to 6 their day (0 = Sunday), -1 no week off, null the plant's day. */
+  weekOffDay?: number | null;
 }

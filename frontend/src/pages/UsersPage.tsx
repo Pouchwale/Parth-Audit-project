@@ -22,6 +22,9 @@ import { Pager, usePaged } from "../components/common/Pager";
 import { PasswordInput } from "../components/common/PasswordInput";
 import { formatDisplayDate, formatDisplayDateTime } from "../utils/date";
 import type { ManagedUser } from "../types/auth";
+import { masterRepository } from "../data/repositories/masterRepository";
+import { weeklyOffDay, WEEKDAY_LONG } from "../engine/holidays";
+import { NO_WEEKLY_OFF } from "../engine/workingHoursCore";
 
 // USERS & ACCESS — /users (REQUIREMENTS §66).
 //
@@ -139,14 +142,24 @@ export function UsersPage() {
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  /** Lets one person sign in on the weekly off, or takes it away (REQUIREMENTS §436). */
-  async function setWeekOff(u: ManagedUser, on: boolean): Promise<void> {
+  // THE PLANT'S WEEKLY OFF DAY (Master Data, Holidays): what a person's Week off shows until they are given their own (§436).
+  const plantOffDay = weeklyOffDay(masterRepository.get());
+
+  /** Gives one person their own week off day, no week off, or the plant's day again (REQUIREMENTS §436). */
+  async function setWeekOff(u: ManagedUser, choice: number): Promise<void> {
     setBusy(true);
     setError(null);
     try {
-      const done = await usersApi.setWeekOff(u.id, on);
-      setUsers((list) => (list ?? []).map((x) => (x.id === u.id ? { ...x, worksWeekOff: done.worksWeekOff } : x)));
-      setNote(done.worksWeekOff ? `${u.name} can sign in on the weekly off from now on, at the staff's hours.` : `${u.name} is refused on the weekly off again, like other staff.`);
+      // The plant's own day is kept as "the plant's", so it follows the plant if Master Data changes it.
+      const done = await usersApi.setWeekOff(u.id, choice === plantOffDay ? null : choice);
+      setUsers((list) => list.map((x) => (x.id === u.id ? { ...x, weekOffDay: done.weekOffDay } : x)));
+      setNote(
+        done.weekOffDay === null
+          ? `${u.name}'s week off is ${WEEKDAY_LONG[plantOffDay]}, the plant's day.`
+          : done.weekOffDay === NO_WEEKLY_OFF
+            ? `${u.name} has no week off from now on: they can sign in every day except a festival holiday.`
+            : `${u.name}'s week off is ${WEEKDAY_LONG[done.weekOffDay]} from now on: they can sign in on the other days, ${WEEKDAY_LONG[plantOffDay]} too.`
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "That could not be saved.");
     } finally {
@@ -649,11 +662,27 @@ export function UsersPage() {
                           Active
                         </span>
                       )}
-                      {/* THE WEEKLY OFF, FOR THIS PERSON (REQUIREMENTS §436): the super admin is never held to the hours, so staff only. */}
+                      {/* THE PERSON'S OWN WEEK OFF (REQUIREMENTS §436): the super admin is never held to the hours, so staff only. */}
                       {u.role !== "admin" && (
-                        <label className="text-xs" style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 6, cursor: "pointer" }} title="Ticked: this person can sign in on the plant's weekly off, at the staff's hours. A festival holiday stays closed.">
-                          <input type="checkbox" data-action="week-off-sign-in" checked={u.worksWeekOff === true} disabled={busy} onChange={(e) => void setWeekOff(u, e.target.checked)} />
-                          Sign in on week off
+                        <label className="text-xs text-muted" style={{ display: "block", marginTop: 6 }}>
+                          Week off
+                          <select
+                            className="input input-sm"
+                            style={{ display: "block", width: 128, marginTop: 2 }}
+                            aria-label={`Week off of ${u.name}`}
+                            data-action="week-off-day"
+                            title="This person's week off day. On it they cannot sign in; on the other days they can, at the staff's hours. A festival holiday stays closed."
+                            value={u.weekOffDay ?? plantOffDay}
+                            disabled={busy}
+                            onChange={(e) => void setWeekOff(u, Number(e.target.value))}
+                          >
+                            {WEEKDAY_LONG.map((name, i) => (
+                              <option key={name} value={i}>
+                                {name}
+                              </option>
+                            ))}
+                            <option value={NO_WEEKLY_OFF}>No week off</option>
+                          </select>
                         </label>
                       )}
                     </td>

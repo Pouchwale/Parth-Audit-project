@@ -15203,11 +15203,14 @@ and F/QC/17 already are. No format's count starts again in a month. The list's S
 Serial No box follow: a number DCRS wrote is rewritten to the new one (a line in the sheet's history), a number a person
 typed stays.
 
-## §436 One person may sign in on the weekly off (owner, 10-Dec-2026)
+## §436 A person's own week off (owner, 10-Dec-2026)
 
-"just remove the week off from vinay bhojak, it is not allowing him to login today as thursday is mentioned as week off".
-The weekly off (§84) is the plant's, not a person's: every account but the super admin's is refused on it. Users & Access
-now has a tick on each staff account, "Sign in on week off" (users.works_week_off, POST /api/users/:id/week-off, the
-super admin's alone, in the activity log). Ticked, that person's weekly off reads as an adjustment day for them only: they
-sign in from START to END like any working day and are signed out at END. A festival holiday stays closed for them, and
-nobody else's weekly off changes. The plant's calendar, what is due, the reminders and the emails are as they were.
+"just remove the week off from vinay bhojak, it is not allowing him to login today as thursday is mentioned as week off",
+then: "give me the day to select manually for weekof in drop down and also add no weekoff option in it". The weekly off
+(§84) was the plant's alone: every account but the super admin's is refused on it. Users & Access now has a Week off
+drop-down on each staff account: Sunday to Saturday and No week off (users.week_off_day: 0-6, -1 none, NULL the plant's
+day; POST /api/users/:id/week-off, the super admin's alone, in the activity log). It shows the plant's day until changed,
+and choosing the plant's day again follows the plant. With their own day, a person signs in on the plant's weekly off from
+START to END like any working day and is refused on their own day; with No week off, on every day. A festival holiday
+stays closed for them, and nobody else changes. The plant's calendar, what is due, the reminders and the emails are as
+they were.
