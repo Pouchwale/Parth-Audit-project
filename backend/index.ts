@@ -30,6 +30,7 @@ import {
   openDatabase,
   seedUser,
   setUserActive,
+  setUserWorksWeekOff,
   setUserDepartments,
   setUserPassword,
   type UserRow,
@@ -154,6 +155,7 @@ function toPublicUser(row: UserRow): PublicUser {
       .split(",")
       .map((c) => c.trim().toUpperCase())
       .filter(Boolean),
+    ...(row.works_week_off === true ? { worksWeekOff: true } : {}),
   };
 }
 
@@ -733,6 +735,39 @@ app.post("/api/users/:id/active", requireAdmin, async (req: Request, res: Respon
   if (!active) await devices.endAll(target.id, "account-off", me.id);
   logActivity(req, me, active ? "Account switched on" : "Account switched off", `${target.name} <${target.email}>`, active ? "They can sign in again" : "They can no longer sign in; nothing of theirs is deleted");
   res.json({ user: { ...toPublicUser(row), createdAt: row.created_at, mustChangePassword: row.must_change_password, noPasswordYet: hasNoPasswordYet(row), active: row.active, lastSignIn: row.last_sign_in } });
+});
+
+// THE WEEKLY OFF, FOR ONE PERSON (REQUIREMENTS §436): the super admin lets an account sign in on the plant's weekly
+// off, at the staff's hours, or takes that away again. A festival holiday stays closed for them. The gate reads the
+// account's row at every request (readSession), so it holds from the very next one.
+app.post("/api/users/:id/week-off", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  const target = await getUserById(String(req.params.id ?? ""));
+  if (!target) {
+    res.status(404).json({ error: "No such account." });
+    return;
+  }
+  const on = (req.body ?? {}).on;
+  if (typeof on !== "boolean") {
+    res.status(400).json({ error: "Say whether this person may sign in on the weekly off." });
+    return;
+  }
+  if (target.removed_at) {
+    res.status(409).json({ error: "This account has been removed. Bring it back first (Users & Access, Show removed accounts).", code: "removed-account" });
+    return;
+  }
+  const row = await setUserWorksWeekOff(target.id, on);
+  if (!row) {
+    res.status(404).json({ error: "No such account." });
+    return;
+  }
+  logActivity(
+    req,
+    (req as AuthedRequest).user,
+    on ? "Sign-in on the weekly off allowed" : "Sign-in on the weekly off taken away",
+    `${target.name} <${target.email}>`,
+    on ? "They can sign in on the weekly off, at the staff's hours" : "They are refused on the weekly off like other staff"
+  );
+  res.json({ ok: true, worksWeekOff: row.works_week_off === true });
 });
 
 app.post("/api/users/:id/departments", requireAdmin, async (req: Request, res: Response): Promise<void> => {

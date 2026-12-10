@@ -329,6 +329,15 @@ export function plantDay(date: string, master: HoursCalendar | null | undefined)
   return { date, weekday, kind: "working", open: true, name: null };
 }
 
+/**
+ * The calendar as it stands for somebody who works the weekly off (REQUIREMENTS §436): `date` is an adjustment day in
+ * it, so a weekly off is open for them at the staff's hours. A festival holiday stays closed (plantDay reads it first).
+ */
+export function weekOffOpened(master: HoursCalendar | null | undefined, date: string): HoursCalendar {
+  const m: HoursCalendar = master && typeof master === "object" ? master : {};
+  return { ...m, adjustmentDays: [...(Array.isArray(m.adjustmentDays) ? m.adjustmentDays : []), { date }] };
+}
+
 /** The first working day after `date` (not `date` itself), within a year; null when the calendar has none. */
 export function nextWorkingDay(date: string, master: HoursCalendar | null | undefined): PlantDay | null {
   let d = date;

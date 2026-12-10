@@ -104,6 +104,8 @@ export interface ManagedAccount {
   formerSignIns: string[];
   /** The person's GP3 No. (§414); "" when the account has none. */
   gp3No: string;
+  /** The super admin lets this person sign in on the weekly off (§436). */
+  worksWeekOff: boolean;
 }
 
 const splitCodes = (value: unknown): string[] =>
@@ -130,6 +132,7 @@ export function managedAccount(row: UserRow, nameOf: (id: string) => string | nu
     signInGivenUp: releasedFrom(row.email),
     formerSignIns: formerSignIns(row),
     gp3No: row.gp3_no ?? "",
+    worksWeekOff: row.works_week_off === true,
   };
 }
 

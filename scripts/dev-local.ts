@@ -145,7 +145,8 @@ async function main(): Promise<void> {
       DEMO_MODE: "1",
       DAYLIGHT_THEME: "1",
       ALLOW_SAMPLE_FILL: "1",
-      DCRS_WORKING_HOURS: "off",
+      // Off, so the local copy opens at any hour; LOCAL_WORKING_HOURS=on holds it to the staff's hours, to try them (§436).
+      DCRS_WORKING_HOURS: process.env.LOCAL_WORKING_HOURS ?? "off",
       DCRS_MAX_DEVICES: "off",
       JOBS: "0",
       PUSH_ENABLED: "0",

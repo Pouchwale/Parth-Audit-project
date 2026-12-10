@@ -119,6 +119,30 @@ describe("the gate, on a clock the test sets", () => {
     assert.equal(late?.opensAt, "2026-10-02T03:10:00.000Z");
   });
 
+  it("lets somebody who works the weekly off in on it, at the staff's hours, and nobody else (§436)", async () => {
+    const WORKS = { role: "staff", worksWeekOff: true };
+    const ROW = { role: "staff", works_week_off: true };
+    const { gate, setClock } = gateAt(ist("2026-10-01", 10, 0)); // a Thursday
+    assert.equal(await gate.refusal(WORKS), null);
+    assert.equal(await gate.refusal(ROW), null);
+    assert.equal((await gate.refusal(STAFF))?.code, "outside-working-hours");
+    assert.equal((await gate.refusal({ role: "staff", worksWeekOff: false }))?.code, "outside-working-hours");
+    // Their session runs to 18:20 like any working day's, and they are told the day is open.
+    assert.equal((await gate.sessionEnd(WORKS)).toISOString(), ist("2026-10-01", 18, 20).toISOString());
+    assert.equal((await gate.personAnswer(WORKS)).openNow, true);
+    assert.equal((await gate.personAnswer(STAFF)).openNow, false);
+    // Before 08:40 and from 18:20 they are refused like staff on a working day.
+    setClock(ist("2026-10-01", 8, 39));
+    assert.match((await gate.refusal(WORKS))!.error, /Staff hours start today at 8:40 am\.$/);
+    setClock(ist("2026-10-01", 18, 20));
+    assert.equal((await gate.refusal(WORKS))?.code, "outside-working-hours");
+    // A festival holiday stays closed for them, and an ordinary working day is as it was.
+    setClock(ist("2026-09-04", 11, 0));
+    assert.match((await gate.refusal(WORKS))!.error, /Janmashtami/);
+    setClock(ist("2026-09-30", 11, 0));
+    assert.equal(await gate.refusal(WORKS), null);
+  });
+
   it("closes on a festival and opens on an adjustment Thursday", async () => {
     const { gate, setClock } = gateAt(ist("2026-09-04", 11, 0));
     assert.match((await gate.refusal(STAFF))!.error, /Today is Janmashtami, a company holiday; staff hours start again on Saturday 5 September at 8:40 am\./);

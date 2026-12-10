@@ -58,6 +58,8 @@ export interface UserRow {
   former_emails?: string;
   /** The person's GP3 No. on HR Master Data (§414); "" when the account was made without one. */
   gp3_no?: string;
+  /** The super admin lets this person sign in on the plant's weekly off (REQUIREMENTS §436). */
+  works_week_off?: boolean;
 }
 
 let pool: pg.Pool | null = null;
@@ -262,6 +264,8 @@ const SCHEMA = `
   -- THE PERSON'S GP3 NO. (REQUIREMENTS §414), taken from HR Master Data when the account is made; empty for every
   -- account already there. It says whose account it is: nobody signs in with it, and it opens nothing.
   ALTER TABLE users ADD COLUMN IF NOT EXISTS gp3_no TEXT NOT NULL DEFAULT '';
+  --   works_week_off  the super admin lets this person sign in on the weekly off (REQUIREMENTS §436)
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS works_week_off BOOLEAN NOT NULL DEFAULT false;
 
   -- Single row (id is always 1): the last date the browser's reminder digest
   -- email went out. RETIRED on 25-Oct-2026: the server's own reminder emails
@@ -678,6 +682,12 @@ export async function setUserGp3(id: string, gp3No: string): Promise<void> {
 
 export async function setUserPassword(id: string, passwordHash: string, mustChange = false): Promise<void> {
   await database().query("UPDATE users SET password_hash = $1, must_change_password = $2 WHERE id = $3", [passwordHash, mustChange, id]);
+}
+
+/** Lets an account sign in on the plant's weekly off, or not (REQUIREMENTS §436). The row as it now stands, or undefined when there is no such account. */
+export async function setUserWorksWeekOff(id: string, on: boolean): Promise<UserRow | undefined> {
+  const { rows } = await database().query<UserRow>("UPDATE users SET works_week_off = $1 WHERE id = $2 RETURNING *", [on, id]);
+  return rows[0];
 }
 
 /**

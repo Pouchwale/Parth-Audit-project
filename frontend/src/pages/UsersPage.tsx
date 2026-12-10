@@ -138,6 +138,21 @@ export function UsersPage() {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  /** Lets one person sign in on the weekly off, or takes it away (REQUIREMENTS §436). */
+  async function setWeekOff(u: ManagedUser, on: boolean): Promise<void> {
+    setBusy(true);
+    setError(null);
+    try {
+      const done = await usersApi.setWeekOff(u.id, on);
+      setUsers((list) => (list ?? []).map((x) => (x.id === u.id ? { ...x, worksWeekOff: done.worksWeekOff } : x)));
+      setNote(done.worksWeekOff ? `${u.name} can sign in on the weekly off from now on, at the staff's hours.` : `${u.name} is refused on the weekly off again, like other staff.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "That could not be saved.");
+    } finally {
+      setBusy(false);
+    }
+  }
   const [adding, setAdding] = useState(false);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [renaming, setRenaming] = useState<Renaming | null>(null);
@@ -633,6 +648,13 @@ export function UsersPage() {
                         <span className="badge badge-Verified" data-field="status">
                           Active
                         </span>
+                      )}
+                      {/* THE WEEKLY OFF, FOR THIS PERSON (REQUIREMENTS §436): the super admin is never held to the hours, so staff only. */}
+                      {u.role !== "admin" && (
+                        <label className="text-xs" style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 6, cursor: "pointer" }} title="Ticked: this person can sign in on the plant's weekly off, at the staff's hours. A festival holiday stays closed.">
+                          <input type="checkbox" data-action="week-off-sign-in" checked={u.worksWeekOff === true} disabled={busy} onChange={(e) => void setWeekOff(u, e.target.checked)} />
+                          Sign in on week off
+                        </label>
                       )}
                     </td>
                     <td style={{ textAlign: "right" }}>

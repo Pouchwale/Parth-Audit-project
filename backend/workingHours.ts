@@ -32,6 +32,7 @@ import {
   plantNow,
   publicHours,
   sessionEndsAt,
+  weekOffOpened,
   type HoursCalendar,
   type OutsideHoursRefusal,
   type PersonHours,
@@ -118,6 +119,16 @@ export interface SessionAnswer {
   id?: string;
 }
 
+/**
+ * Who the gate is asked about: the role, and whether the super admin lets this person sign in on the weekly off
+ * (REQUIREMENTS §436) - `worksWeekOff` on the account as the server hands it round, `works_week_off` on its row.
+ */
+export interface HoursPerson {
+  role: string;
+  worksWeekOff?: boolean;
+  works_week_off?: boolean;
+}
+
 export interface WorkingHoursGate {
   readonly enforced: boolean;
   /** The time now, by the gate's clock. */
@@ -127,15 +138,15 @@ export interface WorkingHoursGate {
   /** Where the plant's day stands now. */
   state(): Promise<PlantNow>;
   /** Null when this account may use DCRS now; the 403 body otherwise. The super admin is never refused. */
-  refusal(user: { role: string }): Promise<OutsideHoursRefusal | null>;
+  refusal(user: HoursPerson): Promise<OutsideHoursRefusal | null>;
   /** When a session this account starts now ends (C3). */
-  sessionEnd(user: { role: string }): Promise<Date>;
+  sessionEnd(user: HoursPerson): Promise<Date>;
   /** What a session is told about its end: the earlier of its token's end and the close of today by the calendar as it stands now; with its id, when it has one. */
-  sessionAnswer(user: { role: string }, tokenEndsAt: Date, sessionId?: string | null): Promise<SessionAnswer>;
+  sessionAnswer(user: HoursPerson, tokenEndsAt: Date, sessionId?: string | null): Promise<SessionAnswer>;
   /** The public answer: the staff's hours and where today stands, in words. */
   publicAnswer(): Promise<PublicHours>;
   /** The answer for one signed-in person: the public one, whether the hours hold them, and the super admin's own line. */
-  personAnswer(user: { role: string }): Promise<PersonHours>;
+  personAnswer(user: HoursPerson): Promise<PersonHours>;
 }
 
 export function createWorkingHoursGate(opts: WorkingHoursGateOptions = {}): WorkingHoursGate {
@@ -166,7 +177,14 @@ export function createWorkingHoursGate(opts: WorkingHoursGateOptions = {}): Work
   }
 
   const state = async (): Promise<PlantNow> => plantNow(await calendar(), clock(), zone());
-  const heldToHours = (user: { role: string }): boolean => enforced && user.role !== "admin";
+  const heldToHours = (user: HoursPerson): boolean => enforced && user.role !== "admin";
+  // THE WEEKLY OFF, FOR SOMEBODY WHO WORKS IT (REQUIREMENTS §436): today reads as an adjustment day for them, so the
+  // staff's hours hold as on any working day. A festival holiday stays closed, and so does every other account.
+  const stateFor = async (user: HoursPerson): Promise<PlantNow> => {
+    const plain = await state();
+    if (user.role === "admin" || !(user.worksWeekOff === true || user.works_week_off === true) || plain.today.kind !== "weekly-off") return plain;
+    return plantNow(weekOffOpened(await calendar(), plain.today.date), plain.now, zone());
+  };
 
   return {
     enforced,
@@ -175,14 +193,14 @@ export function createWorkingHoursGate(opts: WorkingHoursGateOptions = {}): Work
     state,
     async refusal(user) {
       if (!heldToHours(user)) return null;
-      const now = await state();
+      const now = await stateFor(user);
       return now.open ? null : outsideHoursRefusal(now);
     },
     async sessionEnd(user) {
-      return sessionEndsAt({ admin: user.role === "admin", enforced, state: await state() });
+      return sessionEndsAt({ admin: user.role === "admin", enforced, state: await stateFor(user) });
     },
     async sessionAnswer(user, tokenEndsAt, sessionId) {
-      const now = await state();
+      const now = await stateFor(user);
       const byCalendar = sessionEndsAt({ admin: user.role === "admin", enforced, state: now });
       // The token's own end stands unless the calendar now closes the day sooner (the super admin moved END earlier, say).
       const endsAt = heldToHours(user) && byCalendar.getTime() < tokenEndsAt.getTime() ? byCalendar : tokenEndsAt;
@@ -192,7 +210,7 @@ export function createWorkingHoursGate(opts: WorkingHoursGateOptions = {}): Work
       return publicHours(await state(), enforced);
     },
     async personAnswer(user) {
-      return personHours(await state(), enforced, { admin: user.role === "admin" });
+      return personHours(await stateFor(user), enforced, { admin: user.role === "admin" });
     },
   };
 }
