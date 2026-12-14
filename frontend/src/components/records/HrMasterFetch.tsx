@@ -1,6 +1,12 @@
-import React, { useState } from "react";
-import { FiCheckCircle, FiDatabase, FiInfo, FiUserPlus } from "react-icons/fi";
-import type { HrMasterPerson, LogSheetData, LogSheetLayout, LogSheetRow } from "../../types";
+import React, { useRef, useState } from "react";
+import { FiCheckCircle, FiDatabase, FiInfo, FiPrinter, FiUsers, FiUserPlus } from "react-icons/fi";
+import type { HrMasterPerson, LogSheetData, LogSheetLayout, LogSheetRow, RecordInstance } from "../../types";
+import { documentRepository } from "../../data/repositories/documentRepository";
+import { recordRepository } from "../../data/repositories/recordRepository";
+import { DownloadDocumentButton } from "../common/DownloadDocumentButton";
+import { printDocument } from "../../utils/print";
+import { useAppStore } from "../../store/AppStore";
+import { LogSheetRecordView } from "./LogSheetRecordView";
 import { hrMasterRepository } from "../../data/repositories/hrMasterRepository";
 import { blankLogRow as engineBlankLogRow } from "../../engine/recordDefaults";
 import { useRouter } from "../../store/router";
@@ -20,7 +26,8 @@ import {
   type FieldFill,
   type HrMasterLink,
 } from "../../engine/hrMaster";
-import { roleMismatchWords } from "../../engine/hrMasterFiling";
+import { designationsOnSheet, formsForDesignation, peopleOfDesignation, roleMismatchWords } from "../../engine/hrMasterFiling";
+import { hasEntries } from "../../engine/hrJoiner";
 
 // FETCH FROM HR MASTER DATA ON A RECORD (REQUIREMENTS §53) — the bar above an
 // HR format that names a person, shown while the record can be written in.
@@ -64,10 +71,13 @@ export function HrMasterFetch({
   data,
   onChange,
   newRowId,
+  record,
 }: {
   link: HrMasterLink;
   layout: LogSheetLayout;
   data: LogSheetData;
+  /** The record on screen: a designation's forms are dated as it is (§442). */
+  record?: RecordInstance<LogSheetData>;
   onChange: (data: LogSheetData) => void;
   newRowId: () => string;
 }) {
@@ -80,6 +90,12 @@ export function HrMasterFetch({
   const [outcome, setOutcome] = useState<{ result: Result; text: string } | null>(null);
   const [toConfirm, setToConfirm] = useState<ToConfirm[]>([]);
   const perHeader = link.where === "header";
+  // A WHOLE DESIGNATION (§442): its people's forms, shown below to download together.
+  const { currentUser } = useAppStore();
+  const [designation, setDesignation] = useState("");
+  const [setIds, setSetIds] = useState<string[]>([]);
+  const setRef = useRef<HTMLDivElement>(null);
+  const designations = designationsOnSheet();
 
   const labelOf = (key: string) => [...layout.headerFields, ...(layout.footerFields ?? []), ...layout.columns].find((f) => f.key === key)?.label ?? key;
   const listed = (fills: FieldFill[]) => fills.map((f) => labelOf(f.key)).join(", ");
@@ -181,6 +197,59 @@ export function HrMasterFetch({
     );
   };
 
+  // EVERYONE OF ONE DESIGNATION (the owner, 14-Dec-2026, REQUIREMENTS §442): a register gets a line for each, a one-person
+  // form a record for each, filled from the sheet and ready to download.
+  const fillDesignation = () => {
+    if (!designation) return;
+    setPending(null);
+    setRoleAsk(null);
+    setCandidates([]);
+    setToConfirm([]);
+    const people = hrMasterRepository.all();
+    const theirs = peopleOfDesignation(designation, people);
+    if (perHeader) {
+      if (!record) return;
+      const actorName = currentUser || "HR Master Data";
+      const out = formsForDesignation(link, designation, { ...record, data }, { actorName, isDemo: !!record.isDemo });
+      if (out.current) onChange(out.current.data);
+      setSetIds(out.recordIds);
+      const parts = [
+        out.made > 0 ? `${out.made} new form${out.made === 1 ? "" : "s"} made` : "",
+        out.current ? `this form is ${out.current.person.fullName}'s` : "",
+        out.already > 0 ? `${out.already} already on file` : "",
+      ].filter(Boolean);
+      const unclear = out.unclear.length > 0 ? ` Not made (two people of one name and no GP3 No.): ${out.unclear.join(", ")}.` : "";
+      say(out.recordIds.length > 0 ? "filled" : "nothing", `${designation}: ${theirs.length} ${theirs.length === 1 ? "person" : "people"} on HR Master Data — ${parts.join(", ") || "nothing made"}. All ${out.recordIds.length} below, ready to download.${unclear}`);
+      return;
+    }
+    // A free register's blank starting lines make way for the people's (as filing a person does, engine/hrMasterFiling.ts).
+    let rows = layout.rowMode.kind === "free" ? data.rows.filter((r) => hasEntries(r, link.docId)) : [...data.rows];
+    let added = 0;
+    let filled = 0;
+    let already = 0;
+    const several: string[] = [];
+    for (const person of theirs) {
+      const match = lineOfPerson(link, rows, person, people);
+      if (match.kind === "several") several.push(person.fullName);
+      else if (match.kind === "none") {
+        rows = [...rows, lineForPerson(link, person, { ...blankLogRow(layout), id: newRowId() })];
+        added++;
+      } else {
+        const { fills } = personFill(link, person, rows[match.index]);
+        if (fills.length > 0) {
+          rows = rows.map((r, i) => (i === match.index ? applyFills(r, fills) : r));
+          filled++;
+        } else already++;
+      }
+    }
+    if (added + filled > 0) onChange({ ...data, rows });
+    const parts = [added ? `${added} line${added === 1 ? "" : "s"} added` : "", filled ? `${filled} line${filled === 1 ? "" : "s"} filled` : "", already ? `${already} already on the sheet` : ""].filter(Boolean);
+    const sev = several.length > 0 ? ` Left alone, on more than one line: ${several.join(", ")}.` : "";
+    say(added + filled > 0 ? "filled" : "nothing", `${designation}: ${theirs.length} ${theirs.length === 1 ? "person" : "people"} on HR Master Data — ${parts.join(", ") || "nothing to add"}. Download Excel / Word above takes the sheet as it is now.${sev}`);
+  };
+  const setDoc = documentRepository.getById(link.docId);
+  const setRecords = setIds.map((id) => (record && id === record.id ? { ...record, data } : recordRepository.getById(id))).filter(Boolean) as RecordInstance<LogSheetData>[];
+
   // Worked out again against the form as it is now: only what was shown is replaced.
   const resolve = (replace: boolean) => {
     if (!pending) return;
@@ -260,6 +329,22 @@ export function HrMasterFetch({
             Open HR Master Data
           </button>
         </div>
+        <div className="flex items-center gap-2 wrap mt-2" data-section="hr-master-designation">
+          <span className="text-sm font-semibold">
+            <FiUsers size={13} style={{ verticalAlign: -2 }} /> Everyone of a designation
+          </span>
+          <select className="input input-sm" style={{ maxWidth: 260 }} data-field="hr-master-designation" value={designation} onChange={(e) => setDesignation(e.target.value)}>
+            <option value="">Designation…</option>
+            {designations.map((d) => (
+              <option key={d.designation} value={d.designation}>
+                {d.designation} ({d.count})
+              </option>
+            ))}
+          </select>
+          <button className="btn btn-primary btn-sm" data-action="hr-master-fill-designation" disabled={!designation || (perHeader && !record)} onClick={fillDesignation}>
+            {perHeader ? "Make and fill all their forms" : "Add and fill all their lines"}
+          </button>
+        </div>
         <div className="text-xs text-muted mt-1">
           {perHeader
             ? "Type the person's GP3 No. or name: blank boxes are filled from the sheet, anything already written only if you say so."
@@ -326,6 +411,30 @@ export function HrMasterFetch({
                   <button className="btn btn-ghost btn-sm" data-action="hr-master-confirm-skip" onClick={() => setToConfirm((list) => list.filter((x) => x !== c))}>
                     Not this person
                   </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {perHeader && setDoc && setRecords.length > 0 && (
+          <div className="mt-3" data-section="hr-designation-forms" data-count={setRecords.length}>
+            <div className="flex items-center gap-2 wrap mb-2">
+              <span className="text-sm font-semibold">
+                {setRecords.length} form{setRecords.length === 1 ? "" : "s"} — {designation || "the designation"}
+              </span>
+              <DownloadDocumentButton doc={setDoc} dateISO={record?.dueDate} target={() => setRef.current} noUpload />
+              <button className="btn btn-secondary btn-sm" data-action="hr-designation-print" onClick={() => printDocument(setRef.current)}>
+                <FiPrinter size={12} /> Print all
+              </button>
+              <button className="btn btn-ghost btn-sm" data-action="hr-designation-hide" onClick={() => setSetIds([])}>
+                Hide
+              </button>
+            </div>
+            <div ref={setRef} data-own-download style={{ maxHeight: 640, overflowY: "auto", border: "1px solid var(--color-border)", padding: 8 }}>
+              {setRecords.map((r) => (
+                <div key={r.id} className="mb-4" data-print-doc data-format-id={setDoc.id} data-record={r.id}>
+                  <LogSheetRecordView doc={setDoc} record={r} editable={false} onChange={() => undefined} />
                 </div>
               ))}
             </div>

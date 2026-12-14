@@ -15259,3 +15259,18 @@ will just have to verify it and take the print nothing else". §302 as written, 
 Data)" as soon as it is made, so it waits in Pending Verification for the owner to verify and print. Made when someone who may write
 HR's records opens DCRS or HR Master Data; a person added later gets theirs then. Forms already on file are left as they are (nobody
 gets a second), the Signature box stays for the person's own hand on the print, and a deleted form is not made again.
+
+## §442 Everyone of a designation, filled at once (owner, 14-Dec-2026)
+
+"in every document that we have kept the fetch from master data option, so give the dropdown menu option of the designation that we
+have in the master data. and suppose when i click the helper from that dropdown all the people that are present in that designation,
+their document should be filled automatically and should be ready to download directly only".
+
+- The Fetch from HR Master Data bar (F/HR/01, 03, 04, 05, 06, 08, 10, 11, 12, 13, 20) has a Designation drop-down: every designation
+  on HR Master Data, with how many hold it.
+- A register: a line for each person of that designation not on it yet, the blank boxes of those already on it filled. The sheet's
+  own Download Excel / Word then takes it.
+- A one-person form: each person's own record, filled from the sheet. A person whose record is already on file keeps it (blank boxes
+  filled); the blank record on screen becomes the first one's; the rest are new records dated as the one on screen, with its other
+  boxes (F/HR/11's training). All of them are shown below the bar with Download Word / Excel (one file, every form) and Print all.
+- Two people of one name with no GP3 No. are left out and named. Nothing is submitted by this.

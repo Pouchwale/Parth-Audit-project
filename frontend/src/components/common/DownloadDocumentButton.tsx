@@ -25,12 +25,15 @@ export function DownloadDocumentButton({
   dateISO,
   target,
   small = true,
+  noUpload = false,
 }: {
   doc: DocumentDefinition | null | undefined;
   dateISO?: string;
   /** What to download: the document itself, or something holding it. Every document on screen when not given. */
   target?: () => Element | null | undefined;
   small?: boolean;
+  /** A set of several records (§442): downloaded together, nothing uploaded back. */
+  noUpload?: boolean;
 }) {
   const t = useT();
   // The file arrives named as the form READS: a Gujarati format downloaded
@@ -66,7 +69,7 @@ export function DownloadDocumentButton({
         </button>
       ))}
       {/* Writing a file back into the records needs Write on the document (REQUIREMENTS §96): never offered to a person who reads it. */}
-      {isDocumentVisible(doc) && mayDo(doc.id, "fill") && <UploadChangesButton doc={doc} roots={roots} small={small} />}
+      {!noUpload && isDocumentVisible(doc) && mayDo(doc.id, "fill") && <UploadChangesButton doc={doc} roots={roots} small={small} />}
     </>
   );
 }

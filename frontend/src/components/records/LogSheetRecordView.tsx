@@ -1222,7 +1222,7 @@ export function LogSheetRecordView({
             </div>
           </div>
         )}
-        {pt.ownWords && fetching && link && <HrMasterFetch key={record.id} link={link} layout={layout} data={data} onChange={save} newRowId={() => generateId("row")} />}
+        {pt.ownWords && fetching && link && <HrMasterFetch key={record.id} link={link} layout={layout} data={data} onChange={save} newRowId={() => generateId("row")} record={record} />}
         {masterDialog}
         {/* A Purchase paper fetches its supplier from Purchase Master Data as the sheet did (§187, §191, §192; drawn as the paper, §353):
             the working tools above the paper, never part of it (data-no-mark: no box of the record's). */}
@@ -1513,7 +1513,7 @@ export function LogSheetRecordView({
         </div>
       )}
 
-      {fetching && link && <HrMasterFetch key={record.id} link={link} layout={layout} data={data} onChange={save} newRowId={() => generateId("row")} />}
+      {fetching && link && <HrMasterFetch key={record.id} link={link} layout={layout} data={data} onChange={save} newRowId={() => generateId("row")} record={record} />}
       {masterDialog}
       {eqFetching && eqLink && <EquipmentFetch key={`eq-${record.id}`} link={eqLink} layout={layout} data={data} onChange={save} newRowId={() => generateId("row")} />}
       {supFetching && supLink && (

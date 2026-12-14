@@ -932,7 +932,13 @@ function outermost(els: Element[]): Element[] {
 
 /** The documents on screen now, or inside `within` when given. */
 export function documentsOnScreen(within: ParentNode = document): Element[] {
-  return outermost(Array.from(within.querySelectorAll(DOC_SELECTOR)).filter(isShown));
+  // Forms shown in a set of their own (a designation's forms, REQUIREMENTS §442) are downloaded and printed by their own
+  // buttons only, never with the record on the page.
+  const ownSet = (el: Element) => {
+    const set = el.closest("[data-own-download]");
+    return !set || (within instanceof Element && (set === within || set.contains(within) || within.contains(set)));
+  };
+  return outermost(Array.from(within.querySelectorAll(DOC_SELECTOR)).filter((el) => isShown(el) && ownSet(el)));
 }
 
 /** Sheets whose foot was too tall for the browser to repeat, printed for now with it once at the end (§277). */

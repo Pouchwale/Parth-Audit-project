@@ -9,7 +9,7 @@ import { isEditableStatus, reopenForCorrection, saveDraft, submitRecord } from "
 import { fieldLabels } from "./recordPatch";
 import { followHeader } from "./headerFollowers";
 import { categoryFor, defaultTargets, hasEntries, JOINER_TARGETS, registerOnFile, type JoinerCategory, type JoinerTarget } from "./hrJoiner";
-import { describePerson, HR_MASTER_TAG, hrMasterLinkFor, lineForPerson, lineOfPerson, linkedValue, namesakesOf, namesPerson, sameGp3, taggedFor, taggedForAnother, type HrMasterLink } from "./hrMaster";
+import { describePerson, HR_MASTER_TAG, hrMasterLinkFor, lineForPerson, lineOfPerson, linkedValue, namesakesOf, namesPerson, personFill, sameGp3, taggedFor, taggedForAnother, type HrMasterLink } from "./hrMaster";
 import { skillOperationFor, skillOperationLabel } from "./skillOperation";
 import { generateId } from "../utils/id";
 import { todayISO } from "../utils/date";
@@ -388,6 +388,112 @@ export function removeFromSkillMatrix(person: HrMasterPerson, opts: { actorName:
     outcome.removed.push({ recordId: sheet.id, year: sheetYear, line: match.index + 1, reopened });
   }
   return outcome;
+}
+
+// ---------------------------------------------------------------------------
+// A WHOLE DESIGNATION AT ONCE (the owner, 14-Dec-2026: "give the dropdown menu option of the designation that we have in the
+// master data. and suppose when i click the helper from that dropdown all the people that are present in that designation,
+// their document should be filled automatically and should be ready to download directly only", REQUIREMENTS §442)
+
+const designationKey = (d: string) => d.trim().replace(/\s+/g, " ").toLowerCase();
+
+/** The designations on HR Master Data, each with how many people hold it, as the sheet writes them. */
+export function designationsOnSheet(people: HrMasterPerson[] = hrMasterRepository.all()): { designation: string; count: number }[] {
+  const byKey = new Map<string, { designation: string; count: number }>();
+  for (const p of people) {
+    if (!p.fullName.trim() || !p.designation.trim()) continue;
+    const key = designationKey(p.designation);
+    const seen = byKey.get(key);
+    if (seen) seen.count++;
+    else byKey.set(key, { designation: p.designation.trim().replace(/\s+/g, " "), count: 1 });
+  }
+  return [...byKey.values()].sort((a, b) => a.designation.localeCompare(b.designation));
+}
+
+/** Everyone on HR Master Data whose Designation is this one. */
+export function peopleOfDesignation(designation: string, people: HrMasterPerson[] = hrMasterRepository.all()): HrMasterPerson[] {
+  const key = designationKey(designation);
+  return people.filter((p) => p.fullName.trim() && designationKey(p.designation) === key);
+}
+
+export interface DesignationForms {
+  /** Every form of the designation's people, in the sheet's order: made now, or already theirs. */
+  recordIds: string[];
+  made: number;
+  /** Their form was already on file (its blank boxes filled from the sheet where it could still be written in). */
+  already: number;
+  /** Two people of one name and no GP3 No.: nothing made for them. */
+  unclear: string[];
+  /** The record on screen was blank: it is this person's, its data to save. */
+  current?: { person: HrMasterPerson; data: LogSheetData };
+}
+
+/**
+ * A one-person form (F/HR/04, 05, 11, 20) for everyone of a designation: each person's own record filled from the sheet. A
+ * person whose record is already on file keeps it (its blank boxes filled); the blank record on screen becomes the first
+ * person's who has none; everyone else gets a new record dated as the one on screen, carrying its other boxes (F/HR/11's
+ * training). Nothing is submitted: each can be downloaded and printed at once.
+ */
+export function formsForDesignation(
+  link: HrMasterLink,
+  designation: string,
+  current: RecordInstance<LogSheetData>,
+  opts: { actorName: string; isDemo: boolean }
+): DesignationForms {
+  const out: DesignationForms = { recordIds: [], made: 0, already: 0, unclear: [] };
+  const doc = documentRepository.getById(link.docId);
+  const layout = getLogSheetLayout(link.docId);
+  if (!doc || !layout || link.where !== "header") return out;
+  const people = hrMasterRepository.all();
+  const labels = fieldLabels(doc.kind, doc.id);
+  const records = recordRepository.query({ documentId: link.docId, isDemo: opts.isDemo }) as RecordInstance<LogSheetData>[];
+  const currentHeader = current.data?.header ?? {};
+  let currentFree = !String(currentHeader[link.nameField] ?? "").trim();
+  // The boxes of the record on screen that are not the person's (F/HR/11's training, a date): each new form carries them.
+  const personKeys = new Set([...link.fields.map((f) => f.key), link.nameField, HR_MASTER_TAG]);
+  const carried = Object.fromEntries(Object.entries(currentHeader).filter(([k, v]) => !personKeys.has(k) && String(v ?? "").trim()));
+  for (const person of peopleOfDesignation(designation, people)) {
+    const namesake = namesakes(person, people).length > 0;
+    if (namesake && !person.gp3No.trim()) {
+      out.unclear.push(person.fullName);
+      continue;
+    }
+    const theirs = recordOfPerson(link, records, person, namesake);
+    if (theirs) {
+      out.already++;
+      out.recordIds.push(theirs.id);
+      if (theirs.id !== current.id && isEditableStatus(theirs.status)) {
+        const { fills } = personFill(link, person, theirs.data?.header ?? {});
+        if (fills.length > 0) {
+          const header = { ...(theirs.data?.header ?? {}) };
+          for (const f of fills) header[f.key] = f.after;
+          saveDraft(theirs, { ...theirs.data, header }, opts.actorName, { action: "edited", note: `Blank boxes filled from HR Master Data: ${describePerson(person)}`, labels });
+        }
+      }
+      continue;
+    }
+    if (currentFree && isEditableStatus(current.status)) {
+      currentFree = false;
+      out.recordIds.push(current.id);
+      out.current = { person, data: followHeader(layout, current.data, { header: headerFor(link, person, currentHeader as Record<string, string>), rows: current.data?.rows ?? [] }) };
+      continue;
+    }
+    const { record, existed } = createRecordForDocument(doc, { dateISO: current.dueDate, isDemo: opts.isDemo });
+    if (existed) {
+      out.unclear.push(person.fullName);
+      continue;
+    }
+    const started = record as RecordInstance<LogSheetData>;
+    const header = headerFor(link, person, { ...(started.data?.header ?? {}), ...carried } as Record<string, string>);
+    const saved = saveDraft(started, followHeader(layout, undefined, { header, rows: started.data?.rows ?? [] }), opts.actorName, {
+      action: "edited",
+      note: `Filed from HR Master Data (all ${designation}): ${describePerson(person)}`,
+      labels,
+    });
+    out.made++;
+    out.recordIds.push(saved.id);
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------
