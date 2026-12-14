@@ -3343,7 +3343,9 @@ function CellInput({
     );
   }
   if (col.type === "yesno" || col.type === "select") {
-    const opts = col.type === "yesno" ? ["Yes", "No"] : (col.options ?? []);
+    const listed = col.type === "yesno" ? ["Yes", "No"] : (col.options ?? []);
+    // A value written before the column was a choice (or since taken off its list) stays shown, and can be changed (§437).
+    const opts = typeof value === "string" && value && !listed.includes(value) ? [value, ...listed] : listed;
     return (
       <select className="input input-sm" {...bind} data-empty={value ? undefined : ""} disabled={!editable} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)}>
         <option value="">—</option>

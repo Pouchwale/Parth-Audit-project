@@ -159,17 +159,19 @@ const SHARP_METAL_OBJECTS: LogSheetLayout = {
   // SIGNATURE" has no apostrophe on the paper either.
   columns: [
     { key: "date", label: "DATE", type: "date", required: true, width: 120 },
-    { key: "sharpToolDescription", label: "SHARP TOOL DESCRIPTION", type: "text", required: true, width: 220 },
+    // The four tools the title names, chosen from a list; Department Pouch or Label/Sleeves (the owner, 14-Dec-2026, §437).
+    { key: "sharpToolDescription", label: "SHARP TOOL DESCRIPTION", type: "select", options: ["Razor Blade", "Scissor", "Cutter blade", "Surgical Blade"], required: true, width: 220 },
     { key: "qtyIssued", label: "QTY. ISSUED", type: "number", required: true, decimals: 0, width: 110 },
     { key: "issuedTo", label: "ISSUED TO (NAME)", type: "text", required: true, width: 180 },
-    { key: "department", label: "DEPARTMENT", type: "text", required: true, width: 150 },
-    { key: "receiversSignature", label: "RECEIVERS SIGNATURE", type: "text", required: true, width: 170 },
+    { key: "department", label: "DEPARTMENT", type: "select", options: ["Pouch", "Label/Sleeves"], required: true, width: 150 },
+    // The two signatures are written, with no list of names offered (§437).
+    { key: "receiversSignature", label: "RECEIVERS SIGNATURE", type: "text", required: true, width: 170, list: "" },
     // NOT required: the format's own second paragraph says a new tool may be
     // issued "without receipt of new sharp metal object" — to a new employee,
     // a new machine or a new requirement — so a line with nothing returned is
     // the format working as written, not a line left half filled.
     { key: "returnQty", label: "RETURN QTY.", type: "number", decimals: 0, width: 110 },
-    { key: "storeKeeperSign", label: "STORE KEEPER SIGN", type: "text", required: true, autoFill: { sign: true }, width: 170 },
+    { key: "storeKeeperSign", label: "STORE KEEPER SIGN", type: "text", required: true, autoFill: { sign: true }, width: 170, list: "" },
     { key: "remarks", label: "REMARKS", type: "text", width: 200 },
   ],
   // A register: a line per issue, as many as the day needs. The paper prints

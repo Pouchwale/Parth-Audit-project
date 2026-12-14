@@ -111,7 +111,16 @@ const SHARP_REGISTER: PaperTable = {
     blankRow(4.57),
   ],
   // The ten ruled lines: a line written is the record's line; the rest print blank, as the paper rules them.
-  lines: { h: 11.02, count: 10, cells: SH_COLS.map((col, i): PaperCell => ({ w: SH[i], col, edges: "ltrb", a: "c", vm: true, ...(i === SH.length - 1 ? { heavy: "r" as const } : {}) })) },
+  // (the tool and the department are chosen from a list, their arrow shown on the screen: §437)
+  lines: {
+    h: 11.02,
+    count: 10,
+    cells: SH_COLS.map((col, i): PaperCell => ({
+      w: SH[i], col, edges: "ltrb", a: "c", vm: true,
+      ...(col === "sharpToolDescription" || col === "department" ? { arrow: true as const } : {}),
+      ...(i === SH.length - 1 ? { heavy: "r" as const } : {}),
+    })),
+  },
   // (the number stands 9 mm under the grid where the paper sets it 14 mm under: so the page's margins hold the whole sheet on one
   // A4 page, as the paper is one)
   foot: [

@@ -15214,3 +15214,11 @@ and choosing the plant's day again follows the plant. With their own day, a pers
 START to END like any working day and is refused on their own day; with No week off, on every day. A festival holiday
 stays closed for them, and nobody else changes. The plant's calendar, what is due, the reminders and the emails are as
 they were.
+
+## §437 F/STR/02: the tool and the department chosen from a list, the signatures written (owner, 14-Dec-2026)
+
+The owner: "Razor Blade, Scissor, Cutter blade, Surgical Blade provide a drop box with this values in str 2 sharp tool description
+column, in department give a drop down box with values pouch, label/sleeves. and remove the drop down box from receiver signature
+and store keeper signature". SHARP TOOL DESCRIPTION is a choice of the four tools, DEPARTMENT of Pouch or Label/Sleeves; RECEIVERS
+SIGNATURE and STORE KEEPER SIGN offer no list of names. A value written before (or not on the list) stays shown in its choice box
+until changed. F/PRD/10 and F/PRD/12 read the lines as before (§428): Label/Sleeves razor blades go to F/PRD/12.
