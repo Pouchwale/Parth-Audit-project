@@ -333,6 +333,64 @@ export function fileNewOperators(opts: { actorName: string; isDemo: boolean }): 
 }
 
 // ---------------------------------------------------------------------------
+// a person removed from the sheet, off F/HR/03 from that year on (REQUIREMENTS §439)
+
+export interface SkillMatrixRemoval {
+  /** The F/HR/03 sheets the person's line was taken off: the year's (and any later), with the line it was. */
+  removed: { recordId: string; year: string; line: number; reopened: boolean }[];
+  /** Sheets where two lines could be theirs: nothing was taken off, HR looks. */
+  unclear: { recordId: string; year: string; lines: number[] }[];
+  /** Earlier years' sheets that carry them and were left as they are. */
+  keptEarlier: number;
+}
+
+/**
+ * TAKEN OFF F/HR/03 FROM THE YEAR THEY LEAVE THE SHEET (the owner, 14-Dec-2026: "if the person is deleted in 2026 year
+ * than their data till 2025 should remain intact and after removal he should not appear in hr 3 format"). Called while
+ * the person is still on HR Master Data, so their line is found the way it was written (GP3 No. mark, else the name).
+ * Every F/HR/03 sheet of this year or later loses their line; a sheet of an earlier year is left exactly as it is. A
+ * sheet already submitted or verified goes back for submitting and verifying, with the reason written; the line taken
+ * off stays in the sheet's history. Two lines that could be theirs: nothing is taken off, and the sheet is named.
+ */
+export function removeFromSkillMatrix(person: HrMasterPerson, opts: { actorName: string; isDemo: boolean; todayISO?: string }): SkillMatrixRemoval {
+  const outcome: SkillMatrixRemoval = { removed: [], unclear: [], keptEarlier: 0 };
+  const link = hrMasterLinkFor("hr-skill-matrix");
+  const doc = documentRepository.getById("hr-skill-matrix");
+  if (!link || !doc || !person.fullName.trim()) return outcome;
+  const year = (opts.todayISO ?? todayISO()).slice(0, 4);
+  const people = hrMasterRepository.all();
+  const labels = fieldLabels(doc.kind, doc.id);
+  const sheets = (recordRepository.query({ documentId: "hr-skill-matrix", isDemo: opts.isDemo }) as RecordInstance<LogSheetData>[])
+    .slice()
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  for (const sheet of sheets) {
+    const rows = sheet.data?.rows ?? [];
+    const match = lineOfPerson(link, rows, person, people);
+    if (match.kind === "none") continue;
+    const sheetYear = sheet.dueDate.slice(0, 4);
+    if (sheetYear < year) {
+      outcome.keptEarlier++;
+      continue;
+    }
+    if (match.kind === "several") {
+      outcome.unclear.push({ recordId: sheet.id, year: sheetYear, lines: match.indexes.map((i) => i + 1) });
+      continue;
+    }
+    const note = `Removed from HR Master Data: ${describePerson(person)} — line ${match.index + 1} taken off`;
+    let record = sheet;
+    let reopened = false;
+    if (!isEditableStatus(record.status)) {
+      record = reopenForCorrection(record as RecordInstance, opts.actorName, `${note}; submit and verify the register again`) as RecordInstance<LogSheetData>;
+      reopened = true;
+    }
+    const data: LogSheetData = { header: { ...(record.data?.header ?? {}) }, rows: rows.filter((_, i) => i !== match.index) };
+    saveDraft(record, data, opts.actorName, { action: "edited", note, labels });
+    outcome.removed.push({ recordId: sheet.id, year: sheetYear, line: match.index + 1, reopened });
+  }
+  return outcome;
+}
+
+// ---------------------------------------------------------------------------
 // everyone on the sheet
 
 export interface EveryoneLine {

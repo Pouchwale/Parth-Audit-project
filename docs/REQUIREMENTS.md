@@ -15222,3 +15222,13 @@ column, in department give a drop down box with values pouch, label/sleeves. and
 and store keeper signature". SHARP TOOL DESCRIPTION is a choice of the four tools, DEPARTMENT of Pouch or Label/Sleeves; RECEIVERS
 SIGNATURE and STORE KEEPER SIGN offer no list of names. A value written before (or not on the list) stays shown in its choice box
 until changed. F/PRD/10 and F/PRD/12 read the lines as before (§428): Label/Sleeves razor blades go to F/PRD/12.
+## §439 A person removed from HR Master Data leaves F/HR/03 from that year on (owner, 14-Dec-2026)
+
+"for hr 3 format, when any of the person from the master data is deleted, then it should also be deleted from this format
+and same as if the person is added in master data it should reflect in the format", and: "if the person is deleted in 2026
+year than their data till 2025 should remain intact and after removal he should not appear in hr 3 format". Remove on HR
+Master Data now takes the person's line off every F/HR/03 sheet of this year or later (engine/hrMasterFiling.ts
+removeFromSkillMatrix), found the way it was written (GP3 No. mark, else the name). A sheet of an earlier year is left
+exactly as it is, status and all. A submitted or verified sheet goes back for submitting and verifying with the reason
+written; the line taken off stays in the sheet's history. Two lines that could be the person's: nothing is taken off and
+the message names the lines. A person added comes on as §290 says (an operator whose work has an F/HR/03 column).

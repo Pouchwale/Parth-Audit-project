@@ -20,7 +20,7 @@ import {
 import { NotYourDepartment } from "../components/common/NotYourDepartment";
 import { Modal } from "../components/common/Modal";
 import { HrMasterFileEveryoneDialog, HrMasterFilingDialog } from "../components/hr/HrMasterFilingDialog";
-import { fileNewOperators, ROLE_WORDS, roleOf } from "../engine/hrMasterFiling";
+import { fileNewOperators, removeFromSkillMatrix, ROLE_WORDS, roleOf } from "../engine/hrMasterFiling";
 import { takeFromRegisters, takeWords } from "../engine/hrMasterRegisters";
 import { recordRepository } from "../data/repositories/recordRepository";
 import { buildXlsx, readFirstSheet, sniffSpreadsheet, SpreadsheetReadError } from "../utils/xlsx";
@@ -514,8 +514,17 @@ export function HrMasterDataPage() {
                 className="btn btn-danger btn-sm"
                 data-action="hr-master-confirm-delete"
                 onClick={() => {
+                  // Off F/HR/03 from this year on, earlier years' sheets as they are (§439): while they are still on the sheet.
+                  const off = isDemo || !currentUser ? null : removeFromSkillMatrix(removing, { actorName: currentUser, isDemo: false });
                   hrMasterRepository.remove(removing.id);
-                  setMessage({ tone: "ok", text: `${removing.fullName || "The line"} was removed from the sheet.` });
+                  const hr03 = !off
+                    ? ""
+                    : [
+                        ...off.removed.map((r) => ` Taken off F/HR/03 (${r.year}), line ${r.line}${r.reopened ? "; it has gone back for submitting and verifying" : ""}.`),
+                        ...off.unclear.map((u) => ` F/HR/03 (${u.year}): line ${u.lines.join(" or line ")} could be theirs, so nothing was taken off there; see the register.`),
+                        off.keptEarlier > 0 ? ` Earlier years' F/HR/03 keep them.` : "",
+                      ].join("");
+                  setMessage({ tone: off && off.unclear.length > 0 ? "warn" : "ok", text: `${removing.fullName || "The line"} was removed from the sheet.${hr03}` });
                   setRemoving(null);
                   bump();
                 }}
@@ -527,7 +536,7 @@ export function HrMasterDataPage() {
         >
           <p className="text-sm">
             Remove <strong>{removing.fullName || "this line"}</strong>
-            {removing.gp3No ? ` (GP3 No. ${removing.gp3No})` : ""} from the sheet? Records that already carry their details keep them.
+            {removing.gp3No ? ` (GP3 No. ${removing.gp3No})` : ""} from the sheet? They are taken off this year's F/HR/03; earlier years' F/HR/03 and other records that already carry their details keep them.
           </p>
         </Modal>
       )}
