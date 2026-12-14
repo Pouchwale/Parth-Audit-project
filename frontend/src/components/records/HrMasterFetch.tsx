@@ -152,6 +152,13 @@ export function HrMasterFetch({
   };
 
   const fillBlanks = () => {
+    // A ONE-PERSON FORM WITH A NAME TYPED IN THE BOX (the owner, 14-Dec-2026, F/HR/04: "we have to fill the details that are
+    // fetched from the master data in the blanks provided"): that person is who the blanks are filled for, as Fetch
+    // does - blank boxes straight away, anything already written only if they say so (REQUIREMENTS §440).
+    if (perHeader && query.trim()) {
+      find();
+      return;
+    }
     setPending(null);
     setRoleAsk(null);
     setCandidates([]);
@@ -161,7 +168,7 @@ export function HrMasterFetch({
     const missing = notOnSheet.length > 0 ? ` ${notOnSheet.length} name${notOnSheet.length === 1 ? " is" : "s are"} not on HR Master Data: ${notOnSheet.slice(0, 5).join(", ")}${notOnSheet.length > 5 ? "…" : ""}.` : "";
     const several = onSeveralLines.length > 0 ? ` Left alone, being on more than one line: ${onSeveralLines.join(", ")}.` : "";
     if (filled.length === 0) {
-      say(unsure.length > 0 ? "several" : "nothing", `Nothing filled yet — ${perHeader ? "the form's person has no blank boxes the sheet can fill" : "no line of a person on the sheet has a blank box the sheet can fill"}.${ask}${missing}${several}`);
+      say(unsure.length > 0 ? "several" : "nothing", `Nothing filled yet — ${perHeader ? (String(data.header?.[link.nameField] ?? "").trim() ? "the form's person has no blank boxes the sheet can fill" : "type the person's name or GP3 No. in the box above, then Fetch") : "no line of a person on the sheet has a blank box the sheet can fill"}.${ask}${missing}${several}`);
       return;
     }
     onChange(next);

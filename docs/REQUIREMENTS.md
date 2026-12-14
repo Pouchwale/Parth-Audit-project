@@ -15232,3 +15232,12 @@ removeFromSkillMatrix), found the way it was written (GP3 No. mark, else the nam
 exactly as it is, status and all. A submitted or verified sheet goes back for submitting and verifying with the reason
 written; the line taken off stays in the sheet's history. Two lines that could be the person's: nothing is taken off and
 the message names the lines. A person added comes on as §290 says (an operator whose work has an F/HR/03 column).
+
+## §440 Fill blanks fills for the person typed in the box (owner, 14-Dec-2026)
+
+"for hr 4 format, we have to fill the details that are fetched from the master data in the blanks provided in the format".
+On F/HR/04 (and every one-person HR form with the HR Master box) a name typed in the box and "Fill blanks from the sheet"
+said "Nothing filled yet - the form's person has no blank boxes the sheet can fill": that button read only the form's own
+Name box, empty on a new form, while Fetch filled Name, Department & Designation, Sex, Date of Birth and Date. Now a name
+or GP3 No. typed in the box is who both buttons fill for (blank boxes straight away, written ones only if asked). With
+nothing typed and no name on the form it says to type the name or GP3 No. and Fetch. Registers are as they were.
