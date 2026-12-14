@@ -478,11 +478,8 @@ export function formsForDesignation(
       out.current = { person, data: followHeader(layout, current.data, { header: headerFor(link, person, currentHeader as Record<string, string>), rows: current.data?.rows ?? [] }) };
       continue;
     }
-    const { record, existed } = createRecordForDocument(doc, { dateISO: current.dueDate, isDemo: opts.isDemo });
-    if (existed) {
-      out.unclear.push(person.fullName);
-      continue;
-    }
+    // A record of the person's own, even on a scheduled format (F/HR/11 has one sheet a period, REQUIREMENTS §443).
+    const { record } = createRecordForDocument(doc, { dateISO: current.dueDate, isDemo: opts.isDemo, ownRecord: true });
     const started = record as RecordInstance<LogSheetData>;
     const header = headerFor(link, person, { ...(started.data?.header ?? {}), ...carried } as Record<string, string>);
     const saved = saveDraft(started, followHeader(layout, undefined, { header, rows: started.data?.rows ?? [] }), opts.actorName, {

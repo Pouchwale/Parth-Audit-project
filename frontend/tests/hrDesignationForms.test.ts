@@ -44,3 +44,18 @@ test("a one-person form for everyone of a designation: one record each, filled, 
   assert.equal(again.made, 0);
   assert.equal(again.already, 3);
 });
+
+test("a scheduled one-person format (F/HR/11): every person still gets a record of their own (REQUIREMENTS §443)", () => {
+  const ID = "hr-training-effectiveness";
+  const link = hrMasterLinkFor(ID)!;
+  // As on the plant, where F/HR/11 has a frequency: one sheet a month, so a "new" record was the month's own sheet.
+  documentRepository.upsert({ ...documentRepository.getById(ID)!, schedule: { type: "monthly", dayOfMonth: 1 } });
+  const doc = documentRepository.getById(ID)!;
+  for (const [n, g] of [["Dev Test Four", "GP3-9811"], ["Esha Test Five", "GP3-9812"], ["Farhan Test Six", "GP3-9813"]]) hrMasterRepository.add({ fullName: n, gp3No: g, department: "QC", designation: "Test Executive" }, "test");
+  const current = createRecordForDocument(doc, { isDemo: false }).record as RecordInstance<LogSheetData>;
+  const out = formsForDesignation(link, "Test Executive", current, opts);
+  assert.deepEqual(out.unclear, []);
+  assert.equal(out.recordIds.length, 3);
+  assert.equal(new Set(out.recordIds).size, 3, "three different records");
+  assert.equal(out.made, 2);
+});

@@ -15274,3 +15274,11 @@ their document should be filled automatically and should be ready to download di
   filled); the blank record on screen becomes the first one's; the rest are new records dated as the one on screen, with its other
   boxes (F/HR/11's training). All of them are shown below the bar with Download Word / Excel (one file, every form) and Print all.
 - Two people of one name with no GP3 No. are left out and named. Nothing is submitted by this.
+
+## §443 A designation's forms: one each on every format, each shown with Open and Print (owner, 14-Dec-2026)
+
+F/HR/11 with Executive (35) made 1 form and called the other 34 "two people of one name": F/HR/11 is scheduled, one sheet a period,
+so asking for a new record handed back the period's sheet. The owner: "all the 35 documents should be visible clearly to fill further
+and then the print out option should be there for each document". Each person now gets a record of their own on any format
+(createRecordForDocument ownRecord). The forms are shown at full size one under another, each with Open to fill, Print and Download;
+Download / Print all above still take them together.

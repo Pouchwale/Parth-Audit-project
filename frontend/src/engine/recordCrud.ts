@@ -158,7 +158,7 @@ export function startingData(doc: DocumentDefinition, dueDate: string, isDemo: b
 /** Starts a record for this document and date — or returns the one already covering it. */
 export function createRecordForDocument(
   doc: DocumentDefinition,
-  opts: { dateISO?: string; isDemo?: boolean } = {}
+  opts: { dateISO?: string; isDemo?: boolean; ownRecord?: boolean } = {}
 ): { record: RecordInstance; existed: boolean } {
   const asked = opts.dateISO ?? todayISO();
   const isDemo = !!opts.isDemo;
@@ -166,14 +166,16 @@ export function createRecordForDocument(
   // a complaint, an inspection report, an acknowledgement — can be started as
   // often as things happen, two on one day included; returning the morning's
   // complaint for the afternoon's would file the second under the first.
-  const asRequired = doc.schedule.type === "as-required" || isPscSurvey(doc.id);
+  // ownRecord: one person's own form of a scheduled format (F/HR/11 for each of a designation, REQUIREMENTS §443) - a record
+  // of its own beside the period's sheet, as an as-required one is.
+  const asRequired = !!opts.ownRecord || doc.schedule.type === "as-required" || isPscSurvey(doc.id);
   // F/QC/17: the first of the year's twenty not filled, else the next number (REQUIREMENTS §220, engine/rulerSlots.ts).
-  const ruler = nextRulerRecord(doc, asked, isDemo);
+  const ruler = opts.ownRecord ? null : nextRulerRecord(doc, asked, isDemo);
   if (ruler) {
     if (!ruler.existed) logRecordStarted(ruler.record);
     return ruler;
   }
-  const already = recordCoveringDate(doc, asked, isDemo);
+  const already = opts.ownRecord ? null : recordCoveringDate(doc, asked, isDemo);
   if (already) return { record: startedIfUntouched(doc, already), existed: true };
   // A period with no sheet yet (its date came before the system went live, or
   // its month has not been made yet): the sheet started now is the period's

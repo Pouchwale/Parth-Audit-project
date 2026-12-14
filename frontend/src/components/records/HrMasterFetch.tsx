@@ -28,6 +28,8 @@ import {
 } from "../../engine/hrMaster";
 import { designationsOnSheet, formsForDesignation, peopleOfDesignation, roleMismatchWords } from "../../engine/hrMasterFiling";
 import { hasEntries } from "../../engine/hrJoiner";
+import { routeForRecord } from "../../engine/reminders";
+import { StatusBadge } from "../common/StatusBadge";
 
 // FETCH FROM HR MASTER DATA ON A RECORD (REQUIREMENTS §53) — the bar above an
 // HR format that names a person, shown while the record can be written in.
@@ -218,8 +220,8 @@ export function HrMasterFetch({
         out.current ? `this form is ${out.current.person.fullName}'s` : "",
         out.already > 0 ? `${out.already} already on file` : "",
       ].filter(Boolean);
-      const unclear = out.unclear.length > 0 ? ` Not made (two people of one name and no GP3 No.): ${out.unclear.join(", ")}.` : "";
-      say(out.recordIds.length > 0 ? "filled" : "nothing", `${designation}: ${theirs.length} ${theirs.length === 1 ? "person" : "people"} on HR Master Data — ${parts.join(", ") || "nothing made"}. All ${out.recordIds.length} below, ready to download.${unclear}`);
+      const unclear = out.unclear.length > 0 ? ` Not made - two people of this name on HR Master Data and no GP3 No. to tell them apart: ${out.unclear.join(", ")}.` : "";
+      say(out.recordIds.length > 0 ? "filled" : "nothing", `${designation}: ${theirs.length} ${theirs.length === 1 ? "person" : "people"} on HR Master Data — ${parts.join(", ") || "nothing made"}. All ${out.recordIds.length} below: open any to fill it further, print or download each, or all together.${unclear}`);
       return;
     }
     // A free register's blank starting lines make way for the people's (as filing a person does, engine/hrMasterFiling.ts).
@@ -431,12 +433,31 @@ export function HrMasterFetch({
                 Hide
               </button>
             </div>
-            <div ref={setRef} data-own-download style={{ maxHeight: 640, overflowY: "auto", border: "1px solid var(--color-border)", padding: 8 }}>
-              {setRecords.map((r) => (
-                <div key={r.id} className="mb-4" data-print-doc data-format-id={setDoc.id} data-record={r.id}>
-                  <LogSheetRecordView doc={setDoc} record={r} editable={false} onChange={() => undefined} />
-                </div>
-              ))}
+            {/* Every form at its full size, each with its own Open (to fill further) and Print (the owner, 14-Dec-2026, §443). */}
+            <div ref={setRef} data-own-download>
+              {setRecords.map((r, i) => {
+                const one = () => setRef.current?.querySelector(`[data-print-doc][data-record="${r.id}"]`) ?? null;
+                return (
+                  <div key={r.id} className="mb-5" data-section="hr-designation-form" data-record-id={r.id} style={{ borderTop: "2px solid var(--color-border)", paddingTop: 10 }}>
+                    <div className="flex items-center gap-2 wrap mb-2 no-print">
+                      <span className="text-sm font-semibold">
+                        {i + 1} of {setRecords.length} — {String(r.data?.header?.[link.nameField] ?? "")}
+                      </span>
+                      <StatusBadge status={r.status} />
+                      <button className="btn btn-primary btn-sm" data-action="hr-designation-open" onClick={() => navigate(routeForRecord(setDoc, r.id))}>
+                        Open to fill
+                      </button>
+                      <button className="btn btn-secondary btn-sm" data-action="hr-designation-print-one" onClick={() => printDocument(one())}>
+                        <FiPrinter size={12} /> Print
+                      </button>
+                      <DownloadDocumentButton doc={setDoc} dateISO={r.dueDate} target={one} noUpload />
+                    </div>
+                    <div data-print-doc data-format-id={setDoc.id} data-record={r.id}>
+                      <LogSheetRecordView doc={setDoc} record={r} editable={false} onChange={() => undefined} />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
