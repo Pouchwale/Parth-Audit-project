@@ -20,7 +20,7 @@ import {
 import { NotYourDepartment } from "../components/common/NotYourDepartment";
 import { Modal } from "../components/common/Modal";
 import { HrMasterFileEveryoneDialog, HrMasterFilingDialog } from "../components/hr/HrMasterFilingDialog";
-import { fileNewOperators, removeFromSkillMatrix, ROLE_WORDS, roleOf } from "../engine/hrMasterFiling";
+import { fileNewOperators, filePreEmploymentForms, removeFromSkillMatrix, ROLE_WORDS, roleOf } from "../engine/hrMasterFiling";
 import { takeFromRegisters, takeWords } from "../engine/hrMasterRegisters";
 import { recordRepository } from "../data/repositories/recordRepository";
 import { buildXlsx, readFirstSheet, sniffSpreadsheet, SpreadsheetReadError } from "../utils/xlsx";
@@ -201,6 +201,8 @@ export function HrMasterDataPage() {
   const toldNoColumn = useRef("");
   useEffect(() => {
     if (isDemo || !currentUser) return;
+    // A new Supervisor, HOD, Executive or Assistant gets their own F/HR/04, filled and handed in for verification (§302, §441).
+    filePreEmploymentForms({ actorName: currentUser, isDemo: false });
     const { filed, noColumn } = fileNewOperators({ actorName: currentUser, isDemo: false });
     const names = noColumn.map((p) => p.fullName).join(", ");
     if (filed.length > 0) {

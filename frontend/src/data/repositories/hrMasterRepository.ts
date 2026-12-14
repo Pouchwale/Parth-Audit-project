@@ -139,6 +139,14 @@ export const hrMasterRepository = {
     });
   },
 
+  /** These people have had their own F/HR/04 made (§302, §441). */
+  settlePreEmployment(ids: readonly string[]): void {
+    if (ids.length === 0) return;
+    const store = load();
+    const done = new Set(ids);
+    save({ ...store, people: store.people.map((p) => (done.has(p.id) ? { ...p, preEmploymentFiled: true } : p)) });
+  },
+
   remove(id: string): void {
     const store = load();
     const removedSeedIds = SEED_IDS.has(id) && !store.removedSeedIds.includes(id) ? [...store.removedSeedIds, id] : store.removedSeedIds;

@@ -10,6 +10,8 @@ export interface HrMasterPerson {
   id: string;
   /** Added to the sheet and not yet put on F/HR/03, the operators' skill matrix (REQUIREMENTS §290). */
   newForSkillMatrix?: boolean;
+  /** Their own F/HR/04 has been made once (REQUIREMENTS §302, §441): a form HR deletes is not made again. */
+  preEmploymentFiled?: boolean;
   /** The employee's number at GP-3, as HR writes it. */
   gp3No: string;
   /** YYYY-MM-DD, or "" when not known. */

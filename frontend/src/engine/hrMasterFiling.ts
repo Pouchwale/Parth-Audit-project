@@ -5,7 +5,7 @@ import { recordRepository } from "../data/repositories/recordRepository";
 import { getLogSheetLayout } from "../data/seed/logSheetLayouts";
 import { createRecordForDocument } from "./recordCrud";
 import { blankLogRow } from "./recordDefaults";
-import { isEditableStatus, reopenForCorrection, saveDraft } from "./recordLifecycle";
+import { isEditableStatus, reopenForCorrection, saveDraft, submitRecord } from "./recordLifecycle";
 import { fieldLabels } from "./recordPatch";
 import { followHeader } from "./headerFollowers";
 import { categoryFor, defaultTargets, hasEntries, JOINER_TARGETS, registerOnFile, type JoinerCategory, type JoinerTarget } from "./hrJoiner";
@@ -388,6 +388,46 @@ export function removeFromSkillMatrix(person: HrMasterPerson, opts: { actorName:
     outcome.removed.push({ recordId: sheet.id, year: sheetYear, line: match.index + 1, reopened });
   }
   return outcome;
+}
+
+// ---------------------------------------------------------------------------
+// F/HR/04, one form for each Supervisor, HOD, Executive and Assistant, made and handed in by DCRS (REQUIREMENTS §302, §441)
+
+const PRE_EMPLOYMENT_ROLE = /\b(?:supervisor|supervision|hod|exe?cutive|exucutive|assistant)\b/i;
+/** Whether the sheet's Designation makes this person one of the four roles that fill F/HR/04. */
+export const takesPreEmploymentForm = (p: Pick<HrMasterPerson, "designation"> & Partial<Pick<HrMasterPerson, "sources">>): boolean =>
+  PRE_EMPLOYMENT_ROLE.test(p.designation ?? "") && roleOf(p) === "staff";
+
+/** Who hands the forms in: DCRS itself, from HR Master Data - never a person's name (§441). */
+export const PRE_EMPLOYMENT_SUBMITTER = "DCRS (from HR Master Data)";
+
+/**
+ * EVERY FORM MADE AND FILLED BY DCRS, FOR THE OWNER TO VERIFY AND PRINT (the owner, 14-Dec-2026: "pick the people having the
+ * designation of supervision, HOD, executive, assistant from the master data and fill the documents of all this people
+ * automatically, i will just have to verify it and take the print nothing else"). Each such person on HR Master Data gets one
+ * form of their own: name, department and designation, sex, date of birth and the Date (their joining day) from the sheet, the
+ * ten questions at No (the format's start, the owner's choice of 23-Nov-2026). It is handed in at once, so it waits for
+ * verification. Made once a person: one already on a form is not given a second, and a form HR deletes does not come back.
+ */
+export function filePreEmploymentForms(opts: { actorName: string; isDemo: boolean }): { made: number; submitted: number; waiting: string[] } {
+  const settled: string[] = [];
+  const waiting: string[] = [];
+  let made = 0;
+  let submitted = 0;
+  const doc = documentRepository.getById("hr-pre-employment-health");
+  if (!doc) return { made, submitted, waiting };
+  for (const person of hrMasterRepository.all().filter((p) => !p.preEmploymentFiled && p.fullName.trim() && takesPreEmploymentForm(p))) {
+    const [filed] = filePerson(person, ["hr-pre-employment-health"], opts);
+    if (filed?.result === "started" && filed.recordId) {
+      made++;
+      const record = recordRepository.getById(filed.recordId);
+      if (record && isEditableStatus(record.status) && submitRecord(doc, record, PRE_EMPLOYMENT_SUBMITTER).result.valid) submitted++;
+    }
+    if (filed?.result === "started" || filed?.result === "already") settled.push(person.id);
+    else waiting.push(person.fullName);
+  }
+  hrMasterRepository.settlePreEmployment(settled);
+  return { made, submitted, waiting };
 }
 
 // ---------------------------------------------------------------------------

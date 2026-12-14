@@ -13201,6 +13201,15 @@ The owner, 23-Nov-2026, shown the three mistakes: "Yes, correct them".
 - "shoulders elbows, wrists, hands, knees, elbow" now reads "shoulders, elbows, wrists, hands, knees".
 - The format number and revision (00/01.12.2021) are as they were. Every F/HR/04 record, old or new, draws these words. The company's original Word file is not changed.
 
+## §302 F/HR/04: one form for each Supervisor, HOD, Executive and Assistant (23-Nov-2026)
+
+The owner, 23-Nov-2026: "it will take roles like supervisior, HOD, executive, Assitant so whoever name present in that master data will
+come here and filled this form and for every new person it should be different".
+
+- Each person in the four roles on HR Master Data has a form of their own: name, department and designation, sex, date of birth and
+  joining date from the sheet. A person added or moved into these roles later gets theirs. Nobody gets a second; a deleted form stays deleted.
+- The ten health questions start at No, the owner's choice. (Built 23-Nov-2026 but never deployed; made live under §441.)
+
 ## §303 F/HR/05 for Supervisor and above on the day assigned; F/HR/06 takes its date (24-Nov-2026)
 
 The owner, 23-Nov-2026: "for hr-05 which for role like SUPERVISOR & ABOVE has name should come and filled by system automatically
@@ -15241,3 +15250,12 @@ said "Nothing filled yet - the form's person has no blank boxes the sheet can fi
 Name box, empty on a new form, while Fetch filled Name, Department & Designation, Sex, Date of Birth and Date. Now a name
 or GP3 No. typed in the box is who both buttons fill for (blank boxes straight away, written ones only if asked). With
 nothing typed and no name on the form it says to type the name or GP3 No. and Fetch. Registers are as they were.
+
+## §441 F/HR/04 made, filled and handed in by DCRS; the owner verifies and prints (owner, 14-Dec-2026)
+
+"i dont want to fetch the details by myself entering the name and then fill it. i want it fully automated, pick the people having the
+designation of supervision, HOD, executive, assistant from the master data and fill the documents of all this people automatically, i
+will just have to verify it and take the print nothing else". §302 as written, and more: each form is handed in by "DCRS (from HR Master
+Data)" as soon as it is made, so it waits in Pending Verification for the owner to verify and print. Made when someone who may write
+HR's records opens DCRS or HR Master Data; a person added later gets theirs then. Forms already on file are left as they are (nobody
+gets a second), the Signature box stays for the person's own hand on the print, and a deleted form is not made again.

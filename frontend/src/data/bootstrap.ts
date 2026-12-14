@@ -32,6 +32,8 @@ import { qc35SheetsInPaperWords } from "./qc35WordsMigration";
 import { hrTniTopicsMarkedX } from "./hrTniXMigration";
 import { cleaningBoxesTicked } from "./cleaningTicksMigration";
 import { ensureSurveyRound } from "../engine/pscSurveyRound";
+import { filePreEmploymentForms } from "../engine/hrMasterFiling";
+import { mayWriteRecordsOf } from "../engine/departmentScope";
 import { sharpDailyFrequencyLifted, sharpDaySheetsFolded, sharpTypedLinesRestored } from "./sharpMonthMigration";
 import { hrCriteriaBullets, hrDirectorDetails, hrDirectorNumbers, hrFeedbackSheetsOnFile, hrImpartedSheetsOnFile } from "./hrSuppliedOnFile";
 import { demoModeRuledOut } from "../engine/features";
@@ -154,7 +156,10 @@ export function bootstrap(): void {
   ensureRecordsGeneratedForMonth(today.getFullYear(), today.getMonth(), { isDemo: false });
   // F/HR/20: the year's round of 200 on file, the plant's 2026 round made now (REQUIREMENTS §356).
   ensureSurveyRound(todayISO());
-  // Only F/QC/12 and F/HR/20's round fill by themselves; every other record is filled when a person opens it (§289, §356).
+  // F/HR/04: one form for each Supervisor, HOD, Executive and Assistant on HR Master Data, filled and handed in for
+  // verification (REQUIREMENTS §302, §441) - by whoever may write HR's records, on opening DCRS.
+  if (mayWriteRecordsOf("hr-pre-employment-health")) filePreEmploymentForms({ actorName: "HR Master Data", isDemo: false });
+  // Only F/QC/12, F/HR/20's round and F/HR/04 fill by themselves; every other record is filled when a person opens it (§289, §356, §441).
   prepareUnattended();
   // ...and the day sheets whose lines the month's sheet now holds, folded away (REQUIREMENTS §259).
   sharpDaySheetsFolded();
