@@ -5,6 +5,7 @@ import { slotOf } from "./rulerSlots";
 import { isPscSurvey } from "./pscSurveyRound";
 import { answerHandMadeForm } from "./pscFill";
 import { schedulePeriodOf } from "./frequencyEngine";
+import { STORE_REGISTER_ID } from "./sharpTools";
 import { addDays, formatDisplayDate, todayISO } from "../utils/date";
 
 // NEW RECORD: THIS PERIOD'S FIRST, THEN THE NEXT (REQUIREMENTS §211; the owner, 15-Nov-2026: "if user will click on new
@@ -59,6 +60,8 @@ export function newRecordFromButton(doc: DocumentDefinition, isDemo: boolean, to
     return made.existed ? made : { ...made, record: answerHandMadeForm(made.record) };
   }
   if (doc.schedule.type === "as-required" || doc.kind === "training-record" || isPscSurvey(doc.id)) return createRecordForDocument(doc, { dateISO: today, isDemo });
+  // F/STR/02 (the owner, 15-Dec-2026, §445): a new, empty sheet every time - never the day's sheet already written on.
+  if (doc.id === STORE_REGISTER_ID) return createRecordForDocument(doc, { dateISO: today, isDemo, ownRecord: true });
   // F/QC/17: the first of the year's twenty not filled, else the next number (REQUIREMENTS §220).
   if (isRulerVerification(doc.id)) {
     const made = createRecordForDocument(doc, { dateISO: today, isDemo });

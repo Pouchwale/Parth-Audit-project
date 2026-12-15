@@ -15296,3 +15296,10 @@ RECEIVERS SIGNATURE and STORE KEEPER SIGN are no longer required: a sheet with t
 signed by hand on the printout. ISSUED TO (NAME) is a drop-down of the two names the owner gave, Tushar Raval and
 Rajpratasingh (spelled as the owner wrote it), with its arrow on screen like the tool and the department (§437).
 An older line with another name keeps showing it until someone picks one.
+
+## §445 F/STR/02: New record is a new, empty sheet every time (owner, 15-Dec-2026)
+
+New record on F/STR/02 opened the day's sheet (15-12-2026) even when it already held lines - the owner's February lines -
+so a "new" record showed the old data. Now New record on F/STR/02 always starts a sheet of its own, empty, from the records
+page, the Document Library or Search: dated today when the list is on this month, the 1st of the month when it is on an
+earlier month (the date can be changed on the sheet). Sheets already on file are not touched.

@@ -16,6 +16,7 @@ import { getLogSheetLayout, getLogSheetLayoutForRecord } from "../data/seed/logS
 import { hrPageForDocument } from "../data/seed/hrModule";
 import { useEnsureMonth } from "../utils/useEnsureMonth";
 import { recordCoveringDate } from "../engine/recordCrud";
+import { STORE_REGISTER_ID } from "../engine/sharpTools";
 import { newRecordFromButton, noteOnOpen } from "../engine/newRecord";
 import { slotOf } from "../engine/rulerSlots";
 import { isRulerVerification } from "../data/seed/qcRulerVerificationLayouts";
@@ -312,8 +313,12 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
   const detailsTitle = isRulerVerification(doc.id) || numbers ? "Serial number" : hr?.labelTitle ?? "Details";
 
   const startRecord = () => {
+    // F/STR/02 (the owner, 15-Dec-2026, §445): New record is a new, empty sheet every time - never the day's sheet already
+    // written on - dated in the month the list is on: today in this month, the 1st of an earlier month.
+    const shownMonth = period.month === "all" ? null : `${period.year}-${String(period.month + 1).padStart(2, "0")}`;
+    const day = doc.id === STORE_REGISTER_ID && shownMonth && compareISO(`${shownMonth}-01`, `${today.slice(0, 7)}-01`) < 0 ? `${shownMonth}-01` : today;
     // New record: this period's record first, then the next one's (REQUIREMENTS §211, engine/newRecord.ts).
-    const { record, notice } = newRecordFromButton(doc, isDemo, today);
+    const { record, notice } = newRecordFromButton(doc, isDemo, day);
     noteOnOpen(record.id, notice);
     bump();
     navigate(routeForRecord(doc, record.id));
