@@ -15289,3 +15289,10 @@ Searching Add a person for somebody whose account was removed (e.g. Hemant A. Na
 "has a removed account: bring it back", with nothing to click. The line is now a button: clicking it brings that account
 back (Bring back, §110: its sign-in, GP3 ID and access as they were) and closes the dialog. No second account is made for
 one GP3 ID. A person who has a live account is still greyed out.
+
+## §444 F/STR/02: handed in without the signatures, Issued To chosen from two names (owner, 15-Dec-2026)
+
+RECEIVERS SIGNATURE and STORE KEEPER SIGN are no longer required: a sheet with them blank is submitted, and they are
+signed by hand on the printout. ISSUED TO (NAME) is a drop-down of the two names the owner gave, Tushar Raval and
+Rajpratasingh (spelled as the owner wrote it), with its arrow on screen like the tool and the department (§437).
+An older line with another name keeps showing it until someone picks one.

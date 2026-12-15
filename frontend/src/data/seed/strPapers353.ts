@@ -117,7 +117,7 @@ const SHARP_REGISTER: PaperTable = {
     count: 10,
     cells: SH_COLS.map((col, i): PaperCell => ({
       w: SH[i], col, edges: "ltrb", a: "c", vm: true,
-      ...(col === "sharpToolDescription" || col === "department" ? { arrow: true as const } : {}),
+      ...(col === "sharpToolDescription" || col === "department" || col === "issuedTo" ? { arrow: true as const } : {}),
       ...(i === SH.length - 1 ? { heavy: "r" as const } : {}),
     })),
   },
