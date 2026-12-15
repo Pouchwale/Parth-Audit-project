@@ -18,7 +18,10 @@ export function PersonPicker({
   onPick,
   onClear,
   moveFrom,
+  onBringBack,
 }: {
+  /** §438, Add a person: a person with a removed account brings that account back instead of making a new one. */
+  onBringBack?: (account: ManagedUser) => void;
   /** The GP3 No. of the person picked; "" while nobody with one is. */
   gp3No: string;
   accounts: readonly ManagedUser[];
@@ -63,6 +66,8 @@ export function PersonPicker({
       />
       {found.slice(0, SHOWN).map((p) => {
         const holder = accountWithGp3(p.gp3No, accounts, (a) => a.gp3No);
+        // §438: a person whose account was removed is brought back from here, with their old sign-in and access.
+        const revive = !moveFrom && holder?.removedAt && onBringBack ? holder : null;
         return (
           <button
             key={p.id}
@@ -70,17 +75,19 @@ export function PersonPicker({
             className="btn btn-ghost btn-sm notranslate"
             translate="no"
             style={{ justifyContent: "flex-start", textAlign: "left", whiteSpace: "normal", width: "100%" }}
-            data-action="pick-person"
+            data-action={revive ? "bring-back-person" : "pick-person"}
             data-gp3={p.gp3No}
-            disabled={!!holder && !moveFrom}
+            disabled={!!holder && !moveFrom && !revive}
             onClick={() => {
               setQuery("");
-              onPick(p);
+              if (revive) onBringBack!(revive);
+              else onPick(p);
             }}
           >
             <FiUser size={12} /> {describePerson(p)}
             {holder && moveFrom
               ? ` (now on ${holder.removedAt ? "a removed account" : "the account"} ${holder.name}: it moves to this one)`
+              : revive ? ` (has a removed account ${holder!.email}: click to bring it back)`
               : holder ? ` (${holder.removedAt ? "has a removed account: bring it back" : "already has an account"}: ${holder.name})` : !p.gp3No.trim() ? " (no GP3 ID)" : ""}
           </button>
         );

@@ -15282,3 +15282,10 @@ so asking for a new record handed back the period's sheet. The owner: "all the 3
 and then the print out option should be there for each document". Each person now gets a record of their own on any format
 (createRecordForDocument ownRecord). The forms are shown at full size one under another, each with Open to fill, Print and Download;
 Download / Print all above still take them together.
+
+## §438 Add a person: a person with a removed account is brought back from the search (owner, 15-Dec-2026)
+
+Searching Add a person for somebody whose account was removed (e.g. Hemant A. Nayak, GP3.213) showed the line greyed out,
+"has a removed account: bring it back", with nothing to click. The line is now a button: clicking it brings that account
+back (Bring back, §110: its sign-in, GP3 ID and access as they were) and closes the dialog. No second account is made for
+one GP3 ID. A person who has a live account is still greyed out.

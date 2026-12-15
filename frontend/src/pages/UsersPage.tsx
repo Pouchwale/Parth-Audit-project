@@ -870,6 +870,10 @@ export function UsersPage() {
                 setName("");
                 setGp3No("");
               }}
+              onBringBack={(u) => {
+                closeAdd();
+                void bringBack(u);
+              }}
             />
             <div className="field">
               <label htmlFor="new-user-name">Full name</label>
