@@ -15303,3 +15303,12 @@ New record on F/STR/02 opened the day's sheet (15-12-2026) even when it already 
 so a "new" record showed the old data. Now New record on F/STR/02 always starts a sheet of its own, empty, from the records
 page, the Document Library or Search: dated today when the list is on this month, the 1st of the month when it is on an
 earlier month (the date can be changed on the sheet). Sheets already on file are not touched.
+
+## §446 F/STR/02: no dates of its own; February's lines dated in February (owner, 16-Dec-2026)
+
+"remove dates from this and make sure when user click on new month start new record then it should open empty ... there is
+data which has to come in february month so by mistake my user has filled it on 15-12-2026 so move that data to february".
+F/STR/02 is set to Manual start (As Required) on the Indexing page, version 10: nothing falls due, a sheet is started with
+New record and opens empty (§445). At start-up (data/str02Cleanup.ts), every Live F/STR/02 sheet made before 16-Dec-2026
+with nothing in any line, never handed in, is deleted with a line in the deleted records; a sheet with writing stays. The
+15-12-2026 sheet of 18-28 Feb 2026 lines is dated 18-02-2026, with a line in its history; its lines and sign-off unchanged.
