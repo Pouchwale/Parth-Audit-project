@@ -1,15 +1,15 @@
-// F/HR/06: started by hand only, with a From - To date range on the form; the daily schedule's blank sheets go (REQUIREMENTS §450).
+// F/HR/06: started by hand only; New joiners adds who joined between two dates (§451); the daily schedule's blank sheets go (REQUIREMENTS §450).
 // Run: npm run test:unit -- hr06ByHand
 import test from "node:test";
 import assert from "node:assert/strict";
-import type { LogSheetData, RecordInstance } from "../src/types";
+import type { HrMasterPerson, RecordInstance } from "../src/types";
 import { ensureSeeded as ensureDocumentsSeeded, documentRepository } from "../src/data/repositories/documentRepository";
 import { ensureSeeded as ensureMasterSeeded, masterRepository } from "../src/data/repositories/masterRepository";
 import { recordRepository } from "../src/data/repositories/recordRepository";
-import { createRecordForDocument } from "../src/engine/recordCrud";
 import { paperTableFor, paperTableFits } from "../src/data/seed/qcPaperTables";
 import { getLogSheetLayout } from "../src/data/seed/logSheetLayouts";
 import { hr06SheetsCleaned, HR06_ID } from "../src/data/hr06Cleanup";
+import { joinedBetween } from "../src/engine/joinedBetween";
 
 test("F/HR/06 never falls due, even with a Daily frequency set", () => {
   ensureDocumentsSeeded();
@@ -21,13 +21,13 @@ test("F/HR/06 never falls due, even with a Daily frequency set", () => {
   assert.equal(doc.frequency, "As Required");
 });
 
-test("its form carries From and To on the paper; From is the day it is started", () => {
+test("no date range on the paper; New joiners lists who joined between two dates, in order of joining", () => {
   const layout = getLogSheetLayout(HR06_ID)!;
-  assert.deepEqual(layout.headerFields.map((f) => f.key), ["fromDate", "toDate"]);
+  assert.deepEqual(layout.headerFields, []);
   assert.ok(paperTableFits(paperTableFor(HR06_ID)!, layout));
-  const r = createRecordForDocument(documentRepository.getById(HR06_ID)!, { isDemo: false }).record as RecordInstance<LogSheetData>;
-  assert.equal(r.data.header.fromDate, r.dueDate);
-  assert.ok(!String(r.data.header.toDate ?? "").trim());
+  const person = (fullName: string, joiningDate: string) => ({ fullName, joiningDate }) as HrMasterPerson;
+  const people = [person("B", "2026-07-05"), person("A", "01-07-2026"), person("C", "2026-06-30"), person("D", "2026-12-18"), person("E", "")];
+  assert.deepEqual(joinedBetween(people, "2026-07-01", "2026-12-18").map((p) => p.fullName), ["A", "B", "D"]);
 });
 
 test("the old schedule's blank sheets go; a written, signed or hand-started one stays", () => {

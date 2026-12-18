@@ -28,6 +28,8 @@ import {
 } from "../../engine/hrMaster";
 import { designationsOnSheet, formsForDesignation, peopleOfDesignation, roleMismatchWords } from "../../engine/hrMasterFiling";
 import { hasEntries } from "../../engine/hrJoiner";
+import { joinedBetween } from "../../engine/joinedBetween";
+import { formatDisplayDate } from "../../utils/date";
 import { routeForRecord } from "../../engine/reminders";
 import { StatusBadge } from "../common/StatusBadge";
 
@@ -95,6 +97,10 @@ export function HrMasterFetch({
   // A WHOLE DESIGNATION (§442): its people's forms, shown below to download together.
   const { currentUser } = useAppStore();
   const [designation, setDesignation] = useState("");
+  // F/HR/06: everyone who joined between two dates (the owner, 18-Dec-2026, REQUIREMENTS §451).
+  const [joinedFrom, setJoinedFrom] = useState("");
+  const [joinedTo, setJoinedTo] = useState("");
+  const joinedRange = link.docId === "hr-induction-operators" && !perHeader;
   const [setIds, setSetIds] = useState<string[]>([]);
   const setRef = useRef<HTMLDivElement>(null);
   const designations = designationsOnSheet();
@@ -224,6 +230,11 @@ export function HrMasterFetch({
       say(out.recordIds.length > 0 ? "filled" : "nothing", `${designation}: ${theirs.length} ${theirs.length === 1 ? "person" : "people"} on HR Master Data — ${parts.join(", ") || "nothing made"}. All ${out.recordIds.length} below: open any to fill it further, print or download each, or all together.${unclear}`);
       return;
     }
+    addToRegister(designation, theirs, people, "Download Excel / Word above takes the sheet as it is now.");
+  };
+
+  // A line on the register for each of these people, filled from the sheet; a person already on it has their blanks filled.
+  const addToRegister = (what: string, theirs: HrMasterPerson[], people: HrMasterPerson[], after: string) => {
     // A free register's blank starting lines make way for the people's (as filing a person does, engine/hrMasterFiling.ts).
     let rows = layout.rowMode.kind === "free" ? data.rows.filter((r) => hasEntries(r, link.docId)) : [...data.rows];
     let added = 0;
@@ -247,7 +258,24 @@ export function HrMasterFetch({
     if (added + filled > 0) onChange({ ...data, rows });
     const parts = [added ? `${added} line${added === 1 ? "" : "s"} added` : "", filled ? `${filled} line${filled === 1 ? "" : "s"} filled` : "", already ? `${already} already on the sheet` : ""].filter(Boolean);
     const sev = several.length > 0 ? ` Left alone, on more than one line: ${several.join(", ")}.` : "";
-    say(added + filled > 0 ? "filled" : "nothing", `${designation}: ${theirs.length} ${theirs.length === 1 ? "person" : "people"} on HR Master Data — ${parts.join(", ") || "nothing to add"}. Download Excel / Word above takes the sheet as it is now.${sev}`);
+    say(added + filled > 0 ? "filled" : "nothing", `${what}: ${theirs.length} ${theirs.length === 1 ? "person" : "people"} on HR Master Data — ${parts.join(", ") || "nothing to add"}. ${after}${sev}`);
+  };
+
+  const fillJoined = () => {
+    if (!joinedFrom || !joinedTo) return;
+    setPending(null);
+    setRoleAsk(null);
+    setCandidates([]);
+    setToConfirm([]);
+    const [from, to] = joinedFrom <= joinedTo ? [joinedFrom, joinedTo] : [joinedTo, joinedFrom];
+    const people = hrMasterRepository.all();
+    const theirs = joinedBetween(people, from, to);
+    const span = `Joined ${formatDisplayDate(from)} to ${formatDisplayDate(to)}`;
+    if (theirs.length === 0) {
+      say("nothing", `${span}: no one on HR Master Data joined in these dates.`);
+      return;
+    }
+    addToRegister(span, theirs, people, "In order of joining.");
   };
   const setDoc = documentRepository.getById(link.docId);
   const setRecords = setIds.map((id) => (record && id === record.id ? { ...record, data } : recordRepository.getById(id))).filter(Boolean) as RecordInstance<LogSheetData>[];
@@ -347,6 +375,24 @@ export function HrMasterFetch({
             {perHeader ? "Make and fill all their forms" : "Add and fill all their lines"}
           </button>
         </div>
+        {joinedRange && (
+          <div className="flex items-center gap-2 wrap mt-2" data-section="hr-master-joined">
+            <span className="text-sm font-semibold">
+              <FiUserPlus size={13} style={{ verticalAlign: -2 }} /> New joiners
+            </span>
+            <label className="text-sm">
+              From{" "}
+              <input type="date" className="input input-sm" style={{ maxWidth: 160 }} data-field="hr-master-joined-from" value={joinedFrom} onChange={(e) => setJoinedFrom(e.target.value)} />
+            </label>
+            <label className="text-sm">
+              To{" "}
+              <input type="date" className="input input-sm" style={{ maxWidth: 160 }} data-field="hr-master-joined-to" value={joinedTo} onChange={(e) => setJoinedTo(e.target.value)} />
+            </label>
+            <button className="btn btn-primary btn-sm" data-action="hr-master-fill-joined" disabled={!joinedFrom || !joinedTo} onClick={fillJoined}>
+              Add everyone who joined
+            </button>
+          </div>
+        )}
         <div className="text-xs text-muted mt-1">
           {perHeader
             ? "Type the person's GP3 No. or name: blank boxes are filled from the sheet, anything already written only if you say so."

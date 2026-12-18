@@ -15345,3 +15345,11 @@ The owner: "in HR-06 give date range in document and remove this all dates from 
 - At start, every Live F/HR/06 sheet the old daily schedule made that holds nothing and was never submitted, verified or rejected is deleted, with a line in the deleted records (data/hr06Cleanup.ts). Written, signed and hand-started sheets stay.
 - F/HR/05 forms made by the Fill date round, and any F/HR/05 opened, drop the two blank spare lines too (§449 follow-up).
 - Test: frontend/tests/hr06ByHand.test.ts.
+
+## §451 F/HR/06: New joiners between two dates, no date range on the paper (owner, 18-Dec-2026)
+
+The owner: "remove date range from here ... i want date range for only like is anyone has new joined then that will list the joined persons who has joined from that date range to other date range".
+
+- The From / To line of §450 is taken off the paper and the format (F/HR/06 has no header boxes again).
+- F/HR/06's Fetch from HR Master Data bar has **New joiners: From [date] To [date] - Add everyone who joined**: a line for each person on HR Master Data whose Joining Date is in the range (both days included), in order of joining, filled from the sheet; a person already on the register has only their blanks filled (engine/joinedBetween.ts, components/records/HrMasterFetch.tsx).
+- Still started by hand only, as §450.

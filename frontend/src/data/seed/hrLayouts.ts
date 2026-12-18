@@ -290,11 +290,7 @@ const inductionOperators: LogSheetLayout = {
   screenNotes: [
     "INDUCTION TRAINING RECORD — the register of operators and workers inducted, one line per person, against the training topics printed on the form.",
   ],
-  // The dates the record covers (the owner, 18-Dec-2026, REQUIREMENTS §450): From is the day it is started, To is the person's.
-  headerFields: [
-    { key: "fromDate", label: "From", type: "date", autoFill: { afterRecordDate: 0 } },
-    { key: "toDate", label: "To", type: "date" },
-  ],
+  headerFields: [],
   columns: [
     text("name", "Name of the Operator / EMP", 190, true),
     text("joining", "Joining department & designation", 190),
