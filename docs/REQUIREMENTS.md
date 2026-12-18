@@ -15315,8 +15315,8 @@ with nothing in any line, never handed in, is deleted with a line in the deleted
 
 ## §447 F/STR/02: ISSUED TO (NAME) picked or typed (owner, 18-Dec-2026)
 
-"in str 02 make sure user can manually also able to write name in Issues to name column". The box offers Tushar Raval and
-Rajpratasingh to pick (§444) and takes any other name typed. A LogColumn's `suggest` words are offered on a text box that
+"in str 02 make sure user can manually also able to write name in Issues to name column". The box offers Tushar Raval,
+Rajpratasingh (§444) and Jaswantbhai (added 18-Dec) to pick, and takes any other name typed. A LogColumn's `suggest` words are offered on a text box that
 takes any words; the list's arrow shows on the screen only. Names already written stay as written.
 ## §448 F/HR/05: a topic added on the sheet gets its own Planned Date (owner, 18-Dec-2026)
 
