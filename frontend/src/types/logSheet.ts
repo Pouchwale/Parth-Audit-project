@@ -258,6 +258,8 @@ export interface LogColumn {
   decimals?: number;
   /** As on a header box: the id of the <datalist> this column's cells offer (REQUIREMENTS §74). */
   list?: string;
+  /** WORDS OFFERED TO PICK on a text box that takes any other words typed (F/STR/02's ISSUED TO (NAME), the owner, 18-Dec-2026, REQUIREMENTS §447). */
+  suggest?: string[];
   /**
    * A cell that holds SEVERAL LINES — a bulleted observation, a requirement's
    * full text (REQUIREMENTS §76). It is written in a box that keeps its line

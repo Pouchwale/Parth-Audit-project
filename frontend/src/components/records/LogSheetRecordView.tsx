@@ -3244,6 +3244,7 @@ function CellInput({
   /** A tick box (LogColumn.tickOnLinesWith, §378): a click puts the tick, another takes it off. */
   tick?: boolean;
 }) {
+  const suggestId = React.useId();
   // A TICK BOX (F/HR/15's and F/HR/16's area boxes, REQUIREMENTS §378): the box shows the tick, a click (or Space / Enter) puts it or
   // takes it off. It stays a box with its value, so the print, Word and Excel read the tick as they read a written box; a word
   // written before the tick shows as written, and a click clears it.
@@ -3376,6 +3377,29 @@ function CellInput({
     );
   }
   const isSign = !!col.autoFill?.sign || /\bsign|by$/i.test(issuedLabel);
+  // A NAME PICKED OR TYPED (F/STR/02's ISSUED TO (NAME), §447): the column's words offered on the box, any other written.
+  if (col.suggest?.length && col.type === "text") {
+    return (
+      <>
+        <input
+          type="text"
+          className="input input-sm"
+          {...bind}
+          data-suggest=""
+          data-empty={value === null || value === undefined || value === "" ? "" : undefined}
+          list={suggestId}
+          value={(value as string) ?? ""}
+          onChange={(e) => onChange(e.target.value)}
+          onBlur={onBlur ? (e) => onBlur(e.target.value) : undefined}
+        />
+        <datalist id={suggestId}>
+          {col.suggest.map((o) => (
+            <option key={o} value={o} />
+          ))}
+        </datalist>
+      </>
+    );
+  }
   return (
     <input
       type={col.type === "time" ? "time" : col.type === "date" ? "date" : "text"}

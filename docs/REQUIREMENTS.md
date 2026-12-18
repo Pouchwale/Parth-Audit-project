@@ -15312,3 +15312,9 @@ F/STR/02 is set to Manual start (As Required) on the Indexing page, version 10: 
 New record and opens empty (§445). At start-up (data/str02Cleanup.ts), every Live F/STR/02 sheet made before 16-Dec-2026
 with nothing in any line, never handed in, is deleted with a line in the deleted records; a sheet with writing stays. The
 15-12-2026 sheet of 18-28 Feb 2026 lines is dated 18-02-2026, with a line in its history; its lines and sign-off unchanged.
+
+## §447 F/STR/02: ISSUED TO (NAME) picked or typed (owner, 18-Dec-2026)
+
+"in str 02 make sure user can manually also able to write name in Issues to name column". The box offers Tushar Raval and
+Rajpratasingh to pick (§444) and takes any other name typed. A LogColumn's `suggest` words are offered on a text box that
+takes any words; the list's arrow shows on the screen only. Names already written stay as written.

@@ -163,7 +163,7 @@ const SHARP_METAL_OBJECTS: LogSheetLayout = {
     { key: "sharpToolDescription", label: "SHARP TOOL DESCRIPTION", type: "select", options: ["Razor Blade", "Scissor", "Cutter blade", "Surgical Blade"], required: true, width: 220 },
     { key: "qtyIssued", label: "QTY. ISSUED", type: "number", required: true, decimals: 0, width: 110 },
     // Issued to one of the two named by the owner, chosen from a list (15-Dec-2026, §444).
-    { key: "issuedTo", label: "ISSUED TO (NAME)", type: "select", options: ["Tushar Raval", "Rajpratasingh"], required: true, width: 180 },
+    { key: "issuedTo", label: "ISSUED TO (NAME)", type: "text", suggest: ["Tushar Raval", "Rajpratasingh"], required: true, width: 180 },
     { key: "department", label: "DEPARTMENT", type: "select", options: ["Pouch", "Label/Sleeves"], required: true, width: 150 },
     // The two signatures are written, with no list of names offered (§437), and may be left
     // blank: the sheet is handed in without them and signed by hand on the printout (§444).
