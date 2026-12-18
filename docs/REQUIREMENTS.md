@@ -15318,3 +15318,9 @@ with nothing in any line, never handed in, is deleted with a line in the deleted
 "in str 02 make sure user can manually also able to write name in Issues to name column". The box offers Tushar Raval and
 Rajpratasingh to pick (§444) and takes any other name typed. A LogColumn's `suggest` words are offered on a text box that
 takes any words; the list's arrow shows on the screen only. Names already written stay as written.
+## §448 F/HR/05: a topic added on the sheet gets its own Planned Date (owner, 18-Dec-2026)
+
+Adding a row to F/HR/05 copied the joining date into its Planned Date, the same as the printed topics. Only the lines the form
+prints (its five topics and two blank lines) follow the Date of Joining (autoFill.printedLinesOnly, engine/headerFollowers.ts); a
+topic the person adds below them stays blank for them to date. Known edge: deleting a printed line moves the ones below it up one
+place, so the next one below can be taken as printed.

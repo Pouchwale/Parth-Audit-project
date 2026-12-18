@@ -21,9 +21,11 @@ import { nextWorkingDay } from "./holidays";
 const text = (v: unknown): string => (v === null || v === undefined ? "" : String(v).trim());
 
 /** The columns of this layout that follow a header box, with the box each follows. */
-export function headerFollowers(layout: LogSheetLayout): { key: string; from: string; workingDay?: boolean }[] {
+export function headerFollowers(layout: LogSheetLayout): { key: string; from: string; workingDay?: boolean; printedLinesOnly?: boolean }[] {
   return layout.columns.flatMap((c) =>
-    c.autoFill?.fromHeader && !c.fixed && !c.computed && !c.linkedFrom ? [{ key: c.key, from: c.autoFill.fromHeader, ...(c.autoFill.workingDay ? { workingDay: true } : {}) }] : []
+    c.autoFill?.fromHeader && !c.fixed && !c.computed && !c.linkedFrom
+      ? [{ key: c.key, from: c.autoFill.fromHeader, ...(c.autoFill.workingDay ? { workingDay: true } : {}), ...(c.autoFill.printedLinesOnly ? { printedLinesOnly: true } : {}) }]
+      : []
   );
 }
 
@@ -39,9 +41,12 @@ export function followHeader(layout: LogSheetLayout, before: LogSheetData | unde
   const followers = headerFollowers(layout);
   if (followers.length === 0 || !Array.isArray(next.rows)) return next;
   let changed = false;
-  const rows: LogSheetRow[] = next.rows.map((row) => {
+  // The lines the format prints (F/HR/05's seven): a line added past them is the person's own (REQUIREMENTS §448).
+  const printed = layout.rowMode.kind === "fixedRows" ? layout.rowMode.rows.length : Number.POSITIVE_INFINITY;
+  const rows: LogSheetRow[] = next.rows.map((row, index) => {
     let out = row;
-    for (const { key, from, workingDay } of followers) {
+    for (const { key, from, workingDay, printedLinesOnly } of followers) {
+      if (printedLinesOnly && index >= printed) continue;
       const boxNow = text(next.header?.[from]);
       const was = text(before?.header?.[from]);
       const now = workingDay ? onWorkingDay(boxNow) : boxNow;
