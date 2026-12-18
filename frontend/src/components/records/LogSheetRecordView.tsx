@@ -24,6 +24,7 @@ import { listHolds, listToggled } from "../../data/seed/qcPaperTables";
 import { registerPaperPager } from "../../utils/paperPages";
 import { printedPageBreaks } from "../../utils/print";
 import { paperRowAdded, paperRowRemoved, paperRowsBack, paperWithRows } from "../../engine/paperRows";
+import { HR05_DOC, hr05SpareLinesOff } from "../../engine/hr05SpareLines";
 import { paperFrameStyle, paperTableFits, paperTableFor, paperTablePrint, type PaperCell } from "../../data/seed/qcPaperTables";
 import { calibrationGeometryFor } from "../../data/seed/qcCalibrationGeometry";
 import { reportGeometryFor } from "../../data/seed/qcReportGeometry";
@@ -191,7 +192,8 @@ export function LogSheetRecordView({
   // right on a record that was written elsewhere. Worked out once per version
   // of the record rather than on every render, so a long register is not
   // walked again for a render that changed nothing in it.
-  const stored = record.data;
+  // F/HR/05's two blank spare lines are off on every form, however it was made (§449): kept off when it is saved.
+  const stored = doc.id === HR05_DOC && record.data ? hr05SpareLinesOff(record.data as LogSheetData) : record.data;
   // INDEXING: a signed record is worked out with the formulas in force when it was submitted (indexing/formulaRuntime.ts).
   const formulaTime = formulaTimeOf(record);
   const data = React.useMemo(() => withComputedCells(doc.id, stored ?? { header: {}, rows: [] }, undefined, formulaTime), [doc.id, stored, formulaTime, version]);

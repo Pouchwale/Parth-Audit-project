@@ -12,6 +12,7 @@ import { nextWorkingDay } from "./holidays";
 import { describePerson, HR_MASTER_TAG, hrMasterLinkFor, isIsoDate, linkedValue, namesPerson, parseWrittenDate, personNamed, sameGp3, writeDate } from "./hrMaster";
 import { placementsFor, roleOf, type PassMemo } from "./hrMasterFiling";
 import { inductionDayOf, inductionFormOf, INDUCTION_STAFF_ID } from "./inductionDay";
+import { hr05SpareLinesOff } from "./hr05SpareLines";
 import { deletionLog, startingData } from "./recordCrud";
 import { withEditHistory } from "./recordHistory";
 import { isEditableStatus, saveDraft } from "./recordLifecycle";
@@ -96,7 +97,7 @@ export function runInductionRound(today = todayISO()): number {
       createdAt: at,
       updatedAt: at,
     };
-    const data = followHeader(layout, undefined, { header, rows: blank.rows });
+    const data = hr05SpareLinesOff(followHeader(layout, undefined, { ...blank, header, rows: blank.rows }));
     made.push(withEditHistory(record, data, "DCRS", { action: "edited", note: `Filled from HR Master Data: ${describePerson(person)}`, labels }) as RecordInstance);
   }
   // One write for all of them: a save each would rewrite the whole record store once a person.
