@@ -15353,3 +15353,7 @@ The owner: "remove date range from here ... i want date range for only like is a
 - The From / To line of §450 is taken off the paper and the format (F/HR/06 has no header boxes again).
 - F/HR/06's Fetch from HR Master Data bar has **New joiners: From [date] To [date] - Add everyone who joined**: a line for each person on HR Master Data whose Joining Date is in the range (both days included), in order of joining, filled from the sheet; a person already on the register has only their blanks filled (engine/joinedBetween.ts, components/records/HrMasterFetch.tsx).
 - Still started by hand only, as §450.
+
+## §452 F/HR/06: names and designations readable (owner, 18-Dec-2026)
+
+Long names and designations were written smaller to fit one line (down to about half size). Now the Name and Joining department & designation cells wrap onto a second line at full size (PaperCell grow + lines), both in Arial at 11 pt like the date column, on the screen and in print; the rows keep their height.
