@@ -15357,3 +15357,12 @@ The owner: "remove date range from here ... i want date range for only like is a
 ## §452 F/HR/06: names and designations readable (owner, 18-Dec-2026)
 
 Long names and designations were written smaller to fit one line (down to about half size). Now the Name and Joining department & designation cells wrap onto a second line at full size (PaperCell grow + lines), both in Arial at 11 pt like the date column, on the screen and in print; the rows keep their height.
+
+## §453 Live now: who is on which document (owner, 18-Dec-2026)
+
+The owner: "also show me which user is working on which document like live only on superadmin".
+
+- Every signed-in browser tells the server what it has open every 20 seconds and whenever the page or record changes: the screen, the format (number and name) and the record's date, and whether the record is being filled in or only viewed (frontend/src/components/common/PresenceBeat.tsx). Leaving the site says so.
+- The server keeps only the last word of each session, in memory (nothing written to the database), and drops a session not heard from for 70 seconds (backend/presenceRoutes.ts). GET /api/presence answers the super admin only (403 to everybody else).
+- User access (/access) shows **Live now - who is on which document**: person, document (a link to the same page), record date, Filling in / Viewing, and for how long; it refreshes every 10 seconds (frontend/src/components/access/LiveNowCard.tsx).
+- Tests: backend/tests/presence.test.ts; checked on the local copy with a test staff account (deleted afterwards).

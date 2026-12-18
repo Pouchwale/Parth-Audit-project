@@ -22,6 +22,7 @@ import { Link } from "../store/router";
 import { documentRepository } from "../data/repositories/documentRepository";
 import { DEPARTMENTS, departmentOfDocument } from "../data/seed/departments";
 import { Modal } from "../components/common/Modal";
+import { LiveNowCard } from "../components/access/LiveNowCard";
 import { Pager, usePaged } from "../components/common/Pager";
 import { downloadBlob } from "../utils/csv";
 import { formatDisplayDate } from "../utils/date";
@@ -385,6 +386,8 @@ function AccessDashboard({ myId }: { myId: string }) {
       </div>
 
       {overview && <WorkingHoursStrip hours={overview.hours} />}
+      {/* Who is on which document this minute (REQUIREMENTS §453). */}
+      <LiveNowCard />
 
       {error && (
         <div className="auth-error mb-3" data-section="access-error">

@@ -5,6 +5,7 @@ import { ISO_DATE_RE, MONTH0_RE, YEAR_RE, useRouter } from "./store/router";
 import { AssistantProvider } from "./store/AssistantContext";
 import { SidebarProvider } from "./store/sidebar";
 import { DocumentAssistant } from "./components/common/DocumentAssistant";
+import { PresenceBeat } from "./components/common/PresenceBeat";
 import { AssistantBriefingPopup } from "./components/common/AssistantBriefingPopup";
 import { StorageFullBanner } from "./components/common/StorageFullBanner";
 import { DailyNudge } from "./components/common/DailyNudge";
@@ -325,6 +326,8 @@ export function App() {
       {/* The floating Mitra, for a person who has Mitra: the super admin may switch it off for the staff (2-Nov-2026). */}
       {assistantAvailable() && <DocumentAssistant />}
       {/* Mitra's reaction to work done on time or late — one toast, bottom left (REQUIREMENTS §64). */}
+      {/* Where this person is, for the super admin's Live now (REQUIREMENTS §453). */}
+      <PresenceBeat />
       <MitraReaction />
       <Celebration />
       <SoundVoiceHost />
