@@ -27,7 +27,7 @@ const planned = (d: LogSheetData): string[] => d.rows.map((r) => String(r.planne
 
 describe("F/HR/05's Planned Date follows the Date of Joining (REQUIREMENTS §159)", () => {
   it("the induction record's Planned Date is the one column that follows a header box", () => {
-    assert.deepEqual(headerFollowers(layout), [{ key: "plannedDate", from: "dateOfJoining", workingDay: true }]);
+    assert.deepEqual(headerFollowers(layout), [{ key: "plannedDate", from: "dateOfJoining", workingDay: true, printedLinesOnly: true }]);
     assert.deepEqual(headerFollowers(getLogSheetLayout("hr-pre-employment-health")!), []);
   });
 
@@ -56,12 +56,14 @@ describe("F/HR/05's Planned Date follows the Date of Joining (REQUIREMENTS §159
     );
   });
 
-  it("a topic line added after the joining date was chosen takes it on the next save", () => {
+  // Reversed by the owner on 18-Dec-2026 (REQUIREMENTS §448): a topic line the person adds is theirs to date.
+  it("a topic line added after the joining date was chosen stays blank, marked as added", () => {
     const data = fresh();
     const chosen = followHeader(layout, data, { ...data, header: { ...data.header, dateOfJoining: "2026-12-01" } });
     const added = followHeader(layout, chosen, { ...chosen, rows: [...chosen.rows, newRow(layout, chosen.rows)] });
     assert.equal(added.rows.length, 8);
-    assert.equal(added.rows[7].plannedDate, "2026-12-01");
+    assert.equal(String(added.rows[7].plannedDate ?? ""), "");
+    assert.equal(added.rows[7].addedLine, "1");
   });
 
   it("Mitra writing the Date of Joining moves the lines too", () => {

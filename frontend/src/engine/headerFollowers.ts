@@ -20,6 +20,9 @@ import { nextWorkingDay } from "./holidays";
 
 const text = (v: unknown): string => (v === null || v === undefined ? "" : String(v).trim());
 
+/** A line's own mark: the person added it on the sheet (F/HR/05's further topic, REQUIREMENTS §448). Never printed. */
+export const ADDED_LINE = "addedLine";
+
 /** The columns of this layout that follow a header box, with the box each follows. */
 export function headerFollowers(layout: LogSheetLayout): { key: string; from: string; workingDay?: boolean; printedLinesOnly?: boolean }[] {
   return layout.columns.flatMap((c) =>
@@ -41,17 +44,26 @@ export function followHeader(layout: LogSheetLayout, before: LogSheetData | unde
   const followers = headerFollowers(layout);
   if (followers.length === 0 || !Array.isArray(next.rows)) return next;
   let changed = false;
-  // The lines the format prints (F/HR/05's seven): a line added past them is the person's own (REQUIREMENTS §448).
-  const printed = layout.rowMode.kind === "fixedRows" ? layout.rowMode.rows.length : Number.POSITIVE_INFINITY;
-  const rows: LogSheetRow[] = next.rows.map((row, index) => {
+  // A LINE THE PERSON ADDS IS THEIRS TO DATE (the owner, 18-Dec-2026, F/HR/05, REQUIREMENTS §448): a line that was not on
+  // the record before this save is marked as added - wherever + put it, between the printed topics or under them - and
+  // a printedLinesOnly column never fills it. Nor does such a column fill a blank cell unless the box itself has just
+  // changed, so a date the person cleared stays cleared.
+  const ownLines = followers.some((f) => f.printedLinesOnly);
+  const knownIds = new Set((before?.rows ?? []).map((r) => r.id));
+  const rows: LogSheetRow[] = next.rows.map((row) => {
     let out = row;
+    if (ownLines && before && before.rows?.length && !knownIds.has(row.id) && !row[ADDED_LINE]) {
+      out = { ...row, [ADDED_LINE]: "1" };
+      changed = true;
+    }
     for (const { key, from, workingDay, printedLinesOnly } of followers) {
-      if (printedLinesOnly && index >= printed) continue;
+      if (printedLinesOnly && out[ADDED_LINE]) continue;
       const boxNow = text(next.header?.[from]);
       const was = text(before?.header?.[from]);
       const now = workingDay ? onWorkingDay(boxNow) : boxNow;
       const cell = text(row[key]);
-      const follows = cell === "" || (was !== "" && (cell === was || (!!workingDay && cell === onWorkingDay(was))));
+      const boxChanged = !before || was !== boxNow;
+      const follows = (cell === "" && (!printedLinesOnly || boxChanged)) || (was !== "" && (cell === was || (!!workingDay && cell === onWorkingDay(was))));
       if (!follows || cell === now) continue;
       if (now === "" && cell === "") continue;
       if (out === row) out = { ...row };

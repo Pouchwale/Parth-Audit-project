@@ -15320,7 +15320,9 @@ Rajpratasingh to pick (§444) and takes any other name typed. A LogColumn's `sug
 takes any words; the list's arrow shows on the screen only. Names already written stay as written.
 ## §448 F/HR/05: a topic added on the sheet gets its own Planned Date (owner, 18-Dec-2026)
 
-Adding a row to F/HR/05 copied the joining date into its Planned Date, the same as the printed topics. Only the lines the form
-prints (its five topics and two blank lines) follow the Date of Joining (autoFill.printedLinesOnly, engine/headerFollowers.ts); a
-topic the person adds below them stays blank for them to date. Known edge: deleting a printed line moves the ones below it up one
-place, so the next one below can be taken as printed.
+"in HR-05 you can see when user is add new row then the date is coming same so make sure that does not occur". Every line's
+Planned Date followed the Date of Joining (§159), so a row added with + came with the same date. Now (autoFill.printedLinesOnly,
+engine/headerFollowers.ts) a line not on the record before a save is marked as added (addedLine), wherever + put it, and its
+Planned Date is never filled: the person dates it. The printed lines still take the Date of Joining and move with it; a blank
+Planned Date is filled only when the Date of Joining itself changes, so a date cleared by hand stays cleared. Rows added before
+this change carry no mark: their date can be cleared or typed over by hand and it stays.
