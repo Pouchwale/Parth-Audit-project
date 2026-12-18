@@ -31,6 +31,7 @@ import { qcSignsClearedOnOpenSheets } from "./qcSignsMigration";
 import { qc35SheetsInPaperWords } from "./qc35WordsMigration";
 import { hrTniTopicsMarkedX } from "./hrTniXMigration";
 import { cleaningBoxesTicked } from "./cleaningTicksMigration";
+import { hr05BlankLinesRemoved } from "./hr05BlankLinesMigration";
 import { ensureSurveyRound } from "../engine/pscSurveyRound";
 import { filePreEmploymentForms } from "../engine/hrMasterFiling";
 import { mayWriteRecordsOf } from "../engine/departmentScope";
@@ -152,6 +153,8 @@ export function bootstrap(): void {
   hrTniTopicsMarkedX();
   // F/HR/15's and F/HR/16's area boxes a tick: a "done" word on the open sheets reads as the tick (REQUIREMENTS §378).
   cleaningBoxesTicked();
+  // F/HR/05's two blank lines under topic 5 off the open forms; a further topic is added with + (REQUIREMENTS §449).
+  hr05BlankLinesRemoved();
 
   const today = new Date(todayISO());
   // F/QC/17's twenty records of this year for each scale, its records of the time before filed (REQUIREMENTS §220).

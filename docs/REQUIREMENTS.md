@@ -15326,3 +15326,12 @@ engine/headerFollowers.ts) a line not on the record before a save is marked as a
 Planned Date is never filled: the person dates it. The printed lines still take the Date of Joining and move with it; a blank
 Planned Date is filled only when the Date of Joining itself changes, so a date cleared by hand stays cleared. Rows added before
 this change carry no mark: their date can be cleared or typed over by hand and it stays.
+
+## §449 F/HR/05: no blank lines by default (owner, 18-Dec-2026)
+
+"remove this two extra rows which is coming by default in HR-05 and make sure when user want to add row then he can but by default
+don't add". A new F/HR/05 starts with the paper's two blank lines under topic 5 taken off, exactly as × beside a line takes one off
+(§276; engine/hr05SpareLines.ts): the format and its drawn paper are unchanged, so signed forms and rows a person put in keep their
+places, + adds a further topic (§448: with no Planned Date), and a line taken off can be brought back. The forms still open lose
+their blank spare lines once, with a line in their history (data/hr05BlankLinesMigration.ts); a spare line with anything written
+in it stays. Submitted and verified forms are not touched.

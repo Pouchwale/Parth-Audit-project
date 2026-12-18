@@ -19,6 +19,7 @@ import { generateId } from "../utils/id";
 import { compareISO, todayISO } from "../utils/date";
 import { logActivity } from "../utils/activityLog";
 import { recordLabel } from "./recordHistory";
+import { HR05_DOC, hr05SpareLinesOff } from "./hr05SpareLines";
 
 // CREATE and DELETE for every document, by hand or by asking the assistant —
 // the two ends of the record's life that the app used to leave to the schedule
@@ -198,7 +199,8 @@ export function createRecordForDocument(
     dueDate,
     status: "In Progress",
     isDemo,
-    data: startingData(doc, dueDate, isDemo),
+    // F/HR/05 starts without the paper's two blank lines under topic 5; + adds a further topic (REQUIREMENTS §449).
+    data: doc.id === HR05_DOC ? hr05SpareLinesOff(startingData(doc, dueDate, isDemo) as LogSheetData) : startingData(doc, dueDate, isDemo),
     createdAt: now,
     updatedAt: now,
   };

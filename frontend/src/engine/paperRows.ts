@@ -70,6 +70,17 @@ function linesOf(rows: PaperRow[]): number[] {
   return Array.from(seen).sort((a, b) => a - b);
 }
 
+/** The key of the row of the paper (in its body) that is written on this one record line alone, if one may be taken off. */
+export function paperRowKeyOfLine(form: PaperTable, line: number): string | undefined {
+  const { body } = partsOf(form);
+  for (const u of units(body.rows)) {
+    const rows = body.rows.slice(u.from, u.to + 1);
+    const lines = linesOf(rows);
+    if (lines.length === 1 && lines[0] === line && u.from >= body.fixed && canChange(rows)) return unitKey(body, u.from);
+  }
+  return undefined;
+}
+
 /** The record's columns a row of the paper writes in. */
 function columnsOf(rows: PaperRow[]): string[] {
   const keys = new Set<string>();
