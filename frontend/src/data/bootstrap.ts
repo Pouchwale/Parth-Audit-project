@@ -37,6 +37,7 @@ import { filePreEmploymentForms } from "../engine/hrMasterFiling";
 import { mayWriteRecordsOf } from "../engine/departmentScope";
 import { sharpDailyFrequencyLifted, sharpDaySheetsFolded, sharpTypedLinesRestored } from "./sharpMonthMigration";
 import { str02SheetsCleaned } from "./str02Cleanup";
+import { hr06SheetsCleaned } from "./hr06Cleanup";
 import { hrCriteriaBullets, hrDirectorDetails, hrDirectorNumbers, hrFeedbackSheetsOnFile, hrImpartedSheetsOnFile } from "./hrSuppliedOnFile";
 import { demoModeRuledOut } from "../engine/features";
 import { todayISO } from "../utils/date";
@@ -122,6 +123,8 @@ export function bootstrap(): void {
   removeOffScheduleShells();
   // F/STR/02 started by hand only (REQUIREMENTS §446): the old daily schedule's blank sheets go, February's sheet dated in February.
   str02SheetsCleaned();
+  // F/HR/06 started by hand only (REQUIREMENTS §450): the old daily schedule's blank sheets go.
+  hr06SheetsCleaned();
   // ...and an open sheet dated by its frequency, not the day New was pressed (REQUIREMENTS §208).
   datedByFrequency();
   // The calibration certificate's dates (§129) in the sheets still open, each with a line in its history.

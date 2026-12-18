@@ -38,7 +38,7 @@ function loadAll(): DocumentDefinition[] {
   const schedules = scheduleOverrides();
   // HOW EACH FORMAT IS KEPT, as the super admin switched it on the Indexing page (indexing/modes.ts, REQUIREMENTS §304).
   const modes = readIndexState().current.formats;
-  if (Object.keys(edits).length === 0 && Object.keys(schedules).length === 0 && Object.keys(modes).length === 0) return issued;
+  if (Object.keys(edits).length === 0 && Object.keys(schedules).length === 0 && Object.keys(modes).length === 0) return issued; // (F/HR/06 is as-required as issued)
   if (overlaid && overlaid.issued === issued && overlaid.edits === edits && overlaid.schedules === schedules && overlaid.modes === modes) return overlaid.value;
   const value = issued.map((d) => {
     const e = edits[d.id];
@@ -49,6 +49,8 @@ function loadAll(): DocumentDefinition[] {
     const scheduled = s && !d.isReferenceOnly ? { ...edited, schedule: s.schedule, frequency: s.frequency, scheduleSince: s.since } : edited;
     // Manual start: nothing falls due, a person starts a record when needed. Reference only / SAP: no records made in
     // DCRS (those already filled stay). Manual is the fill's own (engine/assistantPrepare.ts systemFills).
+    // F/HR/06 is started by hand with New record, never dated by a schedule (the owner, 18-Dec-2026, REQUIREMENTS §450).
+    if (d.id === "hr-induction-operators") return { ...scheduled, schedule: { type: "as-required" as const }, frequency: "As Required" as const };
     const mode = indexModeOf(d.id, modes);
     if (mode === "Manual start" && !scheduled.isReferenceOnly) return { ...scheduled, schedule: { type: "as-required" as const }, frequency: "As Required" as const };
     if (mode === "Reference only" || mode === "SAP") return { ...scheduled, isReferenceOnly: true };

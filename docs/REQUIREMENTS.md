@@ -15335,3 +15335,13 @@ don't add". A new F/HR/05 starts with the paper's two blank lines under topic 5 
 places, + adds a further topic (§448: with no Planned Date), and a line taken off can be brought back. The forms still open lose
 their blank spare lines once, with a line in their history (data/hr05BlankLinesMigration.ts); a spare line with anything written
 in it stays. Submitted and verified forms are not touched.
+
+## §450 F/HR/06: started by hand, with a date range (owner, 18-Dec-2026)
+
+The owner: "in HR-06 give date range in document and remove this all dates from the screen and when user click on start new record ... only of that date it should come on screen".
+
+- F/HR/06 never falls due, whatever frequency or Indexing mode is set (data/repositories/documentRepository.ts): it is started with New record, one record for the day it is started.
+- The form carries **From** and **To** on the paper, under the Format No. line: From is the day the record is started, To is picked by the person.
+- At start, every Live F/HR/06 sheet the old daily schedule made that holds nothing and was never submitted, verified or rejected is deleted, with a line in the deleted records (data/hr06Cleanup.ts). Written, signed and hand-started sheets stay.
+- F/HR/05 forms made by the Fill date round, and any F/HR/05 opened, drop the two blank spare lines too (§449 follow-up).
+- Test: frontend/tests/hr06ByHand.test.ts.

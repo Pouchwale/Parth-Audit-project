@@ -57,8 +57,10 @@ test("nothing is made until a day is assigned, and then one form each with a wor
     const { header, rows } = form.data;
     assert.equal(form.status, "In Progress");
     assert.ok(String(header.name).trim());
-    assert.ok(rows.every((r) => r.plannedDate === firstWorkingDay(String(header.dateOfJoining))), String(header.name));
-    assert.ok(rows.every((r) => !isCompanyHoliday(String(r.plannedDate), master)));
+    // the five topics; the two blank spare lines are taken off the form and left undated (REQUIREMENTS §449)
+    assert.ok(rows.slice(0, 5).every((r) => r.plannedDate === firstWorkingDay(String(header.dateOfJoining))), String(header.name));
+    assert.equal(form.data.words?.paperRows?.removed?.length, 2);
+    assert.ok(rows.slice(0, 5).every((r) => !isCompanyHoliday(String(r.plannedDate), master)));
     assert.ok(rows.every((r) => !String(r.actualDate ?? "").trim()), "the Actual Date is left for the day it is held");
   }
   assert.equal(runInductionRound(day), 0, "no second form");
