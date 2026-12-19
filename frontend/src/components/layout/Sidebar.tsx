@@ -314,6 +314,8 @@ const MODULE_LINKS: Record<ModuleName, NavEntry[]> = {
     // Its master data first: name, department, shift - what the four sheets fill from (REQUIREMENTS §254).
     { to: "/production/sharp-master", labelKey: "nav.prdSharpMaster", icon: FiDatabase },
     { to: "/document/prd-sharp-object-issue", labelKey: "nav.prdSharpObjectIssue", icon: FiScissors },
+    { to: "/document/prd-pouch-scissor-issue", labelKey: "nav.prdPouchScissorIssue", icon: FiScissors },
+    { to: "/document/prd-pouch-safety-cutter-issue", labelKey: "nav.prdPouchSafetyCutterIssue", icon: FiScissors },
     { to: "/document/prd-surgical-blade", labelKey: "nav.prdSurgicalBlade", icon: FiTool },
     { to: "/document/prd-label-sleeve-blade", labelKey: "nav.prdLabelSleeveBlade", icon: FiTool },
     { to: "/document/prd-pouching-blade", labelKey: "nav.prdPouchingBlade", icon: FiTool },
@@ -539,6 +541,8 @@ const LINK_DOCUMENT_IDS: Record<string, readonly string[]> = {
       "prd-label-sleeve-blade",
       "prd-pouching-blade",
       "prd-pouching-cutter-issue",
+      "prd-pouch-scissor-issue",
+      "prd-pouch-safety-cutter-issue",
       "prd-slitting-blade",
     ].map((id) => [`/document/${id}`, [id]])
   ),

@@ -77,13 +77,19 @@ const FORMATS: { id: string; formatNo: string; rev: string; revDate: string | nu
   // workbook prints F/PRD/31), the ink formulas (no revision date on the list) and the surgical blades.
   { id: "prd-ss-adhesive-mixing", formatNo: "F/PRD/30", rev: "00", revDate: "2026-08-17", section: "Sleeve", schedule: "as-required" },
   { id: "prd-ink-formulation", formatNo: "F-PRD-17", rev: "00", revDate: null, section: "Ink", schedule: "as-required" },
+  // The pouching department's scissor and safety cutter registers (REQUIREMENTS §454), filled from F/STR/02.
+  { id: "prd-pouch-scissor-issue", formatNo: "F/PRD/10A", rev: "00", revDate: "2026-01-01", section: "Sharp Objects & Blades", schedule: "as-required" },
+  { id: "prd-pouch-safety-cutter-issue", formatNo: "F/PRD/10B", rev: "00", revDate: "2026-01-01", section: "Sharp Objects & Blades", schedule: "as-required" },
   { id: "prd-surgical-blade", formatNo: "F/PRD/11", rev: "00", revDate: "2021-12-01", section: "Sharp Objects & Blades", schedule: "monthly" },
 ];
 const IDS = FORMATS.map((f) => f.id);
 /** The four drawn as the owner's papers (§327), whose layouts are their own (data/seed/sleeveLogbookLayouts.ts). */
 const SLEEVE = new Set(["prd-seaming-logbook", "prd-cutting-logbook", "prd-rewinding-logbook", "prd-sleeve-slitting-logbook"]);
 /** The three added from the owner's Drive (§332), whose layouts are their own (data/seed/driveLayouts332.ts). */
-const DRIVE332 = new Set(["prd-ss-adhesive-mixing", "prd-ink-formulation", "prd-surgical-blade"]);
+const DRIVE332 = new Set(["prd-ss-adhesive-mixing", "prd-ink-formulation", "prd-surgical-blade", "prd-pouch-scissor-issue", "prd-pouch-safety-cutter-issue"]);
+
+/** F/PRD/10A and 10B (§454): drawn from the owner's photographs of his filled papers, no PDF or workbook supplied. */
+const PHOTOGRAPHED = new Set(["prd-pouch-scissor-issue", "prd-pouch-safety-cutter-issue"]);
 
 /** The long dash the papers never print (the old module name had one). */
 const EM_DASH = String.fromCharCode(0x2014);
@@ -110,7 +116,7 @@ test("the Production module holds the nine formats, in the five sections of the 
   noProblems("Production formats out of place", problems);
   // The Lamination section lists F-PRD-18 before F-PRD-19, and the blades and cutters in their numbers' order.
   const order = SEED_DOCUMENTS.filter((d) => d.module === "Production").map((d) => d.formatNo);
-  assert.deepEqual(order, ["F-PRD-18", "F-PRD-19", "F-PRD-20", "F/PRD/21", "F-PRD-26", "F-PRD-06", "F-PRD-07", "F-PRD-27", "F-PRD-28", "F/PRD/30", "F-PRD-17", "F/PRD/10", "F/PRD/11", "F/PRD/12", "F/PRD/22", "F/PRD/23", "F/PRD/24"]);
+  assert.deepEqual(order, ["F-PRD-18", "F-PRD-19", "F-PRD-20", "F/PRD/21", "F-PRD-26", "F-PRD-06", "F-PRD-07", "F-PRD-27", "F-PRD-28", "F/PRD/30", "F-PRD-17", "F/PRD/10", "F/PRD/10A", "F/PRD/10B", "F/PRD/11", "F/PRD/12", "F/PRD/22", "F/PRD/23", "F/PRD/24"]);
 });
 
 test("the module is named Production in English and in Gujarati, with a link for each format", () => {
@@ -166,7 +172,7 @@ test("each format carries its paper's number and revision, in its department, as
     if (departmentOfDocument(f.id, d.formatNo) !== "PRD" || DOCUMENT_DEPARTMENTS[f.id] !== "PRD") problems.push(`${f.id}: not Production's`);
     if (documentFileKind(d) !== "xlsx") problems.push(`${f.id}: downloads as ${documentFileKind(d)}, not the company's workbook`);
     // (F/PRD/12, the sleeve logbooks and the three from the Drive came as workbooks alone: no PDF to cite)
-    if (!/\.xlsx?\b/.test(d.sourceFile) || (!/\.pdf\b/.test(d.sourceFile) && f.id !== "prd-label-sleeve-blade" && !SLEEVE.has(f.id) && !DRIVE332.has(f.id))) problems.push(`${f.id}: sourceFile cites the PDF and the original: ${d.sourceFile}`);
+    if (!PHOTOGRAPHED.has(f.id) && (!/\.xlsx?\b/.test(d.sourceFile) || (!/\.pdf\b/.test(d.sourceFile) && f.id !== "prd-label-sleeve-blade" && !SLEEVE.has(f.id) && !DRIVE332.has(f.id))) ) problems.push(`${f.id}: sourceFile cites the PDF and the original: ${d.sourceFile}`);
     if (d.companyName !== undefined) problems.push(`${f.id}: sets a company name of its own`);
   }
   noProblems("Production formats not as their papers print them", problems);
@@ -416,6 +422,9 @@ test("every page of every paper is shown beside its form, with a caption, and no
     "prd-ss-adhesive-mixing": 1,
     "prd-surgical-blade": 1,
     "prd-ink-formulation": 0,
+    // F/PRD/10A and 10B (§454): drawn from the owner's photographs, no supplied page to show
+    "prd-pouch-scissor-issue": 0,
+    "prd-pouch-safety-cutter-issue": 0,
   };
   const problems: string[] = [];
   for (const id of IDS) {

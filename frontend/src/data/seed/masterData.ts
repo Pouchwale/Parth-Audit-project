@@ -274,6 +274,8 @@ export const SEED_MASTER_DATA: MasterData = {
     "prd-sharp-object-issue": "Manager – Pouch",
     "prd-pouching-blade": "Manager – Pouch",
     "prd-pouching-cutter-issue": "Manager – Pouch",
+    "prd-pouch-scissor-issue": "Manager – Pouch",
+    "prd-pouch-safety-cutter-issue": "Manager – Pouch",
     "prd-slitting-blade": "Manager – Pouch",
     "prd-label-sleeve-blade": "Manager – Pouch",
     "qc-inspection-pouching": "QA Inspector",

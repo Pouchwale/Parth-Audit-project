@@ -17,6 +17,7 @@ import { hrPageForDocument } from "../data/seed/hrModule";
 import { useEnsureMonth } from "../utils/useEnsureMonth";
 import { recordCoveringDate } from "../engine/recordCrud";
 import { STORE_REGISTER_ID } from "../engine/sharpTools";
+import { POUCH_TOOL_DOCS, syncPouchToolSheets } from "../engine/pouchTools";
 import { newRecordFromButton, noteOnOpen } from "../engine/newRecord";
 import { slotOf } from "../engine/rulerSlots";
 import { isRulerVerification } from "../data/seed/qcRulerVerificationLayouts";
@@ -256,6 +257,10 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
   React.useEffect(() => {
     if (serialNumbersOnSheets(docId) > 0) bump();
   }, [docId, version, bump]);
+  // F/PRD/10A and 10B: their month's sheets made and filled from F/STR/02's Pouch lines as the page opens (REQUIREMENTS §454).
+  React.useEffect(() => {
+    if (!isDemo && POUCH_TOOL_DOCS.includes(docId) && syncPouchToolSheets().length > 0) bump();
+  }, [docId, isDemo, bump]);
 
   const doc = documentRepository.getById(docId);
   // Another department's document is refused by name, not reported missing

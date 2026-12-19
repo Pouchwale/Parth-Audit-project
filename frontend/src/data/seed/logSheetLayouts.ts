@@ -27,6 +27,7 @@ import { MKT_LAYOUTS } from "./mktLayouts";
 import { PRODUCTION_LAYOUTS } from "./productionLayouts";
 import { SLEEVE_LOGBOOK_LAYOUTS } from "./sleeveLogbookLayouts";
 import { DRIVE_LAYOUTS_332 } from "./driveLayouts332";
+import { POUCH_10AB_LAYOUTS } from "./prdPouch10ab";
 import { QC_PORTABLE_ITEMS_LAYOUT } from "./qcPortableItems341";
 import { QC_CURING_TIME_LAYOUT } from "./qcCuringTime410";
 import { formatEditFor } from "../formatEdits";
@@ -627,6 +628,8 @@ Object.assign(LOG_SHEET_LAYOUTS, PRODUCTION_LAYOUTS);
 Object.assign(LOG_SHEET_LAYOUTS, SLEEVE_LOGBOOK_LAYOUTS);
 // The formats added from the owner's Google Drive (REQUIREMENTS §332).
 Object.assign(LOG_SHEET_LAYOUTS, DRIVE_LAYOUTS_332);
+// F/PRD/10A and 10B, the pouching department's scissor and safety cutter registers (REQUIREMENTS §454).
+Object.assign(LOG_SHEET_LAYOUTS, POUCH_10AB_LAYOUTS);
 // F/QC/42, drawn from the owner's Drive page (REQUIREMENTS §341).
 LOG_SHEET_LAYOUTS[QC_PORTABLE_ITEMS_LAYOUT.documentId] = QC_PORTABLE_ITEMS_LAYOUT;
 // F-QC-41, drawn from the owner's Drive workbook (REQUIREMENTS §410).

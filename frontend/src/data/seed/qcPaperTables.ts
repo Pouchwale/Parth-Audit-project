@@ -30,12 +30,14 @@
 import { HR_PAPER_TABLES } from "./hrPaperTables";
 import { PRD_SLEEVE_PAPERS } from "./prdSleevePapers";
 import { DRIVE_PAPERS_332 } from "./drivePapers332";
+import { POUCH_10AB_PAPERS } from "./prdPouch10ab";
 
 // F/PRD/11, A MONTH ON TWO PAGES (the owner, 02-Dec-2026, §417: filled like the other blade sheets, which print the 1st-15th
 // and the 16th-end, §263): its lines set closer, 4.6 mm and 10 pt, so a page holds the 32 lines of sixteen days.
 const SURGICAL = DRIVE_PAPERS_332["prd-surgical-blade"];
 const DRIVE_PAPERS: Record<string, PaperTable> = {
   ...DRIVE_PAPERS_332,
+  ...POUCH_10AB_PAPERS,
   ...(SURGICAL?.lines ? { "prd-surgical-blade": { ...SURGICAL, lines: { ...SURGICAL.lines, h: 4.6, cells: SURGICAL.lines.cells.map((c) => ({ ...c, pt: 10 })) } } } : {}),
 };
 import { QC_PORTABLE_ITEMS_ID, QC_PORTABLE_ITEMS_PAPER } from "./qcPortableItems341";

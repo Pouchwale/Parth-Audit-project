@@ -1032,6 +1032,43 @@ export const SEED_DOCUMENTS: DocumentDefinition[] = [
   // F/PRD/12 (01/01.01.2026), the Label & Sleeve section's own razor blade sheet, supplied 24-Nov-2026 (REQUIREMENTS §306):
   // F/PRD/24's ten headings, its stock kept at 30.
   {
+    id: "prd-pouch-scissor-issue",
+    kind: "log-sheet",
+    // The pouching department's own scissor register (the owner, 19-Dec-2026, REQUIREMENTS §454): filled from F/STR/02's Pouch lines.
+    name: "Daily Scissor Issue & Return Integrity Monitoring Record - Pouching Department",
+    formatNo: "F/PRD/10A",
+    revisionNo: "00",
+    revisionDate: "2026-01-01",
+    department: "Production",
+    module: "Production",
+    section: "Sharp Objects & Blades",
+    frequency: "Monthly",
+    status: "Configured",
+    description:
+      "The scissors issued to the pouching department and returned, a line a date: the shift, the quantity issued and returned, any broken, damaged or worn out, any new issued, the supervisor's sign and a remark. A stock of 10 is kept. Filled from F/STR/02: every Scissor line whose department is Pouch.",
+    sourceFile: "F/PRD/10A (00/01.01.2026), the owner's photograph of the filled paper (19-Dec-2026)",
+    // Made by DCRS a sheet a month from F/STR/02 (engine/pouchTools.ts); New record makes one by hand.
+    schedule: { type: "as-required" },
+  },
+  {
+    id: "prd-pouch-safety-cutter-issue",
+    kind: "log-sheet",
+    // The pouching department's own safety cutter register (the owner, 19-Dec-2026, REQUIREMENTS §454): filled from F/STR/02's Pouch lines.
+    name: "Daily Safety Cutter Issue & Return Integrity Monitoring Record - Pouching Department",
+    formatNo: "F/PRD/10B",
+    revisionNo: "00",
+    revisionDate: "2026-01-01",
+    department: "Production",
+    module: "Production",
+    section: "Sharp Objects & Blades",
+    frequency: "Monthly",
+    status: "Configured",
+    description:
+      "The safety cutters issued to the pouching department and returned, a line a date and shift: the quantity issued and returned, any broken, damaged or worn out, any new issued, the supervisor's sign and a remark. A stock of 20 is kept. Filled from F/STR/02: every Cutter blade line whose department is Pouch.",
+    sourceFile: "F/PRD/10B (00/01.01.2026), the owner's photograph of the filled paper (19-Dec-2026)",
+    schedule: { type: "as-required" },
+  },
+  {
     id: "prd-surgical-blade",
     kind: "log-sheet",
     // From the owner's Drive (REQUIREMENTS §332). One copy of his Master List marks it obsolete since 01.01.2026 (the blades no

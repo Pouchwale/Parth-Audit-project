@@ -15366,3 +15366,13 @@ The owner: "also show me which user is working on which document like live only 
 - The server keeps only the last word of each session, in memory (nothing written to the database), and drops a session not heard from for 70 seconds (backend/presenceRoutes.ts). GET /api/presence answers the super admin only (403 to everybody else).
 - User access (/access) shows **Live now - who is on which document**: person, document (a link to the same page), record date, Filling in / Viewing, and for how long; it refreshes every 10 seconds (frontend/src/components/access/LiveNowCard.tsx).
 - Tests: backend/tests/presence.test.ts; checked on the local copy with a test staff account (deleted afterwards).
+
+## §454 F/PRD/10A and F/PRD/10B, filled from F/STR/02's Pouch lines (owner, 19-Dec-2026)
+
+The owner, with photographs of his two filled papers: "prd-10A and prd-10B which is connected to str-02 in which when user fill str-02 and select department pouch then only according to that enteries should come in prd-10-A and Prd-10-B ... str-02 is already filled of november month so do add that data".
+
+- Two new Production formats (Sharp Objects & Blades), drawn as his papers (data/seed/prdPouch10ab.ts): F/PRD/10A Daily Scissor Issue & Return Integrity Monitoring Record - Pouching Department (MAX. STOCK - 10 Nos.) and F/PRD/10B Daily Safety Cutter Issue & Return Integrity Monitoring Record - Pouching Department (MAX. STOCK - 20 Nos.), both 00/01.01.2026: Date, Shift (A/B), QTY. ISSUED, QTY. RETURNED, Broken / Damaged or Worn-out Qty. if any, New Qty. Issued if any, Supervisor Sign, Remarks; A4 portrait, ruled to the foot.
+- F/STR/02 lines whose DEPARTMENT is Pouch go in: Scissor to 10A, Cutter blade to 10B (engine/pouchTools.ts). One line a date (the date's entries added up), issued and returned as the store wrote them, shift A, Broken and New "-"; the supervisor signs. Label/Sleeves lines and razor/surgical blades do not go in. A rejected F/STR/02 sheet does not count.
+- One sheet a month, made by DCRS for every month F/STR/02 has such a line (dated the 1st), so November's lines come in by themselves. Brought up to date when the app starts, when either format's page opens and when a sheet is opened. A line a person changed, signed or wrote a remark on stays theirs; a later F/STR/02 change changes only DCRS's own lines; a submitted sheet is never touched.
+- Owners by the access table's number rule (up to PRD-13): Dharmik, Anil, Ajay Sinh.
+- Tests: frontend/tests/pouchTools.test.ts; production and accessRules tables updated. Checked on the local copy: F/STR/02 with Pouch scissor/cutter lines and a Label/Sleeves scissor line made November's 10A (one line) and 10B (two lines).

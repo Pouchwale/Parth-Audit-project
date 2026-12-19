@@ -120,6 +120,8 @@ const EXPECTED: Record<string, string> = {
   "prd-pouching-line-clearance":      "Vishnu+AjaySinh",  // F/PRD/21
   "prd-pouching-blade":               "Vishnu+AjaySinh",  // F/PRD/22
   "prd-pouching-cutter-issue":        "Vishnu+AjaySinh",  // F/PRD/23
+  "prd-pouch-scissor-issue":          "Dharmik+Anil+AjaySinh",  // F/PRD/10A (§454: number 10, the owner's rule by number)
+  "prd-pouch-safety-cutter-issue":    "Dharmik+Anil+AjaySinh",  // F/PRD/10B (§454)
   "prd-slitting-blade":               "Vishnu+AjaySinh",  // F/PRD/24
   "prd-doctoring-alc":                "Vishnu+AjaySinh",  // F-PRD-26
   // The sleeve section's logbooks (§327), by their numbers: up to PRD-13 Dharmik and Anil, every PRD format Ajay Sinh.

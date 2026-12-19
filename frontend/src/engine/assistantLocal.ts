@@ -501,6 +501,34 @@ export const DOC_KEYWORDS: { id: string; aliases: string[] }[] = [
     ],
   },
   {
+    id: "prd-pouch-scissor-issue",
+    aliases: [
+      "daily scissor issue & return integrity monitoring record - pouching department",
+      "daily scissor issue & return integrity monitoring record",
+      "daily scissor issue and return integrity monitoring record",
+      "scissor integrity monitoring record",
+      "pouching scissor",
+      "pouching department scissor",
+      "f/prd/10a",
+      "f-prd-10a",
+      "prd 10a",
+    ],
+  },
+  {
+    id: "prd-pouch-safety-cutter-issue",
+    aliases: [
+      "daily safety cutter issue & return integrity monitoring record - pouching department",
+      "daily safety cutter issue & return integrity monitoring record",
+      "daily safety cutter issue and return integrity monitoring record",
+      "safety cutter integrity monitoring record",
+      "pouching safety cutter",
+      "safety cutter issue",
+      "f/prd/10b",
+      "f-prd-10b",
+      "prd 10b",
+    ],
+  },
+  {
     id: "prd-pouching-blade",
     aliases: [
       "razor blade ( used on - laminated films - pouching machine blade holder) monitoring record",

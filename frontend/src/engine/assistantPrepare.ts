@@ -31,6 +31,7 @@ import { syncTrainingChain, TRAINING_CHAIN_DOCS } from "./trainingChain";
 import { isRulerVerification } from "../data/seed/qcRulerVerificationLayouts";
 // A format the super admin made Manual, Reference only or SAP in Indexing is never filled by the system (REQUIREMENTS §304).
 import { systemFills } from "../../../indexing/modes";
+import { POUCH_TOOL_DOCS, syncPouchToolSheets } from "./pouchTools";
 
 // Statuses in which a record is still an untouched shell the assistant may
 // fill. "In Progress" is deliberately excluded: that means a person has
@@ -191,6 +192,8 @@ export function prepareRecordOnOpen(recordId: string, referenceISO = todayISO())
   if (!doc || !mayWriteRecordsOf(doc.id)) return record;
   // F/HR/10: a line naming a person has its blank boxes filled from HR Master Data, however the name got there (§331).
   fillNamedLinesFromMaster(recordId);
+  // F/PRD/10A and 10B: F/STR/02's Pouch lines, whenever one is opened (§454).
+  if (POUCH_TOOL_DOCS.includes(doc.id)) syncPouchToolSheets(referenceISO);
   // F/HR/09 -> 10 -> 11 -> 12: the training chain makes and fills its records when one of them is opened (§337).
   const chain = () => {
     if (TRAINING_CHAIN_DOCS.has(doc.id)) syncTrainingChain({ today: referenceISO });

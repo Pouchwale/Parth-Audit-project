@@ -163,6 +163,8 @@ export const DOCUMENT_DEPARTMENTS: Record<string, string> = {
   "prd-sharp-object-issue": "PRD", // F/PRD/10
   "prd-pouching-blade": "PRD", // F/PRD/22
   "prd-pouching-cutter-issue": "PRD", // F/PRD/23
+  "prd-pouch-scissor-issue": "PRD", // F/PRD/10A (REQUIREMENTS §454)
+  "prd-pouch-safety-cutter-issue": "PRD", // F/PRD/10B (REQUIREMENTS §454)
   "prd-slitting-blade": "PRD", // F/PRD/24
   "prd-label-sleeve-blade": "PRD", // F/PRD/12
 
