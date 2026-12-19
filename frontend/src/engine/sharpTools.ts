@@ -342,6 +342,8 @@ export function storeDay(records: readonly Pick<RecordInstance, "status" | "data
       // ("Scisssor" as F/PRD/10's paper spells it too)
       const kind = /razor/i.test(tool) ? "razor" : /scis+[eo]r/i.test(tool) ? "scissor" : /cutter/i.test(tool) ? "cutter" : null;
       if (!kind || (kind === "razor" && !/label|sleeve/i.test(String(row.department ?? "")))) continue;
+      // A Pouch scissor or cutter is F/PRD/10A's and 10B's alone, not F/PRD/10's too (the owner, 19-Dec-2026, §455).
+      if (kind !== "razor" && /pouch/i.test(String(row.department ?? ""))) continue;
       day[kind].issued += num(row.qtyIssued) ?? 0;
       day[kind].returned += num(row.returnQty) ?? 0;
     }

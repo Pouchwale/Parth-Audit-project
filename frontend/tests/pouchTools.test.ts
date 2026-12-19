@@ -10,7 +10,7 @@ import { paperTableFor, paperTableFits } from "../src/data/seed/qcPaperTables";
 import { getLogSheetLayout } from "../src/data/seed/logSheetLayouts";
 import { POUCH_CUTTER_ID, POUCH_SCISSOR_ID } from "../src/data/seed/prdPouch10ab";
 import { pouchStoreDays, syncPouchToolSheets } from "../src/engine/pouchTools";
-import { STORE_REGISTER_ID } from "../src/engine/sharpTools";
+import { STORE_REGISTER_ID, storeDay } from "../src/engine/sharpTools";
 
 const line = (date: string, tool: string, department: string, qtyIssued: number | string, returnQty: number | string) =>
   ({ id: `r${Math.random()}`, date, sharpToolDescription: tool, department, qtyIssued, returnQty, issuedTo: "Tushar Raval" }) as unknown as LogSheetRow;
@@ -76,4 +76,16 @@ test("both papers fit A4 portrait and print his format numbers", () => {
     const words = JSON.stringify(paper.head);
     assert.ok(words.includes(no) && words.includes(stock) && words.includes("(00/01.01.2026)"), id);
   }
+});
+
+test("F/PRD/10 no longer counts a Pouch scissor or cutter (§455); Label/Sleeves and no department still count", () => {
+  const store = [sheet("c", "In Progress", [
+    line("2026-12-02", "Scissor", "Pouch", 5, 5),
+    line("2026-12-02", "Cutter blade", "Pouch", 9, 9),
+    line("2026-12-02", "Scissor", "Label/Sleeves", 3, 2),
+    line("2026-12-02", "Cutter blade", "", 4, 4),
+  ])];
+  const day = storeDay(store, "2026-12-02");
+  assert.deepEqual(day.scissor, { issued: 3, returned: 2 });
+  assert.deepEqual(day.cutter, { issued: 4, returned: 4 });
 });

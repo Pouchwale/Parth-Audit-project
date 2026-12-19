@@ -15376,3 +15376,7 @@ The owner, with photographs of his two filled papers: "prd-10A and prd-10B which
 - One sheet a month, made by DCRS for every month F/STR/02 has such a line (dated the 1st), so November's lines come in by themselves. Brought up to date when the app starts, when either format's page opens and when a sheet is opened. A line a person changed, signed or wrote a remark on stays theirs; a later F/STR/02 change changes only DCRS's own lines; a submitted sheet is never touched.
 - Owners by the access table's number rule (up to PRD-13): Dharmik, Anil, Ajay Sinh.
 - Tests: frontend/tests/pouchTools.test.ts; production and accessRules tables updated. Checked on the local copy: F/STR/02 with Pouch scissor/cutter lines and a Label/Sleeves scissor line made November's 10A (one line) and 10B (two lines).
+
+## §455 F/PRD/10 leaves out Pouch lines (owner, 19-Dec-2026)
+
+Asked whether a Pouch scissor or cutter should still also go on F/PRD/10 (Label & Sleeve) as well as F/PRD/10A/10B, the owner: "Yes, take them out". F/STR/02's Scissor and Cutter blade lines whose DEPARTMENT is Pouch now go to F/PRD/10A and 10B only (engine/sharpTools.ts storeDay); Label/Sleeves lines, and lines with no department, still go to F/PRD/10 (and from it to F/PRD/12). A line on F/PRD/10 that DCRS wrote is worked out again the next time the sheet is opened; a line a person wrote or signed stays. Test: frontend/tests/pouchTools.test.ts.
