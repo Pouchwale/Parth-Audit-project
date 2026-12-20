@@ -10,7 +10,7 @@ import { paperTableFor, paperTableFits } from "../src/data/seed/qcPaperTables";
 import { getLogSheetLayout } from "../src/data/seed/logSheetLayouts";
 import { POUCH_CUTTER_ID, POUCH_SCISSOR_ID } from "../src/data/seed/prdPouch10ab";
 import { pouchStoreDays, syncPouchToolSheets } from "../src/engine/pouchTools";
-import { STORE_REGISTER_ID, storeDay } from "../src/engine/sharpTools";
+import { STORE_REGISTER_ID, bladeLineFromIssue, prd10Cutters, storeDay } from "../src/engine/sharpTools";
 
 const line = (date: string, tool: string, department: string, qtyIssued: number | string, returnQty: number | string) =>
   ({ id: `r${Math.random()}`, date, sharpToolDescription: tool, department, qtyIssued, returnQty, issuedTo: "Tushar Raval" }) as unknown as LogSheetRow;
@@ -88,4 +88,23 @@ test("F/PRD/10 no longer counts a Pouch scissor or cutter (§455); Label/Sleeves
   const day = storeDay(store, "2026-12-02");
   assert.deepEqual(day.scissor, { issued: 3, returned: 2 });
   assert.deepEqual(day.cutter, { issued: 4, returned: 4 });
+});
+
+test("F/STR/02 by department: Pouch -> 10A/10B, Label/Sleeves -> F/PRD/10 -> F/PRD/12 (§455)", () => {
+  const store = [sheet("d", "In Progress", [
+    line("2026-12-19", "Scissor", "Pouch", 6, 6),
+    line("2026-12-19", "Cutter blade", "Pouch", 7, 7),
+    line("2026-12-19", "Scissor", "Label/Sleeves", 3, 2),
+    line("2026-12-19", "Cutter blade", "Label/Sleeves", 2, 1),
+  ])];
+  assert.deepEqual(pouchStoreDays(store, POUCH_SCISSOR_ID).get("2026-12-19"), { issued: 6, returned: 6 });
+  assert.deepEqual(pouchStoreDays(store, POUCH_CUTTER_ID).get("2026-12-19"), { issued: 7, returned: 7 });
+  const day = storeDay(store, "2026-12-19");
+  assert.deepEqual(day.scissor, { issued: 3, returned: 2 });
+  assert.deepEqual(day.cutter, { issued: 2, returned: 1 });
+  const cutters = prd10Cutters([], store, "2026-12-19");
+  assert.deepEqual(cutters, { issued: 2, returned: 1 });
+  const blade = bladeLineFromIssue("2026-12-19", cutters, { ok: 30, discarded: 0 })!;
+  assert.equal(blade.newIssuedFromStore, 2);
+  assert.equal(blade.discardedReturned, 1);
 });
