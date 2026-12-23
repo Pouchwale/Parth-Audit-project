@@ -52,8 +52,43 @@ export async function readAssistantSwitch(store: AssistantSwitchStore = database
   }
 }
 
-/** Whether this person has Mitra: the super admin always, anybody else while the switch is on. */
+// AUDITOR MODE (the owner, 23-Dec-2026, REQUIREMENTS §456: "add a auditor mode button in which from super admin also ask the
+// Mitra ... will be vanish until I press the button again"). The super admin's on/off button in the top bar: on, NOBODY
+// has Mitra, the super admin included - no Ask Mitra page, no floating Mitra, no Mitra buttons, sounds or voice - and the
+// server refuses Mitra's routes for everybody; off again, everything is as the switch above has it. Kept as its own
+// company item, so the staff switch and what it stored are never touched:
+//
+//   { version: 1, on: true | false, by: "<who pressed it>", at: "<when>" }
+//
+//   GET /api/assistant/auditor   anybody signed in: { on, by, at }
+//   PUT /api/assistant/auditor   the super admin alone: { on: boolean } -> the same answer; a line in the activity log
+export const AUDITOR_MODE_KEY = "auditorMode";
+export const AUDITOR_MODE_MESSAGE = "Mitra is switched off for everybody while Auditor mode is on.";
+
+export interface AuditorMode {
+  on: boolean;
+  by: string;
+  at: string;
+}
+
+const AUDITOR_OFF: AuditorMode = { on: false, by: "", at: "" };
+
+/** Auditor mode as stored; off, when nothing has been stored or what was stored cannot be read. */
+export async function readAuditorMode(store: AssistantSwitchStore = databaseStore): Promise<AuditorMode> {
+  try {
+    const item = await store.readItem("company", AUDITOR_MODE_KEY);
+    if (!item) return AUDITOR_OFF;
+    const parsed = JSON.parse(item.value) as Partial<AuditorMode> | null;
+    if (!parsed || typeof parsed !== "object" || typeof parsed.on !== "boolean") return AUDITOR_OFF;
+    return { on: parsed.on, by: typeof parsed.by === "string" ? parsed.by : "", at: typeof parsed.at === "string" ? parsed.at : "" };
+  } catch {
+    return AUDITOR_OFF;
+  }
+}
+
+/** Whether this person has Mitra: nobody in Auditor mode; else the super admin always, anybody else while the switch is on. */
 export async function assistantAllowedFor(user: Pick<PublicUser, "role">, store: AssistantSwitchStore = databaseStore): Promise<boolean> {
+  if ((await readAuditorMode(store)).on) return false;
   if (user.role === "admin") return true;
   return (await readAssistantSwitch(store)).staff;
 }
@@ -103,6 +138,26 @@ export function registerAssistantSwitchRoutes(app: Express, deps: AssistantSwitc
     res.json(await answer(user));
   });
 
+  app.get("/api/assistant/auditor", deps.requireAuth, async (_req: Request, res: Response): Promise<void> => {
+    res.json(await readAuditorMode(store));
+  });
+
+  app.put("/api/assistant/auditor", deps.requireAdmin, async (req: Request, res: Response): Promise<void> => {
+    const user = (req as AuthedRequest).user;
+    const on = (req.body ?? {}).on;
+    if (typeof on !== "boolean") {
+      res.status(400).json({ error: "Say whether Auditor mode is on: { on: true } or { on: false }." });
+      return;
+    }
+    const before = await readAuditorMode(store);
+    if (before.on !== on) {
+      const next: AuditorMode = { on, by: user.email, at: clock().toISOString() };
+      await store.writeItem("company", AUDITOR_MODE_KEY, JSON.stringify({ version: 1, ...next }), null, user.email);
+      deps.logActivity(req, user, on ? "Auditor mode on" : "Auditor mode off", "Mitra", on ? "Mitra is hidden for everybody, the super admin too, and the server refuses Mitra's routes." : "Mitra is back as the Mitra switch has it.");
+    }
+    res.json(await readAuditorMode(store));
+  });
+
   const requireAssistant: RequestHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     const user = (req as Partial<AuthedRequest>).user;
     if (!user) {
@@ -113,7 +168,8 @@ export function registerAssistantSwitchRoutes(app: Express, deps: AssistantSwitc
       next();
       return;
     }
-    res.status(403).json({ error: ASSISTANT_OFF_MESSAGE, code: ASSISTANT_OFF_CODE });
+    const auditor = (await readAuditorMode(store)).on;
+    res.status(403).json({ error: auditor ? AUDITOR_MODE_MESSAGE : ASSISTANT_OFF_MESSAGE, code: ASSISTANT_OFF_CODE });
   };
 
   return { requireAssistant };

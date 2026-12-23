@@ -64,7 +64,7 @@ import { SoundVoiceHost } from "./components/common/SoundVoiceHost";
 // REQUIREMENTS §81: the preview of an edited Word/Excel file uploaded back, drawn once for the whole app.
 import { UploadChangesHost } from "./components/common/UploadChanges";
 import { DocumentRecordsPage } from "./pages/DocumentRecordsPage";
-import { assistantAvailable, demoModeAvailable } from "./engine/features";
+import { assistantAvailable, auditorMode, demoModeAvailable } from "./engine/features";
 import { mayOpenSystemPages } from "./engine/masterDataAccess";
 import { useAuth } from "./store/AuthContext";
 import { useT } from "./i18n";
@@ -328,9 +328,10 @@ export function App() {
       {/* Mitra's reaction to work done on time or late — one toast, bottom left (REQUIREMENTS §64). */}
       {/* Where this person is, for the super admin's Live now (REQUIREMENTS §453). */}
       <PresenceBeat />
-      <MitraReaction />
+      {/* Auditor mode (§456): no Mitra reactions, sounds or voice either. */}
+      {!auditorMode() && <MitraReaction />}
       <Celebration />
-      <SoundVoiceHost />
+      {!auditorMode() && <SoundVoiceHost />}
       <UploadChangesHost />
       <AssistantBriefingPopup />
       <TextLayerHost />

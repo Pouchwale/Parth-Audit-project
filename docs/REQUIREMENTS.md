@@ -15380,3 +15380,13 @@ The owner, with photographs of his two filled papers: "prd-10A and prd-10B which
 ## §455 F/PRD/10 leaves out Pouch lines (owner, 19-Dec-2026)
 
 Asked whether a Pouch scissor or cutter should still also go on F/PRD/10 (Label & Sleeve) as well as F/PRD/10A/10B, the owner: "Yes, take them out". F/STR/02's Scissor and Cutter blade lines whose DEPARTMENT is Pouch now go to F/PRD/10A and 10B only (engine/sharpTools.ts storeDay); Label/Sleeves lines, and lines with no department, still go to F/PRD/10 (and from it to F/PRD/12). A line on F/PRD/10 that DCRS wrote is worked out again the next time the sheet is opened; a line a person wrote or signed stays. Test: frontend/tests/pouchTools.test.ts.
+
+## §456 Auditor mode: Mitra hidden for everybody, the super admin too (owner, 23-Dec-2026)
+
+"add a auditor mode button in which from super admin also ask the Mitra ... will be vanish until I press the button again".
+The super admin's "Auditor mode" button in the top bar (components/layout/AuditorModeButton.tsx). On: nobody has Mitra, the
+super admin included - no floating Mitra or Ask Mitra pill, no Ask Mitra page or menu link, no Mitra buttons on CAPA, no
+Mitra sounds button, voice or reactions - and the server refuses Mitra's routes for everybody (backend/assistantSwitch.ts,
+company item "auditorMode", GET/PUT /api/assistant/auditor, a line in the activity log). Pressed again, Mitra is as the
+staff switch of 2-Nov-2026 has it, which Auditor mode never changes. Today's briefing and the reminders stay. The pressing
+screen reloads at once; every other screen follows at its next page load, and the server refuses Mitra straight away.

@@ -46,7 +46,7 @@ import { NO_WEEKLY_OFF, personWeekOff, weekdayName, type OutsideHoursRefusal } f
 import { distDir } from "./paths.ts";
 import { ensureWebsiteBuilt } from "./websiteBuild.ts";
 import { ALLOW_SIGNUP, FEATURES } from "./features.ts";
-import { assistantAllowedFor, registerAssistantSwitchRoutes } from "./assistantSwitch.ts";
+import { assistantAllowedFor, readAuditorMode, registerAssistantSwitchRoutes } from "./assistantSwitch.ts";
 import { registerBackupRoutes } from "./backupRoutes.ts";
 import { runAssistant, interpretChecklistAnswer, SUPPORTED_DOCUMENT_KINDS, assistantAllowanceUsedUp } from "./assistant.ts";
 import { runAgentStep, validateAgentRequest, TRANSCRIBE_PROMPT } from "./mitraAgent.ts";
@@ -518,7 +518,7 @@ const { requireAssistant } = registerAssistantSwitchRoutes(app, { requireAuth, r
 // the database, by the super admin; the files listed and downloaded from the same page.
 registerBackupRoutes(app, { requireAuth, requireAdmin, logActivity });
 /** What this server has switched on, for THIS person: the plant's features, and whether they have Mitra. */
-const featuresFor = async (user: PublicUser) => ({ ...FEATURES, mitra: await assistantAllowedFor(user) });
+const featuresFor = async (user: PublicUser) => ({ ...FEATURES, mitra: await assistantAllowedFor(user), auditor: (await readAuditorMode()).on });
 
 // EVERY ACCOUNT, THE REMOVED ONES TOO (REQUIREMENTS §110): each with when it was removed and by whom (null while it is
 // on the list), the sign-in it gave up to another account and the ones it had before a rename. Users & Access shows the

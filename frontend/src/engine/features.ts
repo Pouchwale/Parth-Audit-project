@@ -45,8 +45,12 @@ let mitra = true;
 // DAYLIGHT_THEME=1 says so (the local run does; the plant's server once the owner has seen it and said yes). Off, the
 // switch offers the three themes of §90, and a settings record that still says daylight paints light.
 let daylightTheme = false;
+// AUDITOR MODE (`features.auditor`, the owner, 23-Dec-2026, §456): the super admin's top-bar button. On, nobody has Mitra,
+// the super admin too (`mitra` is false for everybody), and Mitra's sounds, voice and reactions are gone as well.
+let auditor = false;
 
-export function setFeatures(f: { demoMode?: boolean; signup?: boolean; assistant?: boolean; sampleFill?: boolean; voice?: boolean; mitra?: boolean; daylightTheme?: boolean } | undefined): void {
+export function setFeatures(f: { demoMode?: boolean; signup?: boolean; assistant?: boolean; sampleFill?: boolean; voice?: boolean; mitra?: boolean; daylightTheme?: boolean; auditor?: boolean } | undefined): void {
+  auditor = f?.auditor === true;
   daylightTheme = f?.daylightTheme === true;
   demoMode = f?.demoMode === true;
   signup = f?.signup === true;
@@ -55,6 +59,11 @@ export function setFeatures(f: { demoMode?: boolean; signup?: boolean; assistant
   sampleFill = typeof f?.sampleFill === "boolean" ? f.sampleFill : demoMode;
   mitra = typeof f?.mitra === "boolean" ? f.mitra : true;
   told = typeof f?.demoMode === "boolean";
+}
+
+/** Whether Auditor mode is on (§456): Mitra hidden for everybody, the super admin too. */
+export function auditorMode(): boolean {
+  return auditor;
 }
 
 /** Whether the signed-in person has Mitra: the super admin always; the staff unless the super admin switched it off for them. */

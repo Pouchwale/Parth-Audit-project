@@ -796,6 +796,17 @@ export const assistantAccessApi = {
   set: (staff: boolean) => api.put<AssistantAccessAnswer>("/assistant/access", { staff }),
 };
 
+// AUDITOR MODE (backend/assistantSwitch.ts, §456): the super admin's top-bar button that hides Mitra for everybody.
+export interface AuditorModeAnswer {
+  on: boolean;
+  by: string;
+  at: string;
+}
+export const auditorModeApi = {
+  get: () => api.get<AuditorModeAnswer>("/assistant/auditor"),
+  set: (on: boolean) => api.put<AuditorModeAnswer>("/assistant/auditor", { on }),
+};
+
 // BACKUPS (backend/backupRoutes.ts; the owner, 2-Nov-2026): the super admin's two backups and the files they wrote.
 export type BackupKind = "database" | "code-and-database";
 export interface BackupFile {

@@ -9,7 +9,7 @@ import { after, before, describe, it } from "node:test";
 import express, { type NextFunction, type Request, type Response } from "express";
 import type { PublicUser } from "../auth.ts";
 import type { StoredItem, WriteResult } from "../db.ts";
-import { ASSISTANT_OFF_CODE, ASSISTANT_SWITCH_KEY, assistantAllowedFor, readAssistantSwitch, registerAssistantSwitchRoutes, type AssistantSwitchStore } from "../assistantSwitch.ts";
+import { ASSISTANT_OFF_CODE, ASSISTANT_SWITCH_KEY, AUDITOR_MODE_MESSAGE, assistantAllowedFor, readAssistantSwitch, readAuditorMode, registerAssistantSwitchRoutes, type AssistantSwitchStore } from "../assistantSwitch.ts";
 
 const NOW = new Date("2026-11-02T04:30:00.000Z");
 
@@ -134,5 +134,65 @@ describe("Mitra for the staff: on until the super admin switches it off", () => 
     assert.equal(s.lines.length, 2);
     assert.equal(s.lines[1].action, "Mitra switched on for the staff");
     assert.equal((await call(s, "POST", "/api/assistant/chat", "u-kapila", { message: "hi" })).status, 200);
+  });
+});
+
+// AUDITOR MODE (the owner, 23-Dec-2026, REQUIREMENTS §456): the super admin's top-bar button. On, nobody has Mitra, the
+// super admin included, and every Mitra route is refused; off again, Mitra is as the staff switch has it.
+describe("Auditor mode: Mitra hidden for everybody, the super admin too, until pressed again", () => {
+  let s: Server;
+  before(async () => (s = await start()));
+  after(() => s.close());
+
+  it("is off when nothing has been stored, and when what was stored cannot be read", async () => {
+    assert.deepEqual(await readAuditorMode(s.store), { on: false, by: "", at: "" });
+    s.store.items.set("company|auditorMode", { value: "not json", version: 1, seq: 1 });
+    assert.equal((await readAuditorMode(s.store)).on, false);
+    s.store.items.delete("company|auditorMode");
+    const r = await call(s, "GET", "/api/assistant/auditor", "u-kapila");
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.body, { on: false, by: "", at: "" });
+    assert.equal((await call(s, "GET", "/api/assistant/auditor", "nobody")).status, 401);
+  });
+
+  it("is the super admin's to press, with a plain yes or no", async () => {
+    assert.equal((await call(s, "PUT", "/api/assistant/auditor", "u-kapila", { on: true })).status, 403);
+    assert.equal((await call(s, "PUT", "/api/assistant/auditor", "u-admin", { on: "yes" })).status, 400);
+    assert.equal((await readAuditorMode(s.store)).on, false);
+    assert.deepEqual(s.lines, []);
+  });
+
+  it("on: nobody has Mitra, the super admin too; the staff switch is left as it was; the log says who and when", async () => {
+    const set = await call(s, "PUT", "/api/assistant/auditor", "u-admin", { on: true });
+    assert.equal(set.status, 200);
+    assert.deepEqual(set.body, { on: true, by: "superadmin05@gmail.com", at: NOW.toISOString() });
+    assert.equal(s.lines.length, 1);
+    assert.equal(s.lines[0].action, "Auditor mode on");
+    for (const who of ["u-admin", "u-kapila"]) {
+      const chat = await call(s, "POST", "/api/assistant/chat", who, { message: "hi" });
+      assert.equal(chat.status, 403, who);
+      assert.deepEqual(chat.body, { error: AUDITOR_MODE_MESSAGE, code: ASSISTANT_OFF_CODE });
+      assert.equal(await assistantAllowedFor(PEOPLE[who], s.store), false, who);
+    }
+    assert.equal((await readAssistantSwitch(s.store)).staff, true, "the staff switch is untouched");
+    assert.equal(s.store.items.has(`company|${ASSISTANT_SWITCH_KEY}`), false, "nothing written over the staff switch");
+  });
+
+  it("pressed again: Mitra is back for everybody; pressing it as it is writes nothing", async () => {
+    await call(s, "PUT", "/api/assistant/auditor", "u-admin", { on: true });
+    assert.equal(s.lines.length, 1, "on again as it is: nothing logged");
+    const off = await call(s, "PUT", "/api/assistant/auditor", "u-admin", { on: false });
+    assert.equal(off.body.on, false);
+    assert.equal(s.lines[1].action, "Auditor mode off");
+    assert.equal((await call(s, "POST", "/api/assistant/chat", "u-admin", { message: "hi" })).status, 200);
+    assert.equal((await call(s, "POST", "/api/assistant/chat", "u-kapila", { message: "hi" })).status, 200);
+  });
+
+  it("off again with the staff switch off: the staff stay without Mitra, the super admin has it", async () => {
+    await call(s, "PUT", "/api/assistant/access", "u-admin", { staff: false });
+    assert.equal(await assistantAllowedFor(PEOPLE["u-admin"], s.store), true);
+    assert.equal(await assistantAllowedFor(PEOPLE["u-kapila"], s.store), false);
+    const chat = await call(s, "POST", "/api/assistant/chat", "u-kapila", { message: "hi" });
+    assert.equal(chat.body.error, "Mitra has been switched off for the staff by the super admin.");
   });
 });
