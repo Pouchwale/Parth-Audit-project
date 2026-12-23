@@ -3,6 +3,7 @@ import { FiCheck, FiEdit2, FiKey, FiList, FiMail, FiPlus, FiRefreshCw, FiRotateC
 import { accessApi, ApiError, emailApi, usersApi, type EmailSettingsAnswer, type ReminderContact } from "../api/client";
 import { AccessSection, useAccessDocs, useAccessRules } from "../components/access/AccessSection";
 import { MitraSwitch } from "../components/access/MitraSwitch";
+import { AuditorModeToggle } from "../components/access/AuditorModeToggle";
 import { BackupCard } from "../components/access/BackupCard";
 import { CustomerPortalCard } from "../components/access/CustomerPortalCard";
 import { PersonPicker } from "../components/access/PersonPicker";
@@ -812,6 +813,8 @@ export function UsersPage() {
       {/* Mitra for the staff: the super admin's one switch for the plant (components/access/MitraSwitch.tsx, 2-Nov-2026). */}
       {isAdmin && (
         <div className="mt-4">
+          {/* Auditor mode: the super admin's small switch that hides Mitra for everybody, the super admin too (§457). */}
+          <AuditorModeToggle />
           <MitraSwitch />
         </div>
       )}

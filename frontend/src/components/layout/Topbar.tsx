@@ -7,7 +7,6 @@ import { LogoutReview } from "../common/LogoutReview";
 import { pressable } from "../../utils/pressable";
 import { useSidebar } from "../../store/sidebar";
 import { auditorMode, demoModeAvailable } from "../../engine/features";
-import { AuditorModeButton } from "./AuditorModeButton";
 import { useT } from "../../i18n";
 import { NotificationBell } from "./NotificationBell";
 import { LanguageSwitcher } from "../common/LanguageSwitcher";
@@ -107,8 +106,6 @@ export function Topbar() {
             <FiZap size={13} /> <span className="topbar-label topbar-wide-label">{t("top.todaysBriefing")}</span>
           </button>
           <NotificationBell />
-          {/* AUDITOR MODE (§456): the super admin's on/off for Mitra, for everybody, the super admin too. */}
-          {user?.role === "admin" && <AuditorModeButton />}
           {/* PASSWORDS ARE THE SUPER ADMIN'S (REQUIREMENTS §105): only the super admin's
               own name opens "Change password"; everybody else signs in with the password
               the super admin gave them, so their name is only their name. */}

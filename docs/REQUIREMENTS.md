@@ -15390,3 +15390,9 @@ Mitra sounds button, voice or reactions - and the server refuses Mitra's routes 
 company item "auditorMode", GET/PUT /api/assistant/auditor, a line in the activity log). Pressed again, Mitra is as the
 staff switch of 2-Nov-2026 has it, which Auditor mode never changes. Today's briefing and the reminders stay. The pressing
 screen reloads at once; every other screen follows at its next page load, and the server refuses Mitra straight away.
+
+## §457 Auditor mode as a small switch on Users & Access (owner, 23-Dec-2026)
+
+"keep auditor mode button like a small toggle button in user and access where i can as a superadmin can on and off it".
+The top-bar button of §456 is gone; Auditor mode is a small on/off switch at the top of the Mitra cards on Users & Access
+(components/access/AuditorModeToggle.tsx), the super admin's alone, with who last switched it and when. It works as §456 says.
