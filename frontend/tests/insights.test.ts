@@ -431,7 +431,7 @@ test("C1 and C2 are about records the person may open: a Maintenance account is 
 test("a generated demo year gives no C1 or C2, read as of every month's end", () => {
   ensureDemoRecordsGeneratedForYear(2026);
   const demo = recordRepository.query({ isDemo: true });
-  assert.ok(demo.some((r) => r.documentId === "qc-inspection-pouching" && isHumanRecord(r)), "the demo year has inspection records to read");
+  assert.ok(demo.some((r) => r.documentId === "qc-inspection-printed-film" && isHumanRecord(r)), "the demo year has inspection records to read");
   const found: string[] = [];
   for (const end of ["2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31", "2026-06-30", "2026-07-31", "2026-08-31", TODAY]) {
     const asOf = demo.filter((r) => r.dueDate <= end);

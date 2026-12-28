@@ -1189,11 +1189,11 @@ export const SEED_DOCUMENTS: DocumentDefinition[] = [
     revisionDate: "2024-12-15",
     department: "Quality Assurance",
     module: "Quality Control — Inspection Records",
-    frequency: "Daily",
+    frequency: "As Required",
     status: "Configured",
     description: "Per-job pouch inspection: 11 test parameters (height, width, seal widths, gusset, thickness, zipper position, GSM, pouch weight, pouch type, leak test) against the FG product specification, lot status and QA inspector sign.",
     sourceFile: "Photographed F/QC/37 register (WhatsApp, 07-Sep-2026); laid out as the paper the owner sent on 24-Nov-2026 (REQUIREMENTS §319)",
-    schedule: { type: "daily" },
+    schedule: { type: "as-required" },
   },
   // F/QC/36, supplied on 02-Oct-2026 (REQUIREMENTS §86), between F/QC/37 and F/QC/35 — the
   // fourth of the lamination inspection records, printed as they are.
@@ -1207,12 +1207,12 @@ export const SEED_DOCUMENTS: DocumentDefinition[] = [
     revisionDate: "2024-12-15",
     department: "Quality Assurance",
     module: "Quality Control — Inspection Records",
-    frequency: "Daily",
+    frequency: "As Required",
     status: "Configured",
     description:
       "Inspection of a solvent base laminated roll: the job, its purchase order, the date and shift, the roll number, both substrates and which pass it is — then the composite GSM against the FG product specification (NA when the job goes on to a second or third pass), the green bond strength for indication only, and an odour test, with the lot status, the reason for any deviation and the QA inspector's sign.",
     sourceFile: "F-QC-36_Inspection record for SB Lamination Film.pdf (as supplied 02-Oct-2026); the company's own original is F-QC-36_Inspection record for SB Lamination Film.doc",
-    schedule: { type: "daily" },
+    schedule: { type: "as-required" },
   },
   {
     id: "qc-inspection-slitting",
@@ -1224,11 +1224,11 @@ export const SEED_DOCUMENTS: DocumentDefinition[] = [
     revisionDate: "2024-12-15",
     department: "Quality Assurance",
     module: "Quality Control — Inspection Records",
-    frequency: "Daily",
+    frequency: "As Required",
     status: "Configured",
     description: "Slitting inspection of laminated mother rolls: bond strength, odour test and slitted roll width against the job card, lot status and QA inspector sign.",
     sourceFile: "Photographed F/QC/35 register (WhatsApp, 07-Sep-2026); laid out as the paper the owner sent on 24-Nov-2026 (REQUIREMENTS §313)",
-    schedule: { type: "daily" },
+    schedule: { type: "as-required" },
   },
   {
     id: "qc-inspection-printed-film",

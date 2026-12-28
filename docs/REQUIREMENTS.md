@@ -15396,3 +15396,13 @@ screen reloads at once; every other screen follows at its next page load, and th
 "keep auditor mode button like a small toggle button in user and access where i can as a superadmin can on and off it".
 The top-bar button of §456 is gone; Auditor mode is a small on/off switch at the top of the Mitra cards on Users & Access
 (components/access/AuditorModeToggle.tsx), the super admin's alone, with who last switched it and when. It works as §456 says.
+
+## §458 F/QC/35, 36 and 37 started by hand only, no daily dates (owner, 28-Dec-2026)
+
+"remove dates so can create unlimited document according to what he needs ... make sure user will only create whatever amount
+of he want to create". They were Daily, a blank sheet for every day. Now they never fall due, whatever frequency or Indexing
+mode is set (documentRepository STARTED_BY_HAND, with F/HR/06), and New record starts a new sheet every time, several on one
+day too. At start the blank sheets the schedule made (Scheduled or Due, no observation) are deleted with a line each in the
+deleted records (data/qcInspectionCleanup.ts); a sheet started, written on or signed stays. The plant server's own copy of
+documentRepository.ts takes the same list, or its morning prepare would make the daily sheets again.
+Test: frontend/tests/qcByHand.test.ts.

@@ -39,6 +39,7 @@ import { sharpDailyFrequencyLifted, sharpDaySheetsFolded, sharpTypedLinesRestore
 import { str02SheetsCleaned } from "./str02Cleanup";
 import { syncPouchToolSheets } from "../engine/pouchTools";
 import { hr06SheetsCleaned } from "./hr06Cleanup";
+import { qcInspectionShellsCleaned } from "./qcInspectionCleanup";
 import { hrCriteriaBullets, hrDirectorDetails, hrDirectorNumbers, hrFeedbackSheetsOnFile, hrImpartedSheetsOnFile } from "./hrSuppliedOnFile";
 import { demoModeRuledOut } from "../engine/features";
 import { todayISO } from "../utils/date";
@@ -128,6 +129,8 @@ export function bootstrap(): void {
   syncPouchToolSheets();
   // F/HR/06 started by hand only (REQUIREMENTS §450): the old daily schedule's blank sheets go.
   hr06SheetsCleaned();
+  // F/QC/35, 36 and 37 started by hand only (REQUIREMENTS §458): the same.
+  qcInspectionShellsCleaned();
   // ...and an open sheet dated by its frequency, not the day New was pressed (REQUIREMENTS §208).
   datedByFrequency();
   // The calibration certificate's dates (§129) in the sheets still open, each with a line in its history.

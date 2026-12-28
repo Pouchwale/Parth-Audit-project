@@ -237,8 +237,25 @@ const formPerson = (record: RecordInstance): string => {
 };
 
 export function deleteRecordWithTrail(record: RecordInstance, actorName: string, reason: string): DeletionEntry {
+  const entry = deletionEntry(record, actorName, reason);
+  const log = [entry, ...readJSON<DeletionEntry[]>(DELETIONS_KEY, [])].slice(0, MAX_DELETIONS_KEPT);
+  writeJSON(DELETIONS_KEY, log);
+  recordRepository.remove(record.id);
+  if (!record.isDemo) logActivity("Record deleted", recordLabel(record), `It was ${record.status}. Reason: ${reason.trim() || "none given"}`, record.documentId);
+  return entry;
+}
+
+/** Many at once, each with its line in the deleted records, written in one go (REQUIREMENTS §458). */
+export function deleteRecordsWithTrail(records: readonly RecordInstance[], actorName: string, reason: string): number {
+  if (records.length === 0) return 0;
+  const entries = records.map((r) => deletionEntry(r, actorName, reason));
+  writeJSON(DELETIONS_KEY, [...entries, ...readJSON<DeletionEntry[]>(DELETIONS_KEY, [])].slice(0, MAX_DELETIONS_KEPT));
+  return recordRepository.removeIds(records.map((r) => r.id));
+}
+
+function deletionEntry(record: RecordInstance, actorName: string, reason: string): DeletionEntry {
   const doc = documentRepository.getById(record.documentId);
-  const entry: DeletionEntry = {
+  return {
     id: generateId("del"),
     recordId: record.id,
     documentId: record.documentId,
@@ -253,11 +270,6 @@ export function deleteRecordWithTrail(record: RecordInstance, actorName: string,
     ...(record.periodKey ? { periodKey: record.periodKey } : {}),
     ...(formPerson(record) ? { person: formPerson(record) } : {}),
   };
-  const log = [entry, ...readJSON<DeletionEntry[]>(DELETIONS_KEY, [])].slice(0, MAX_DELETIONS_KEPT);
-  writeJSON(DELETIONS_KEY, log);
-  recordRepository.remove(record.id);
-  if (!record.isDemo) logActivity("Record deleted", recordLabel(record), `It was ${record.status}. Reason: ${reason.trim() || "none given"}`, record.documentId);
-  return entry;
 }
 
 /**

@@ -32,6 +32,9 @@ function scheduleOverrides(): NonNullable<MasterData["scheduleOverrides"]> {
 }
 const EMPTY_OVERRIDES: NonNullable<MasterData["scheduleOverrides"]> = {};
 
+/** Started with New record only, whatever frequency or Indexing mode is set (REQUIREMENTS §450, §458). */
+const STARTED_BY_HAND: ReadonlySet<string> = new Set(["hr-induction-operators", "qc-inspection-slitting", "qc-inspection-sb-lamination", "qc-inspection-pouching"]);
+
 function loadAll(): DocumentDefinition[] {
   const issued = readJSONCached<DocumentDefinition[]>(KEY, []);
   const edits = formatEdits();
@@ -50,7 +53,8 @@ function loadAll(): DocumentDefinition[] {
     // Manual start: nothing falls due, a person starts a record when needed. Reference only / SAP: no records made in
     // DCRS (those already filled stay). Manual is the fill's own (engine/assistantPrepare.ts systemFills).
     // F/HR/06 is started by hand with New record, never dated by a schedule (the owner, 18-Dec-2026, REQUIREMENTS §450).
-    if (d.id === "hr-induction-operators") return { ...scheduled, schedule: { type: "as-required" as const }, frequency: "As Required" as const };
+    // F/QC/35, 36 and 37 too: as many sheets as the person starts, no daily dates (the owner, 28-Dec-2026, REQUIREMENTS §458).
+    if (STARTED_BY_HAND.has(d.id)) return { ...scheduled, schedule: { type: "as-required" as const }, frequency: "As Required" as const };
     const mode = indexModeOf(d.id, modes);
     if (mode === "Manual start" && !scheduled.isReferenceOnly) return { ...scheduled, schedule: { type: "as-required" as const }, frequency: "As Required" as const };
     if (mode === "Reference only" || mode === "SAP") return { ...scheduled, isReferenceOnly: true };
