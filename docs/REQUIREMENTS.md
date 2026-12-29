@@ -15416,3 +15416,13 @@ Record 1, Record 2 ..., and its own New record button, which starts one more rec
 earlier day's. A day to come is listed and opens on its day (§201). No blank records are made for the list. F/QC/13 and 34 stay
 Daily, so their reminder stays: the day's sheet the schedule made is the day's first record, and shows as the empty day until
 it is started. The top New record starts today's. Test: frontend/tests/dayRecords.test.ts.
+
+## §461 F/QC/15-A to G: the machine box is a drop-down of the plant's printing machines (owner, 29-Dec-2026)
+The owner: "in qc 15 A,B,C,D,E,F,G all the documents have a field name printing machine . we have to add a dropdown box in all
+of this documents with the dropdown values Gallus , Lombardi , AKO 520 , AKO 320 , AKO 670".
+The machine box above the grid of all seven area line clearance reports (15-A Printing, B Punching, C QC Machine Inspection,
+D QC Manual Inspection, E Slitting, F Shrink Sleeve Gluing, G Shrink Sleeve Cutting) is now a select of Gallus, Lombardi,
+AKO 520, AKO 320 and AKO 670 (LINE_CLEARANCE_MACHINES in qcLineClearanceLayouts.ts), in his order. Each paper keeps its own
+printed label (PRINTING / PUNCHING / ... MACHINE NAME). The choice is still carried to the next sheet; a sheet that already
+holds a typed name keeps showing it. The print shows the chosen name on the box's line, no arrow.
+Test: frontend/tests/qc15Machines461.test.ts.

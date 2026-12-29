@@ -3101,10 +3101,14 @@ function HeaderFieldInput({
   // (REQUIREMENTS §68, found while adding F/STR/01 in §71, whose stamp is
   // seven such questions).
   if (field.type !== "select" && field.type !== "yesno") return box("field", label, input);
+  const listed = field.type === "yesno" ? ["Yes", "No"] : (field.options ?? []);
+  // A name written before the box was a choice (F/QC/15-A to G's machine box, §461) stays shown and printed, and can be
+  // changed, as the grid's choices keep theirs (§437).
+  const choices = typeof value === "string" && value && !listed.includes(value) ? [value, ...listed] : listed;
   const choice = (
     <select className="input input-sm" {...bound} {...named} data-empty={value ? undefined : ""} disabled={!editable} value={value} onChange={(e) => onChange(e.target.value)}>
       <option value="">Select…</option>
-      {(field.type === "yesno" ? ["Yes", "No"] : (field.options ?? [])).map((o) => (
+      {choices.map((o) => (
         <option key={o} value={o}>
           {o}
         </option>

@@ -83,9 +83,18 @@ export const LINE_CLEARANCE_TITLE_LINES: Record<string, string> = {
   "qc-line-clearance-sleeve-cutting": "AREA LINE CLEARANCE REPORT -  SHRINK SLEEVE CUTTING",
 };
 
-/** The machine box printed above the grid — its label the paper's own words; the box is the rule of underscores the paper prints after them. */
+/**
+ * The plant's printing machines, the machine box's choices on all seven sheets (the owner, 29-Dec-2026, REQUIREMENTS §461).
+ * Exported so the tests read the same list.
+ */
+export const LINE_CLEARANCE_MACHINES = ["Gallus", "Lombardi", "AKO 520", "AKO 320", "AKO 670"];
+
+/**
+ * The machine box printed above the grid — its label the paper's own words; the box is the rule of underscores the paper
+ * prints after them. Since §461 a drop-down of the plant's printing machines (it was a text box).
+ */
 const machineBox = (label: string): LogHeaderField[] => [
-  { key: "machineName", label, type: "text", width: 300, autoFill: { carryForward: true } },
+  { key: "machineName", label, type: "select", options: LINE_CLEARANCE_MACHINES, width: 300, autoFill: { carryForward: true } },
 ];
 
 /** What every one of the seven says of its paper beside its own words: headings in the paper's letters, the machine box above the note. */
