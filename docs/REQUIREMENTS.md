@@ -15417,6 +15417,15 @@ earlier day's. A day to come is listed and opens on its day (§201). No blank re
 Daily, so their reminder stays: the day's sheet the schedule made is the day's first record, and shows as the empty day until
 it is started. The top New record starts today's. Test: frontend/tests/dayRecords.test.ts.
 
+## §460 F/QC/13, 34, 35, 36 and 37: a Calendar button in place of the list of days (owner, 29-Dec-2026)
+
+"don't list just add calendar button so user will click on any date according to he want and that date will open here and he can
+fill records and this applies to all document qc-13, 34, 35, 36, 37". Replaces the list of days of §459. A Calendar button above
+the records (components/common/DayCalendar.tsx) shows a month's dates, each with the number of its records; the month before and
+after are one press away. The date pressed opens on the page: its records as Record 1, Record 2 ..., and New record, which starts
+one more on that date every time. The day stays open after Back from a record, that day only; "Show the whole month" returns to
+the month's records, where empty days are not listed. A date still to come cannot be pressed (§201).
+
 ## §461 F/QC/15-A to G: the machine box is a drop-down of the plant's printing machines (owner, 29-Dec-2026)
 The owner: "in qc 15 A,B,C,D,E,F,G all the documents have a field name printing machine . we have to add a dropdown box in all
 of this documents with the dropdown values Gallus , Lombardi , AKO 520 , AKO 320 , AKO 670".

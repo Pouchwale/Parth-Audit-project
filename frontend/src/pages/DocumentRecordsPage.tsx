@@ -19,7 +19,8 @@ import { recordCoveringDate } from "../engine/recordCrud";
 import { STORE_REGISTER_ID } from "../engine/sharpTools";
 import { POUCH_TOOL_DOCS, syncPouchToolSheets } from "../engine/pouchTools";
 import { newRecordFromButton, noteOnOpen } from "../engine/newRecord";
-import { MANY_A_DAY, daysOfMonth, unstartedSheet } from "../engine/dayRecords";
+import { DayCalendar } from "../components/common/DayCalendar";
+import { MANY_A_DAY, recordsOnDay, unstartedSheet } from "../engine/dayRecords";
 import { slotOf } from "../engine/rulerSlots";
 import { isRulerVerification } from "../data/seed/qcRulerVerificationLayouts";
 import { createDefaultData } from "../engine/recordDefaults";
@@ -90,6 +91,25 @@ function keepPeriod(docId: string, p: RecordsPeriod): void {
     window.sessionStorage.setItem(PERIOD_KEY + docId, JSON.stringify(p));
   } catch {
     // (a browser that keeps nothing: the month is this visit's only)
+  }
+}
+
+const DAY_KEY = "dcrs.recordsDay.";
+/** The day a person opened on this format's calendar (§460), so Back from a record returns to it; dropped when the date changes. */
+function keptDay(docId: string, today: string): string | null {
+  try {
+    const d = JSON.parse(window.sessionStorage.getItem(DAY_KEY + docId) ?? "null") as { day?: string; on?: string } | null;
+    return d?.on === today && ISO.test(d.day ?? "") ? d.day! : null;
+  } catch {
+    return null;
+  }
+}
+function keepDay(docId: string, day: string | null, today: string): void {
+  try {
+    if (day) window.sessionStorage.setItem(DAY_KEY + docId, JSON.stringify({ day, on: today }));
+    else window.sessionStorage.removeItem(DAY_KEY + docId);
+  } catch {
+    // (a browser that keeps nothing: the day is this visit's only)
   }
 }
 
@@ -237,6 +257,15 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
     setPeriodState(p);
     setSelectedId(null);
     keepPeriod(docId, p);
+    setDay(null);
+    keepDay(docId, null, today);
+  };
+  // F/QC/13, 34, 35, 36 and 37: the day opened on the calendar, null for the month's records (§460).
+  const [day, setDay] = useState<string | null>(() => (MANY_A_DAY.includes(docId) ? keptDay(docId, today) : null));
+  const openDay = (date: string) => {
+    setPeriod({ year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)) - 1 });
+    setDay(date);
+    keepDay(docId, date, today);
   };
   const [cvOpen, setCvOpen] = useState(false);
   // Opening a format's page is a line of the activity log (REQUIREMENTS §62).
@@ -284,7 +313,7 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
   const hr = hrPageForDocument(doc.id);
   const layout = doc.kind === "log-sheet" ? getLogSheetLayout(doc.id) : undefined;
   // Newest first; of two on one day, the one started last (REQUIREMENTS §93).
-  // F/QC/13, 34, 35, 36 and 37 list the month's days (§459): a day's sheet nobody started is the empty day, not a record.
+  // F/QC/13, 34, 35, 36 and 37 open a day on the calendar (§459, §460): a day's sheet nobody started is the empty day, not a record.
   const byDay = MANY_A_DAY.includes(doc.id);
   const records = (recordRepository.query({ documentId: doc.id, isDemo }) as RecordInstance[])
     .filter((r) => !byDay || !unstartedSheet(r))
@@ -296,23 +325,26 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
   // ...of the month chosen above the list (REQUIREMENTS §227): its records only; this month's shows the record New opens.
   const listed = records.filter((r) => inPeriod(r.dueDate, period));
   const covering = byDay ? undefined : recordCoveringDate(doc, today, isDemo);
-  const days = byDay && period.month !== "all" ? daysOfMonth(period.year, period.month, listed, today) : null;
+  const dayRecords = byDay && day ? recordsOnDay(listed, day) : null;
+  const inView = dayRecords ? listed.filter((r) => r.dueDate === day) : listed;
+  const counts = new Map<string, number>();
+  if (byDay) records.forEach((r) => counts.set(r.dueDate, (counts.get(r.dueDate) ?? 0) + 1));
   const mayStart = !doc.isReferenceOnly && mayDo(doc.id, "start");
   const shown =
-    listed.find((r) => r.id === selectedId) ??
+    inView.find((r) => r.id === selectedId) ??
     (covering && inPeriod(covering.dueDate, period) ? covering : undefined) ??
-    listed.find((r) => compareISO(r.dueDate, today) <= 0) ??
-    listed[0];
+    inView.find((r) => compareISO(r.dueDate, today) <= 0) ??
+    inView[0];
   const blank: RecordInstance<LogSheetData> | undefined =
     !shown && layout
       ? {
           id: "blank-format",
           documentId: doc.id,
           periodKey: "",
-          dueDate: today,
+          dueDate: day ?? today,
           status: "Scheduled",
           isDemo,
-          data: createDefaultData(doc, today, master) as LogSheetData,
+          data: createDefaultData(doc, day ?? today, master) as LogSheetData,
           createdAt: today,
           updatedAt: today,
         }
@@ -325,13 +357,13 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
   const numbers = runningNumbers(doc, records);
   const detailsTitle = isRulerVerification(doc.id) || numbers ? "Serial number" : hr?.labelTitle ?? "Details";
 
-  const startRecord = (onDay?: string) => {
+  const startRecord = () => {
     // F/STR/02 (the owner, 15-Dec-2026, §445): New record is a new, empty sheet every time - never the day's sheet already
     // written on - dated in the month the list is on: today in this month, the 1st of an earlier month.
     const shownMonth = period.month === "all" ? null : `${period.year}-${String(period.month + 1).padStart(2, "0")}`;
-    const day = doc.id === STORE_REGISTER_ID && shownMonth && compareISO(`${shownMonth}-01`, `${today.slice(0, 7)}-01`) < 0 ? `${shownMonth}-01` : today;
+    const usual = doc.id === STORE_REGISTER_ID && shownMonth && compareISO(`${shownMonth}-01`, `${today.slice(0, 7)}-01`) < 0 ? `${shownMonth}-01` : today;
     // New record: this period's record first, then the next one's (REQUIREMENTS §211, engine/newRecord.ts).
-    const { record, notice } = newRecordFromButton(doc, isDemo, onDay ?? day);
+    const { record, notice } = newRecordFromButton(doc, isDemo, day ?? usual);
     noteOnOpen(record.id, notice);
     bump();
     navigate(routeForRecord(doc, record.id));
@@ -386,8 +418,8 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
           )}
           {/* Not beside a sheet being designed: it would file a record before the pop-up could ask about leaving. */}
           {!doc.isReferenceOnly && !designing && mayDo(doc.id, "start") && (
-            <button className="btn btn-primary btn-sm" data-action="document-new-record" onClick={() => startRecord()}>
-              <FiPlus size={12} /> New record
+            <button className="btn btn-primary btn-sm" data-action="document-new-record" onClick={startRecord}>
+              <FiPlus size={12} /> New record{day && day !== today ? ` · ${formatDisplayDate(day)}` : ""}
             </button>
           )}
           <button className="btn btn-secondary btn-sm" onClick={() => navigate(hr ? "/hr" : `/library/${moduleSlug(doc.module)}`)}>
@@ -446,6 +478,30 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
             </div>
           </div>
 
+          {byDay && (
+            <div className="flex items-center gap-2 wrap mb-2">
+              <DayCalendar
+                value={day}
+                onPick={openDay}
+                counts={counts}
+                year={period.year}
+                month={period.month === "all" ? Number(today.slice(5, 7)) - 1 : period.month}
+                today={today}
+              />
+              {day ? (
+                <>
+                  <strong data-state="day-open">
+                    {formatDisplayDate(day)} {WEEKDAY_NAMES[fromISODate(day).getDay()]}
+                  </strong>
+                  <button type="button" className="btn btn-ghost btn-sm" data-action="close-day" onClick={() => setPeriod(period)}>
+                    Show the whole month
+                  </button>
+                </>
+              ) : (
+                <span className="text-sm text-muted">Choose a date to open it and fill its records.</span>
+              )}
+            </div>
+          )}
           <MonthBar value={period} onChange={setPeriod} years={Array.from(new Set(records.map((r) => Number(r.dueDate.slice(0, 4))).filter((y) => y > 2000)))} today={today} />
           <div className="doc-table">
             <table className="compact records-list" data-table="document-records">
@@ -461,32 +517,30 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
                 </tr>
               </thead>
               <tbody>
-                {!days && records.length === 0 && (
+                {!dayRecords && records.length === 0 && (
                   <tr>
                     <td colSpan={7} className="text-muted text-center" style={{ padding: 20 }}>
                       No {documentTextIn(doc.name, lang)} on file yet{isDemo ? " (demo)" : ""} — start one with New record.{layout ? " The blank format is shown below." : ""}
                     </td>
                   </tr>
                 )}
-                {!days && records.length > 0 && listed.length === 0 && (
+                {!dayRecords && records.length > 0 && listed.length === 0 && (
                   <tr>
                     <td colSpan={7} className="text-muted text-center" style={{ padding: 20 }} data-state="month-empty">
                       No record dated in {period.month === "all" ? "any month" : `${MONTH_NAMES[period.month]} ${period.year}`} — choose another month, or All months.
                     </td>
                   </tr>
                 )}
-                {days?.map((d) => (
-                  <React.Fragment key={d.date}>
-                    <tr data-day={d.date} className={d.date === today ? "is-today" : ""}>
-                      <td className="font-semibold">
-                        {formatDisplayDate(d.date)} <span className="text-muted">{WEEKDAY_NAMES[fromISODate(d.date).getDay()]}</span>
-                      </td>
-                      <td colSpan={5} className={d.records.length > 0 ? "text-sm" : "text-sm text-faint"}>
-                        {d.records.length > 0 ? `${d.records.length} record${d.records.length === 1 ? "" : "s"}` : d.coming ? "Opens on its day" : "No record yet"}
+                {dayRecords && day && (
+                  <>
+                    <tr data-day={day}>
+                      <td className="font-semibold">{formatDisplayDate(day)}</td>
+                      <td colSpan={5} className={dayRecords.length > 0 ? "text-sm" : "text-sm text-faint"}>
+                        {dayRecords.length > 0 ? `${dayRecords.length} record${dayRecords.length === 1 ? "" : "s"}` : "No record yet"}
                       </td>
                       <td style={{ textAlign: "right" }}>
-                        {mayStart && !d.coming && (
-                          <button className="btn btn-secondary btn-sm" data-action="new-on-day" onClick={() => startRecord(d.date)} title={`A new record dated ${formatDisplayDate(d.date)}`}>
+                        {mayStart && (
+                          <button className="btn btn-secondary btn-sm" data-action="new-on-day" onClick={startRecord} title={`A new record dated ${formatDisplayDate(day)}`}>
                             <FiPlus size={12} /> New record
                           </button>
                         )}
@@ -494,7 +548,7 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
                     </tr>
                     <RecordLines
                       doc={doc}
-                      records={d.records}
+                      records={dayRecords}
                       lang={lang}
                       numbers={numbers}
                       countedInDay
@@ -502,9 +556,9 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
                       onSelect={setSelectedId}
                       onOpen={(id) => navigate(routeForRecord(doc, id))}
                     />
-                  </React.Fragment>
-                ))}
-                {!days && (
+                  </>
+                )}
+                {!dayRecords && (
                   <RecordLines
                     doc={doc}
                     records={listed}
@@ -518,12 +572,12 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
               </tbody>
             </table>
           </div>
-          {listed.length > 1 && <div className="text-xs text-muted mt-2">Click a line to show that record below; Open takes it to its own page to fill in, submit or verify.</div>}
+          {inView.length > 1 && <div className="text-xs text-muted mt-2">Click a line to show that record below; Open takes it to its own page to fill in, submit or verify.</div>}
 
           {layout && preview && (
             <div className="mt-5" data-section="document-preview" data-record={preview.id}>
               <div className="flex items-center justify-between wrap gap-2 mb-2">
-                <h2 className="text-lg">{shown ? `On file — ${numbers ? `Serial number ${numbers.get(shown.id) ?? ""} · ${formatDisplayDate(shown.dueDate)}` : describeRecord(doc, shown, lang) || formatDisplayDate(shown.dueDate)}` : records.length > 0 && period.month !== "all" ? `Blank format — nothing dated in ${MONTH_NAMES[period.month]} ${period.year}` : "Blank format — nothing on file yet"}</h2>
+                <h2 className="text-lg">{shown ? `On file — ${numbers ? `Serial number ${numbers.get(shown.id) ?? ""} · ${formatDisplayDate(shown.dueDate)}` : describeRecord(doc, shown, lang) || formatDisplayDate(shown.dueDate)}` : day ? `Blank format — nothing dated ${formatDisplayDate(day)}` : records.length > 0 && period.month !== "all" ? `Blank format — nothing dated in ${MONTH_NAMES[period.month]} ${period.year}` : "Blank format — nothing on file yet"}</h2>
                 <div className="flex items-center gap-2 wrap">
                   {shown && <StatusBadge status={shown.status} />}
                   {shown ? (
@@ -531,7 +585,7 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
                       Open record <FiExternalLink size={12} />
                     </button>
                   ) : mayDo(doc.id, "start") ? (
-                    <button className="btn btn-primary btn-sm" data-action="start-from-blank" onClick={() => startRecord()}>
+                    <button className="btn btn-primary btn-sm" data-action="start-from-blank" onClick={startRecord}>
                       <FiPlus size={12} /> Start this record
                     </button>
                   ) : null}
