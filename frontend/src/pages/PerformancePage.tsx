@@ -13,11 +13,13 @@ import { COMPANY } from "../data/seed/masterData";
 import { departmentName } from "../data/seed/departments";
 import { departmentScope, departmentScopeLabel, seesEveryDepartment } from "../engine/departmentScope";
 import { documentOpenRoute } from "../engine/documentRoutes";
+import { PersonDocumentsDialog } from "../components/common/PersonDocumentsDialog";
 import {
   AS_REQUIRED_DAYS,
   PERIODS,
   closedDays,
   decisionText,
+  documentGroups,
   escalationLine,
   formatMinus,
   grade,
@@ -324,15 +326,19 @@ export function PersonCard({
   scope,
   onOpen,
   escalated,
+  onDetails,
 }: {
   p: PersonScore;
   lang: Language;
   scope: string[] | null;
   onOpen: (doc: DocumentDefinition) => void;
   escalated?: Escalation[];
+  /** §464: the person's documents — given, filled, not filled — in a pop-up. */
+  onDetails?: (p: PersonScore) => void;
 }) {
   const minus = useMinusWords();
   const unseen = outsideView(p, scope);
+  const groups = p.answers ? documentGroups(p.documents) : null;
   return (
     <div
       className="score-card"
@@ -359,7 +365,13 @@ export function PersonCard({
           {/* THE SCORE IS THE MINUS SCORE (REQUIREMENTS §92, the owner, 13-Oct-2026): the share of the records due never done,
               "−20" or "0", the only figure on the card; the score out of 100 is shown nowhere. */}
           <div className="score-card-figure" data-tone={p.minus < 0 ? "minus" : "zero"}>
-            <MinusFigure minus={p.minus} className={`score-big score-minus-figure ${p.minus < 0 ? "text-danger" : ""}`} field="person-score" />
+            {onDetails ? (
+              <button type="button" className="score-figure-open" title="See the documents: filled and not filled" data-action="open-person-documents-figure" onClick={() => onDetails(p)}>
+                <MinusFigure minus={p.minus} className={`score-big score-minus-figure ${p.minus < 0 ? "text-danger" : ""}`} field="person-score" />
+              </button>
+            ) : (
+              <MinusFigure minus={p.minus} className={`score-big score-minus-figure ${p.minus < 0 ? "text-danger" : ""}`} field="person-score" />
+            )}
           </div>
           <div className="score-minus" data-field="person-minus" data-minus={p.minus} data-open-today={p.openToday} data-tone={p.minus < 0 ? "minus" : "zero"}>
             <span {...minus.hold("score-minus-label")}>
@@ -402,6 +414,12 @@ export function PersonCard({
       <p className="score-decision" data-section="person-decision">
         <DecisionLine decision={p.decision} />
       </p>
+
+      {onDetails && groups && (
+        <button type="button" className="btn btn-secondary btn-sm score-docs-button no-print" data-action="open-person-documents" onClick={() => onDetails(p)}>
+          See documents: <span className="text-danger">{groups.notFilled.length} not filled</span> · <span className="text-success">{groups.filled.length} filled</span> · {groups.nothingDue.length} nothing due
+        </button>
+      )}
 
       {p.shared.length > 0 && (
         <p className="text-xs text-faint mt-2">Shares documents of {p.shared.map(departmentName).join(" and ")} with somebody else who answers for them: a record counts for whoever handed it in.</p>
@@ -479,6 +497,8 @@ export function PerformancePage() {
   const today = todayISO();
   const [periodKey, setPeriodKey] = useState<PeriodKey>("this-month");
   const scorecardRef = useRef<HTMLDivElement>(null);
+  // §464: whose documents are shown in the pop-up, by account id (so a new period shows that period's).
+  const [detailsOf, setDetailsOf] = useState<string | null>(null);
 
   // THE ACCOUNTS, from the server. null while they are being read.
   const [people, setPeople] = useState<DirectoryPerson[] | null>(null);
@@ -826,7 +846,7 @@ export function PerformancePage() {
           ) : (
             <div className="score-cards">
               {cards.byPerson.map((p) => (
-                <PersonCard key={p.person.id} p={p} lang={lang} scope={scope} onOpen={open} escalated={escalatedBy.get(p.person.id)} />
+                <PersonCard key={p.person.id} p={p} lang={lang} scope={scope} onOpen={open} escalated={escalatedBy.get(p.person.id)} onDetails={(x) => setDetailsOf(x.person.id)} />
               ))}
             </div>
           )}
@@ -904,6 +924,10 @@ export function PerformancePage() {
           <DocumentsTable key={`${periodKey}|${isDemo}`} rows={cards.byDocument} lang={lang} onOpen={open} />
         </div>
       </div>
+      {(() => {
+        const shown = detailsOf ? cards.byPerson.find((p) => p.person.id === detailsOf) : undefined;
+        return shown ? <PersonDocumentsDialog person={shown} range={range} onClose={() => setDetailsOf(null)} /> : null;
+      })()}
     </div>
   );
 }

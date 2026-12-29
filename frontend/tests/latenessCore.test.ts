@@ -453,7 +453,11 @@ function asBefore(cards: Scorecards): Scorecards {
   };
   return {
     period: cards.period,
-    byPerson: cards.byPerson.map((p) => ({ ...strip(p), worst: p.worst.map(strip) })),
+    // §464 adds each person's documents (the list behind a click on their score): taken off here, and held below to add up to the person's own figures.
+    byPerson: cards.byPerson.map(({ documents: _documents, ...p }) => {
+      void _documents;
+      return { ...strip(p as typeof cards.byPerson[number]), worst: p.worst.map(strip) };
+    }),
     byDepartment: cards.byDepartment.map(strip),
     byModule: cards.byModule.map(strip),
     byDocument: cards.byDocument.map(strip),
@@ -473,6 +477,12 @@ test("every scorecard is the same as before — people, departments, modules, do
           const before = REFERENCE.scorecardsRef(side, documents, PEOPLE, period, today, c.ref);
           const where = `${typeof period === "string" ? period : `${period.from}..${period.to}`} judged on ${today}, ${c.label}, ${isDemo ? "demo" : "live"}`;
           assert.deepEqual(asBefore(now), before, where);
+          // §464: a person's documents add up to the person's own figures.
+          for (const p of now.byPerson) {
+            const sum = (k: "due" | "onTime" | "late" | "overdue") => p.documents.reduce((n, d) => n + d[k], 0);
+            assert.deepEqual([sum("due"), sum("onTime"), sum("late"), sum("overdue")], p.answers ? [p.due, p.onTime, p.late, p.overdue] : [0, 0, 0, 0], `${where}: ${p.person.name}'s documents`);
+            for (const d of p.documents) assert.equal(d.missed.length, d.overdue, `${where}: ${p.person.name}, ${d.doc.id} missed dates`);
+          }
           // The minus score beside it (§92), as FMS counts it: the share of the records due never done, exactly 0 (never -0) when none.
           for (const l of linesOf(now)) {
             const fms = l.due > 0 && l.overdue > 0 ? Math.min(Math.round(((l.due - l.overdue) / l.due) * 100) - 100, -1) : 0;

@@ -15455,3 +15455,13 @@ The owner: "make superadmin Dashboard as simple as you can and superadmin don't 
 - The super admin (role admin) gets a dashboard of its own (components/dashboard/SuperAdminDashboard.tsx). It has no record to fill: no Records due today, no My day card, no briefing, no Today/This month tiles and no Modules card.
 - It shows three counts (Filled today, Waiting for verification, Overdue this month; Overdue opens the Performance page), the minus score of every person (§92, unchanged, the list scrolls inside its card), the 8 newest filled documents (each opens its record, See all opens Document Files) and the 8 newest Activity Log lines (See all opens the Activity Log).
 - Every other account keeps its own dashboard unchanged.
+
+## §464 A click on a person's score shows their documents: given, filled, not filled (29-Dec-2026)
+
+The owner: "in the scoring dashboard it should be clearly visible when we click the particular persons score that which documents were assigned to that person , which all documents they filled and which documents they did not fill . it should be easily understandable and clearly visible to the user and to the super admin".
+
+- The scorecard now gives every person every document they answer for (engine/performance.ts PersonScore.documents), the ones with nothing due too, with the due dates of each record never done. documentGroups sorts them into Not filled, Filled and Given, nothing due.
+- One pop-up (components/common/PersonDocumentsDialog.tsx) shows them: the period, "N documents given to … Of X records due, Y filled and Z not filled", the minus score, three counts, then the three groups — not filled in red with how many and the dates, filled in green with on time and late, nothing due in grey. Every line has Open.
+- The super admin opens it by clicking a person on the dashboard's score list (TeamScoreCard) or by "See documents" or the score figure on a Performance Scorecard card.
+- Every other person has a My score card on their own dashboard (components/common/MyScoreCard.tsx): their minus score, records filled of those due, the three counts and "See my documents". Its figures are the scorecard's own, worked out over the accounts list as the Performance page does.
+- It only reads. Test: frontend/tests/personDocuments464.test.ts; latenessCore's comparison takes the new list off and checks it adds up to each person's figures.

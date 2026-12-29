@@ -395,6 +395,37 @@ export interface PersonScore extends ScoreLine {
   shared: string[];
   /** Up to three documents with something late or never done, worst first. */
   worst: DocumentScore[];
+  /**
+   * EVERY DOCUMENT GIVEN TO THEM (REQUIREMENTS §464): each document they answer for, with what they filled and did not
+   * fill in the period — the ones with nothing due too — so a click on their score lists it all. Not filled first.
+   */
+  documents: PersonDocument[];
+}
+
+/** One document of a person's (REQUIREMENTS §464): its figures for them, and the due dates of the records never done. */
+export interface PersonDocument extends DocumentScore {
+  /** The due dates of the records never done, oldest first. */
+  missed: string[];
+}
+
+/** A person's documents in the three groups the score's pop-up shows (REQUIREMENTS §464). */
+export interface DocumentGroups {
+  /** Something fell due and was never done. */
+  notFilled: PersonDocument[];
+  /** Everything that fell due was filled, on time or late. */
+  filled: PersonDocument[];
+  /** Nothing fell due in the period (none yet, or not due until later). */
+  nothingDue: PersonDocument[];
+}
+
+export function documentGroups(documents: readonly PersonDocument[]): DocumentGroups {
+  const groups: DocumentGroups = { notFilled: [], filled: [], nothingDue: [] };
+  for (const d of documents) {
+    if (d.overdue > 0) groups.notFilled.push(d);
+    else if (d.due > 0) groups.filled.push(d);
+    else groups.nothingDue.push(d);
+  }
+  return groups;
 }
 
 export interface Scorecards {
@@ -455,6 +486,9 @@ export function scorecards(
 
   const perDocument = new Map<string, Tally>();
   const perPerson = new Map<string, Map<string, Tally>>();
+  // §464: what each person was given and the dates they missed, for the list behind their score.
+  const givenTo = new Map<string, Set<string>>();
+  const missedBy = new Map<string, Map<string, string[]>>();
   const tallyIn = (map: Map<string, Tally>, key: string): Tally => {
     let t = map.get(key);
     if (!t) {
@@ -495,6 +529,13 @@ export function scorecards(
           perPerson.set(a.id, mine);
         }
         count(tallyIn(mine, doc.id), j, what, r.dueDate, endsToday);
+        if (j.outcome === "overdue") {
+          let theirs = missedBy.get(a.id);
+          if (!theirs) missedBy.set(a.id, (theirs = new Map()));
+          const dates = theirs.get(doc.id);
+          if (dates) dates.push(r.dueDate);
+          else theirs.set(doc.id, [r.dueDate]);
+        }
       }
     },
     answerersOf
@@ -502,6 +543,9 @@ export function scorecards(
           const list = answerersOf(d);
           const code = departmentOfDocument(d.id, d.formatNo) ?? "";
           for (const p of list) {
+            let given = givenTo.get(p.id);
+            if (!given) givenTo.set(p.id, (given = new Set()));
+            given.add(d.id);
             let set = answeredModules.get(p.id);
             if (!set) answeredModules.set(p.id, (set = new Set()));
             if (code) set.add(code);
@@ -559,6 +603,20 @@ export function scorecards(
         if (doc && t.late + t.overdue > 0) theirs.push(documentScore(doc, t));
       }
       const scored = line(total, today);
+      // §464: every document given to them — by the access rules, or else their departments' — and any they were counted on.
+      const given = new Set<string>(perPerson.get(person.id)?.keys() ?? []);
+      if (kept.length > 0) {
+        if (answers) for (const id of givenTo.get(person.id) ?? []) given.add(id);
+        else for (const [id, code] of departmentOf) if (kept.includes(code)) given.add(id);
+      }
+      const documents: PersonDocument[] = [];
+      for (const id of given) {
+        const doc = docsById.get(id);
+        if (!doc) continue;
+        const missed = (missedBy.get(person.id)?.get(id) ?? []).slice().sort();
+        documents.push({ ...documentScore(doc, perPerson.get(person.id)?.get(id) ?? emptyTally()), missed });
+      }
+      documents.sort((a, b) => worstFirst(a, b) || a.doc.formatNo.localeCompare(b.doc.formatNo) || a.doc.name.localeCompare(b.doc.name));
       return {
         ...scored,
         decision:
@@ -570,6 +628,7 @@ export function scorecards(
         answers: kept.length > 0,
         shared: answers ? Array.from(sharedModules.get(person.id) ?? []).sort() : kept.filter((code) => (accountsOf.get(code)?.length ?? 0) > 1),
         worst: theirs.sort((a, b) => worstFirst(a, b) || a.doc.name.localeCompare(b.doc.name)).slice(0, 3),
+        documents: kept.length > 0 ? documents : [],
       };
     })
     // The people who are scored first, worst first; the ones who are only listed after them.

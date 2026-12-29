@@ -4982,3 +4982,50 @@ button.sa-row:hover { background: var(--neutral-soft); }
   .sa-count-value { font-size: 22px; }
   .sa-count-label { font-size: 12px; }
 }
+
+/* REQUIREMENTS §464: a person's documents behind their score — given, filled, not filled (PersonDocumentsDialog),
+   opened from the super admin's score list, the Performance Scorecard's cards and a person's own My score card. */
+.team-minus-clickable { cursor: pointer; transition: border-color .12s, background .12s; }
+.team-minus-clickable:hover, .team-minus-clickable:focus-visible { border-color: var(--accent, var(--color-primary)); background: var(--neutral-soft); outline: none; }
+.team-minus-click-hint { color: var(--ink-2); }
+.score-figure-open { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit; text-decoration: underline dotted; text-underline-offset: 6px; }
+.score-docs-button { margin-top: 10px; width: 100%; justify-content: center; flex-wrap: wrap; white-space: normal; }
+.pdoc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 12px; }
+.pdoc-summary { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.pdoc-score { font-size: 34px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.pdoc-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.pdoc-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--surface); font: inherit; text-align: left; color: var(--ink); }
+button.pdoc-tile { cursor: pointer; }
+.pdoc-tile-value { font-size: 24px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pdoc-tile-label { font-size: 13px; color: var(--ink-2); }
+.pdoc-tile[data-tile="not-filled"] { border-left: 4px solid var(--danger); }
+.pdoc-tile[data-tile="not-filled"] .pdoc-tile-value { color: var(--danger); }
+.pdoc-tile[data-tile="filled"] { border-left: 4px solid var(--success); }
+.pdoc-tile[data-tile="filled"] .pdoc-tile-value { color: var(--success); }
+.pdoc-tile[data-tile="nothing-due"] { border-left: 4px solid var(--ink-3, #9aa0a6); }
+.pdoc-group { margin-top: 14px; }
+.pdoc-group-title { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; }
+.pdoc-group[data-group="not-filled"] .pdoc-group-title { color: var(--danger); }
+.pdoc-group[data-group="filled"] .pdoc-group-title { color: var(--success); }
+.pdoc-group[data-group="nothing-due"] .pdoc-group-title { color: var(--ink-2); }
+.pdoc-group-count { display: inline-block; min-width: 22px; padding: 0 7px; border-radius: 999px; background: var(--neutral-soft); color: var(--ink); font-size: 12px; text-align: center; }
+.pdoc-group-hint { margin: 2px 0 6px; font-size: 12px; color: var(--ink-2); }
+.pdoc-empty { margin: 0; font-size: 13px; color: var(--ink-2); }
+.pdoc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pdoc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--surface); }
+.pdoc-group[data-group="not-filled"] .pdoc-row { border-left: 4px solid var(--danger); }
+.pdoc-group[data-group="filled"] .pdoc-row { border-left: 4px solid var(--success); }
+.pdoc-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pdoc-name { font-size: 14px; color: var(--ink); overflow-wrap: anywhere; }
+.pdoc-freq { margin-left: 8px; font-size: 12px; color: var(--ink-2); }
+.pdoc-figures { font-size: 13px; color: var(--ink-2); }
+.pdoc-dates { font-size: 12px; color: var(--ink-2); }
+.pdoc-today { font-size: 12px; }
+.my-score-body { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.my-score-figure { font-size: 36px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.my-score-words { display: flex; flex-direction: column; gap: 2px; }
+@media (max-width: 560px) {
+  .pdoc-tiles { grid-template-columns: 1fr; }
+  .pdoc-row { flex-direction: column; align-items: stretch; }
+  .pdoc-head { flex-direction: column; }
+}

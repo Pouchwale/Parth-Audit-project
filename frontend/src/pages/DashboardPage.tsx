@@ -22,6 +22,8 @@ import { openBriefing } from "../components/common/AssistantBriefingPopup";
 import { documentTextIn } from "../i18n/documentText";
 import { DashboardInsights } from "../components/insights/DashboardInsights";
 import { MyDayCard } from "../components/common/MyDayCard";
+// REQUIREMENTS §464: the person's own score, and a click shows their documents — filled and not filled.
+import { MyScoreCard } from "../components/common/MyScoreCard";
 // REQUIREMENTS §85: the guided tour of the whole software — by itself once a day, and "Take the tour" any time.
 import { GuidedTour, startTour } from "../components/tour/GuidedTour";
 // REQUIREMENTS §463 (29-Dec-2026): the super admin fills no document, so their dashboard is a simple one of its own.
@@ -156,6 +158,8 @@ export function DashboardPage() {
 
       {/* The person's own day — done, streak, the next thing to do and why it matters (REQUIREMENTS §81). */}
       {!isDemo && <MyDayCard />}
+
+      <MyScoreCard />
 
       {/* Every person's minus score (REQUIREMENTS §92) is on the super admin's own dashboard now (§463). */}
 
