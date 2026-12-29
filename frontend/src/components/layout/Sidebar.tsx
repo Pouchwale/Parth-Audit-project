@@ -625,6 +625,8 @@ const ACCESS_ITEM: NavItem = { to: "/access", labelKey: "nav.accessDashboard", i
 // THE MASTER LIST OF WHO DOES WHAT is the super admin's too (REQUIREMENTS §110), beside Users & Access: every document in
 // F/SYS/02's order, who fills it, and each person's level.
 const MASTER_LIST_ITEM: NavItem = { to: "/master-list", labelKey: "nav.masterList", icon: FiList };
+// Each account's documents, each openable (REQUIREMENTS §462).
+const USER_MASTER_LIST_ITEM: NavItem = { to: "/user-master-list", labelKey: "nav.userMasterList", icon: FiUsers };
 // INDEXING is the super admin's too (indexing/IndexingPage.tsx): every format and document, its versions and formulas.
 const INDEXING_ITEM: NavItem = { to: "/indexing", labelKey: "nav.indexing", icon: FiList };
 
@@ -715,7 +717,7 @@ export function Sidebar() {
     const withMaster = mayOpenMasterData(user) ? all : all.filter((item) => item.to !== "/master-data");
     // Kapila Barad's System menu is Master Data alone (engine/masterDataAccess.ts mayOpenSystemPages, the owner, 3-Nov-2026, §173).
     const items = mayOpenSystemPages(user) ? withMaster : withMaster.filter((item) => item.to === "/master-data");
-    return user?.role === "admin" ? [...items, INDEXING_ITEM, USERS_ITEM, FREQUENCY_ITEM, MASTER_LIST_ITEM, ACCESS_ITEM, DATABASE_OVERVIEW_ITEM] : items;
+    return user?.role === "admin" ? [...items, INDEXING_ITEM, USERS_ITEM, FREQUENCY_ITEM, MASTER_LIST_ITEM, USER_MASTER_LIST_ITEM, ACCESS_ITEM, DATABASE_OVERVIEW_ITEM] : items;
   }, [user]);
   const { visible, narrow, close } = useSidebar();
   const [openState, setOpenState] = useState<Record<string, boolean>>(loadOpenState);

@@ -50,6 +50,7 @@ import { ActivityLogPage } from "./pages/ActivityLogPage";
 import { DatabaseOverviewPage } from "./pages/DatabaseOverviewPage";
 import { AccessDashboardPage } from "./pages/AccessDashboardPage";
 import { MasterListPage } from "./pages/MasterListPage";
+import { UserMasterListPage } from "./pages/UserMasterListPage";
 // INDEXING: the index of every format and document, the super admin's (indexing/IndexingPage.tsx).
 import { IndexingPage } from "../../indexing/IndexingPage";
 // Every format's printed words as the index changed them, and the super admin's Text & layout panel (indexing/TextDesigner.tsx).
@@ -212,6 +213,9 @@ function RouteSwitch() {
     // The master list of who does what: every document in F/SYS/02's order, who fills it and each person's level — the super admin's (REQUIREMENTS §110).
     case "master-list":
       return <MasterListPage />;
+    // The same list person by person: each account's documents, each openable — the super admin's (REQUIREMENTS §462).
+    case "user-master-list":
+      return <UserMasterListPage />;
     // The index of every format and document, its versions and formulas — the super admin's (indexing/).
     // (the super admin's alone, opened from the menu or typed into the address bar: §406)
     case "indexing":

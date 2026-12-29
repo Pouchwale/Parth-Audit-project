@@ -238,6 +238,8 @@ const SIMPLE_ROUTES = new Set([
   "indexing",
   // /master-list — the master list of who does what, the super admin's own (REQUIREMENTS §110).
   "master-list",
+  // /user-master-list — the master list person by person, the super admin's own (REQUIREMENTS §462).
+  "user-master-list",
   // /performance — the scorecard: who did their documents on time (REQUIREMENTS §64).
   "performance",
   // /notifications — each person's notifications, by day, from the server's ledger (REQUIREMENTS §97).

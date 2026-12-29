@@ -293,3 +293,42 @@ export function masterAccess(sections: readonly MasterSection[], rules: AccessRu
     rules
   );
 }
+
+// ---------------------------------------------------------------------------
+// the same list, person by person (REQUIREMENTS §462)
+
+/** One document on a person's list: whether they fill it (answer for it) and their level on it. */
+export interface UserDocument {
+  row: MasterRow;
+  fills: boolean;
+  level: AccessLevel;
+}
+
+/** One person and the documents assigned to them, in F/SYS/02's order. */
+export interface UserWiseLine<P extends MasterPerson = MasterPerson> {
+  person: P;
+  documents: UserDocument[];
+  /** How many of them the person fills. */
+  fills: number;
+}
+
+/**
+ * THE USER-WISE MASTER LIST (the owner, 29-Dec-2026: "the user wise master list in the superadmin section that shows which
+ * documents are assigned to which user"): every active staff account, by name, with each document they fill or may open,
+ * read from the same rules as the document-wise list, so the two never disagree. The super admins open everything and are
+ * not listed (masterBosses names them).
+ */
+export function userWise<P extends MasterPerson>(sections: readonly MasterSection[], access: Access, people: readonly P[]): UserWiseLine<P>[] {
+  const rows = sections.flatMap((s) => s.rows);
+  return masterColumns(people).map((person) => {
+    const account = accountOfPerson(person);
+    const email = canonicalEmail(account.email);
+    const documents: UserDocument[] = [];
+    for (const row of rows) {
+      const fills = !row.reference && access.responsible(row.id).includes(email);
+      const level = access.level(account, row.id);
+      if (fills || level !== "none") documents.push({ row, fills, level });
+    }
+    return { person, documents, fills: documents.filter((d) => d.fills).length };
+  });
+}

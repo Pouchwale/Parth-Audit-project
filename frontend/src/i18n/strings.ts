@@ -231,6 +231,7 @@ const en = {
   "nav.accessDashboard": "User access",
   // The master list of who does what (REQUIREMENTS §110), beside Users & Access.
   "nav.masterList": "Master list — who does what",
+  "nav.userMasterList": "User-wise master list",
   "nav.indexing": "Indexing",
   "nav.activityLog": "Activity Log",
   "nav.performance": "Performance Scorecard",
@@ -1140,6 +1141,7 @@ const gu: Record<StringKey, string> = {
   "nav.databaseOverview": "ડેટાબેઝ ઝાંખી",
   "nav.accessDashboard": "વપરાશકર્તા પ્રવેશ",
   "nav.masterList": "માસ્ટર લિસ્ટ - કોણ શું કરે છે",
+  "nav.userMasterList": "વ્યક્તિ મુજબ માસ્ટર લિસ્ટ",
   "nav.indexing": "ઇન્ડેક્સિંગ (Indexing)",
   "nav.activityLog": "પ્રવૃત્તિ લોગ",
   "nav.performance": "કામગીરી સ્કોરકાર્ડ",

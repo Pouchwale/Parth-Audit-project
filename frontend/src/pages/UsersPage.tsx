@@ -511,6 +511,10 @@ export function UsersPage() {
           <Link to="/master-list" className="btn btn-secondary btn-sm" data-action="open-master-list">
             <FiList size={13} /> {w("users.masterLink")}
           </Link>
+          {/* THE SAME LIST PERSON BY PERSON (§462): each account's documents, each openable. */}
+          <Link to="/user-master-list" className="btn btn-secondary btn-sm" title="Each person and the documents assigned to them, each openable">
+            <FiList size={13} /> User-wise master list
+          </Link>
           <button
             className="btn btn-secondary btn-sm"
             data-action="keep-only"

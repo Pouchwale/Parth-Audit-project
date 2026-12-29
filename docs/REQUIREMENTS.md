@@ -15435,3 +15435,16 @@ AKO 520, AKO 320 and AKO 670 (LINE_CLEARANCE_MACHINES in qcLineClearanceLayouts.
 printed label (PRINTING / PUNCHING / ... MACHINE NAME). The choice is still carried to the next sheet; a sheet that already
 holds a typed name keeps showing it. The print shows the chosen name on the box's line, no arrow.
 Test: frontend/tests/qc15Machines461.test.ts.
+
+## §462 The user-wise master list: each person's documents, each openable (owner, 29-Dec-2026)
+The owner: "now i want the user wise master list in the superadmin section that shows which documents are assigned to which
+user . and it should be openable from that master list also".
+A new super admin page, /user-master-list (pages/UserMasterListPage.tsx), in the super admin's menu after "Master list — who
+does what" and as a button on Users & Access. It is the master list of §110 turned round: one block per active staff account,
+by name (super admins open everything and are named above the list; accounts switched off or removed are left out), with the
+documents the person fills, in F/SYS/02's order: module, Sr. No., format number, name, frequency, their part ("Fills · Edit",
+or their level) and an Open button that goes where Open Document goes everywhere else (engine/documentRoutes.ts: an HR format
+to its HR page, a log sheet to its document page). A tick adds the documents the person may only open. A box finds a person
+or a document; Open all / Close all. It only reads the one "access" item the master list and Users & Access write
+(engine/masterList.ts userWise), so the three never disagree; changes are made on those pages.
+Test: frontend/tests/userMasterList462.test.ts.
