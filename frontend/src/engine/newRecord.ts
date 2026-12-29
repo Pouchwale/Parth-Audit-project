@@ -6,6 +6,8 @@ import { isPscSurvey } from "./pscSurveyRound";
 import { answerHandMadeForm } from "./pscFill";
 import { schedulePeriodOf } from "./frequencyEngine";
 import { STORE_REGISTER_ID } from "./sharpTools";
+import { MANY_A_DAY, unstartedSheet } from "./dayRecords";
+import { recordRepository } from "../data/repositories/recordRepository";
 import { addDays, formatDisplayDate, todayISO } from "../utils/date";
 
 // NEW RECORD: THIS PERIOD'S FIRST, THEN THE NEXT (REQUIREMENTS §211; the owner, 15-Nov-2026: "if user will click on new
@@ -58,6 +60,12 @@ export function newRecordFromButton(doc: DocumentDefinition, isDemo: boolean, to
   if (isPscSurvey(doc.id) && !isDemo) {
     const made = createRecordForDocument(doc, { dateISO: today, isDemo });
     return made.existed ? made : { ...made, record: answerHandMadeForm(made.record) };
+  }
+  // F/QC/13, 34, 35, 36 and 37 (the owner, 29-Dec-2026, §459): one more record on the day every time. F/QC/13's and 34's day
+  // sheet, made by the schedule and not started, is the day's first.
+  if (MANY_A_DAY.includes(doc.id)) {
+    const waiting = (recordRepository.query({ documentId: doc.id, isDemo }) as RecordInstance[]).find((r) => r.dueDate === today && unstartedSheet(r));
+    return waiting ? { record: waiting, existed: true } : createRecordForDocument(doc, { dateISO: today, isDemo, ownRecord: true });
   }
   if (doc.schedule.type === "as-required" || doc.kind === "training-record" || isPscSurvey(doc.id)) return createRecordForDocument(doc, { dateISO: today, isDemo });
   // F/STR/02 (the owner, 15-Dec-2026, §445): a new, empty sheet every time - never the day's sheet already written on.

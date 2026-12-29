@@ -15406,3 +15406,13 @@ day too. At start the blank sheets the schedule made (Scheduled or Due, no obser
 deleted records (data/qcInspectionCleanup.ts); a sheet started, written on or signed stays. The plant server's own copy of
 documentRepository.ts takes the same list, or its morning prepare would make the daily sheets again.
 Test: frontend/tests/qcByHand.test.ts.
+
+## §459 F/QC/13, 34, 35, 36 and 37: every day of the month listed, several records on each (owner, 29-Dec-2026)
+
+"every date and day user has to create multiple records in same date so list the days of every months ... make sure user can do
+it for every date of every months". The five formats' pages list the days of the month chosen above (engine/dayRecords.ts
+daysOfMonth): today and the days gone by, latest first, then the days to come. Each day has its count, its records under it as
+Record 1, Record 2 ..., and its own New record button, which starts one more record dated that day every time, today's or an
+earlier day's. A day to come is listed and opens on its day (§201). No blank records are made for the list. F/QC/13 and 34 stay
+Daily, so their reminder stays: the day's sheet the schedule made is the day's first record, and shows as the empty day until
+it is started. The top New record starts today's. Test: frontend/tests/dayRecords.test.ts.
