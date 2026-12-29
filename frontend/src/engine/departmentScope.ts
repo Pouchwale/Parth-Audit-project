@@ -211,6 +211,8 @@ export function mayRedateAnyTime(documentId: string | undefined): boolean {
 
 /** May the signed-in person do this to the document? */
 export function mayDo(documentId: string | undefined, action: DocumentAction): boolean {
+  // No record of an obsolete format is started, by the super admin either (REQUIREMENTS §466).
+  if (action === "start" && catalogueSource?.().some((d) => d.id === documentId && !!d.obsoleteSince)) return false;
   return atLeast(documentLevel(documentId), levelNeeded(action));
 }
 

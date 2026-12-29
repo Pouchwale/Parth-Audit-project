@@ -15484,3 +15484,10 @@ you and there is a source folder in which many documents are available", then "S
   as they were.
 - **F/QC/08's lines grow to their words**: a long purpose or make ran over the line below it.
 - Nothing is invented: a QC format with no filled paper in the files stays empty until the owner sends one.
+
+## §466 F-QC-41 obsolete (owner, 29-Dec-2026)
+
+"Yes, mark obsolete", of F-QC-41 (SB Laminates - Curing Time Duration Monitoring Record), which his Master List of Formats
+marks obsolete on 24.06.25. The format reads "Obsolete 24-06-2025" on its page, in the Document Library and on QC Records
+(DocumentDefinition.obsoleteSince). It is a reference document now: no record can be started (by the super admin either), none falls due and nobody
+answers for it. The records on file stay and can be read; the list that deletes a withdrawn document's records is not used.

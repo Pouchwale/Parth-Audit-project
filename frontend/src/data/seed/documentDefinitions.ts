@@ -778,7 +778,8 @@ export const SEED_DOCUMENTS: DocumentDefinition[] = [
   {
     id: "qc-curing-time",
     kind: "log-sheet",
-    // From the owner's Drive, on his word of 30-Nov-2026 (REQUIREMENTS §410); the Master List marks the number obsolete.
+    // From the owner's Drive, on his word of 30-Nov-2026 (REQUIREMENTS §410). Obsolete since 24-06-2025, as his Master List says
+    // (29-Dec-2026, §466): kept to be read, no new record. Not RETIRED_DOCUMENT_IDS, which deletes a document's records.
     name: "SB Laminates - Curing Time Duration Monitoring Record",
     formatNo: "F-QC-41",
     revisionNo: "00",
@@ -791,6 +792,8 @@ export const SEED_DOCUMENTS: DocumentDefinition[] = [
       "The rolls of SB laminate put in to cure and taken out, a line per entry: the FG code, PO number and L-1 or L-2, the time, date, number of rolls and sign in, the same out, a remark and who verified it. Recommended temperature 60 °C ± 2 °C, curing time 20 to 28 hours.",
     sourceFile: "F-QC-41 - Discard - 24.06.25.xlsx (the owner's Google Drive), F-QC-41 (00/28.02.25)",
     schedule: { type: "as-required" },
+    isReferenceOnly: true,
+    obsoleteSince: "2025-06-24",
   },
 
   // ---------------------------------------------------------------------

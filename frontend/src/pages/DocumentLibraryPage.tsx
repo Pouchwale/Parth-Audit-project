@@ -3,6 +3,7 @@ import { FiChevronDown, FiChevronUp, FiEdit3, FiExternalLink, FiPlus, FiSearch, 
 import { FormatEditor } from "../components/documents/FormatEditor";
 import { WordFormImport } from "../components/documents/WordFormImport";
 import { useAuth } from "../store/AuthContext";
+import { ObsoleteTag } from "../components/common/ObsoleteTag";
 import { documentRepository } from "../data/repositories/documentRepository";
 import { masterRepository } from "../data/repositories/masterRepository";
 import { useRouter } from "../store/router";
@@ -262,6 +263,7 @@ export function DocumentLibraryPage({ moduleSlug: activeSlug }: { moduleSlug?: s
                             {isOpen ? <FiChevronUp size={12} /> : <FiChevronDown size={12} />}
                             {/* A format issued in Gujarati is listed in the chosen language (REQUIREMENTS §58). */}
                             <span className="font-semibold">{documentTextIn(d.name, lang)}</span>
+                            <ObsoleteTag doc={d} />
                             {d.section && <span className="text-xs text-faint">· {d.section}</span>}
                           </div>
                         </td>
@@ -274,7 +276,7 @@ export function DocumentLibraryPage({ moduleSlug: activeSlug }: { moduleSlug?: s
                           <span className="badge badge-Due">{d.frequency}</span>
                         </td>
                         <td>
-                          <span className="badge badge-Verified">{d.status}</span>
+                          {d.obsoleteSince ? null : <span className="badge badge-Verified">{d.status}</span>}
                         </td>
                         <td style={{ textAlign: "right" }}>
                           <div className="flex items-center justify-end gap-2 wrap">
@@ -393,7 +395,7 @@ export function DocumentLibraryPage({ moduleSlug: activeSlug }: { moduleSlug?: s
                     {list.map((d) => (
                       <tr key={d.id} data-kept-document={d.id}>
                         <td>
-                          {documentTextIn(d.name, lang)}
+                          {documentTextIn(d.name, lang)} <ObsoleteTag doc={d} />
                           {d.section && <span className="text-xs text-faint"> · {d.section}</span>}
                         </td>
                         <td>{d.formatNo}</td>

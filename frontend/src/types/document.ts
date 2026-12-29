@@ -54,6 +54,8 @@ export interface DocumentDefinition {
   // the licence) have no due dates / record
   // lifecycle — they open straight into a reference viewer.
   isReferenceOnly?: boolean;
+  /** The day the company made the format obsolete (REQUIREMENTS §466). Set with isReferenceOnly: its records stay, none is started. */
+  obsoleteSince?: string;
   // Optional sub-grouping inside a module, the way the department itself
   // talks about its paperwork — e.g. Pest Control's "Daily Report",
   // "Service Reports", "Trend Analysis", "Training & Reference". Drives the

@@ -10,6 +10,7 @@ import { takeDesignRequest } from "../engine/designSession";
 import { useAppStore } from "../store/AppStore";
 import { useRouter } from "../store/router";
 import { departmentOfDocument } from "../data/seed/departments";
+import { ObsoleteTag } from "../components/common/ObsoleteTag";
 import { documentRepository } from "../data/repositories/documentRepository";
 import { masterRepository } from "../data/repositories/masterRepository";
 import { recordRepository } from "../data/repositories/recordRepository";
@@ -401,7 +402,9 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
           <div className="text-xs text-muted mb-1" data-crumb>
             {hr ? `HR Records · ${hr.section}` : `${doc.module}${doc.section ? ` · ${doc.section}` : ""}`}
           </div>
-          <h1 className="text-2xl mb-1">{documentTextIn(doc.name, lang)}</h1>
+          <h1 className="text-2xl mb-1">
+            {documentTextIn(doc.name, lang)} <ObsoleteTag doc={doc} />
+          </h1>
         </div>
         <div className="flex gap-2 wrap">
           {/* A new joiner from their CV, onto F/HR/01 and the other HR formats
@@ -482,9 +485,9 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
             </div>
             <div className="stat-tile">
               <div className="stat-value" style={{ fontSize: 18 }}>
-                {next ? formatDisplayDate(next) : doc.frequency}
+                {next ? formatDisplayDate(next) : doc.obsoleteSince ? "Obsolete" : doc.frequency}
               </div>
-              <div className="stat-label">{next ? `Next due · ${doc.frequency}` : "Started when needed"}</div>
+              <div className="stat-label">{next ? `Next due · ${doc.frequency}` : doc.obsoleteSince ? "No new record is started" : "Started when needed"}</div>
             </div>
             <div className="stat-tile">
               <div className="stat-value">{done}</div>
@@ -534,7 +537,7 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
                 {!dayRecords && records.length === 0 && (
                   <tr>
                     <td colSpan={7} className="text-muted text-center" style={{ padding: 20 }}>
-                      No {documentTextIn(doc.name, lang)} on file yet{isDemo ? " (demo)" : ""} — start one with New record.{layout ? " The blank format is shown below." : ""}
+                      No {documentTextIn(doc.name, lang)} on file yet{isDemo ? " (demo)" : ""}{doc.obsoleteSince ? "." : " — start one with New record."}{layout ? " The blank format is shown below." : ""}
                     </td>
                   </tr>
                 )}
@@ -598,7 +601,7 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
                     <button className="btn btn-primary btn-sm" data-action="open-shown-record" onClick={() => navigate(routeForRecord(doc, shown.id))}>
                       Open record <FiExternalLink size={12} />
                     </button>
-                  ) : mayDo(doc.id, "start") ? (
+                  ) : mayStart ? (
                     <button className="btn btn-primary btn-sm" data-action="start-from-blank" onClick={startRecord}>
                       <FiPlus size={12} /> Start this record
                     </button>

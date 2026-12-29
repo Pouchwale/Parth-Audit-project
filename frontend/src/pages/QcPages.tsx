@@ -3,6 +3,7 @@ import { FiActivity, FiArchive, FiArrowRight, FiAward, FiBarChart2, FiBookOpen, 
 import type { IconType } from "react-icons";
 import { useAppStore } from "../store/AppStore";
 import { useRouter } from "../store/router";
+import { ObsoleteTag } from "../components/common/ObsoleteTag";
 import { documentRepository } from "../data/repositories/documentRepository";
 import { masterRepository } from "../data/repositories/masterRepository";
 import { recordRepository } from "../data/repositories/recordRepository";
@@ -145,7 +146,7 @@ export function QcOverviewPage() {
                                     -{" "}
                                   </>
                                 )}
-                                {documentTextIn(doc.name, lang)}
+                                {documentTextIn(doc.name, lang)} <ObsoleteTag doc={doc} />
                               </div>
                               <div className="text-xs text-faint">
                                 {doc.department} · {doc.frequency}

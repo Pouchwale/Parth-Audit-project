@@ -9,6 +9,11 @@ import { lineRow, paperTableFits, paperTableFor, paperTablePrint } from "../src/
 import { originalFileOf } from "../src/data/seed/originalFiles";
 import { QC_GROUPS } from "../src/data/seed/qcModule";
 import { findDocument } from "../src/engine/mitraTools";
+import { RETIRED_DOCUMENT_IDS } from "../src/data/seed/documentDefinitions";
+import { recordRepository } from "../src/data/repositories/recordRepository";
+import { bootstrap } from "../src/data/bootstrap";
+import type { RecordInstance } from "../src/types";
+import { mayDo, setAccessScope } from "../src/engine/departmentScope";
 import { matchDocuments } from "../src/engine/assistantLocal";
 
 ensureDocumentsSeeded();
@@ -67,4 +72,19 @@ test("the rolls' OUT boxes are not asked for when they go in, nothing fills by i
   assert.deepEqual(l.specimenRows!.map((r) => [r.fgCode, r.inSign, r.outSign, r.verifiedBy]), [["SAMPLE", "", "", ""]]);
   assert.ok(l.columns.every((c) => !c.autoFill), "every box is a person's");
   assert.equal(originalFileOf(ID)?.file, "originals/qc-curing-time.xlsx");
+});
+
+test("F-QC-41 is obsolete since 24-06-2025: no record is started or falls due, and the ones on file stay (§466)", () => {
+  const d = documentRepository.getById(ID)!;
+  assert.deepEqual([d.isReferenceOnly, d.obsoleteSince], [true, "2025-06-24"]);
+  assert.ok(!documentRepository.getRecordable().some((x) => x.id === ID), "none can be started");
+  setAccessScope({ email: "admin@example.com", role: "admin", departments: [] });
+  assert.deepEqual([mayDo(ID, "start"), mayDo("qc-viscosity", "start"), mayDo(ID, "view")], [false, true, true], "not by the super admin either");
+  setAccessScope(null);
+  assert.ok(documentRepository.getAll().some((x) => x.id === ID), "still listed");
+  assert.ok(!RETIRED_DOCUMENT_IDS.includes(ID), "a retired document's records are deleted");
+  const kept = { id: "curing-kept", documentId: ID, periodKey: "k", dueDate: "2025-05-02", status: "Verified", isDemo: false, data: { header: {}, rows: [] }, createdAt: "2025-05-02", updatedAt: "2025-05-02" } as unknown as RecordInstance;
+  recordRepository.upsert(kept);
+  bootstrap();
+  assert.equal(recordRepository.getById("curing-kept")?.status, "Verified", "a start of the app leaves it");
 });
