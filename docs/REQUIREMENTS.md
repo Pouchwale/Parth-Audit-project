@@ -15491,3 +15491,11 @@ you and there is a source folder in which many documents are available", then "S
 marks obsolete on 24.06.25. The format reads "Obsolete 24-06-2025" on its page, in the Document Library and on QC Records
 (DocumentDefinition.obsoleteSince). It is a reference document now: no record can be started (by the super admin either), none falls due and nobody
 answers for it. The records on file stay and can be read; the list that deletes a withdrawn document's records is not used.
+
+## §467 One search for FG code or PO number on F/QC/13, 34, 35, 36 and 37 (29-Dec-2026)
+
+The owner, with a picture of F/QC/37, 36, 35, 34 and 13: "give me one universal search button ... if user will enter FG code or PO number then that document will appear instantly. and this is only applicable to all those documents which is present in image. So there in that all document the search option will be available."
+
+- One search box (components/records/JobSearch.tsx, matching in engine/jobSearch.ts) at the top of the QC Records page and on the page of each of the five formats; no other format has it.
+- As a person types, every record of the five whose FG code (F/QC/13: item code) or PO number holds what was typed is listed at once, newest first, with its format, date, FG code, PO number, job name and status, and an Open button to the record. Spaces, dashes and capitals do not matter; part of a code finds it. At most 50 are listed, with how many were found.
+- It reads the records already in the browser, only of the formats the person may see; nothing is written.

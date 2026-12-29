@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { JobSearch } from "../components/records/JobSearch";
 import { FiActivity, FiArchive, FiArrowRight, FiAward, FiBarChart2, FiBookOpen, FiCheckSquare, FiInbox, FiLayers, FiShield, FiTool } from "react-icons/fi";
 import type { IconType } from "react-icons";
 import { useAppStore } from "../store/AppStore";
@@ -98,6 +99,8 @@ export function QcOverviewPage() {
           </button>
         </div>
       </div>
+      {/* One search for FG code or PO number across F/QC/13, 34, 35, 36 and 37 (REQUIREMENTS §467). */}
+      <JobSearch />
       <div className="pest-grid">
         {groups.map(({ group, rows }) => {
           const Icon = GROUP_ICONS[group.title] ?? FiCheckSquare;

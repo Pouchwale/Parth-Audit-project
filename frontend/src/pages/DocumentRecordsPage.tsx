@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { JobSearch, JOB_SEARCH_DOCUMENT_IDS } from "../components/records/JobSearch";
 import { FiArrowRight, FiDatabase, FiEdit3, FiExternalLink, FiPlus, FiPrinter, FiUpload, FiBookOpen } from "react-icons/fi";
 import { FormatEditor } from "../components/documents/FormatEditor";
 import { MonthBar, inPeriod, type RecordsPeriod } from "../components/common/MonthBar";
@@ -452,6 +453,9 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
 
       {/* No button for the supplied original (the owner, 15-Nov-2026, REQUIREMENTS §210): the page is the format and its records. */}
       {cvOpen && <CvImportDialog onClose={() => setCvOpen(false)} />}
+
+      {/* F/QC/13, 34, 35, 36, 37: one search for FG code or PO number across all five (REQUIREMENTS §467). */}
+      {!designing && JOB_SEARCH_DOCUMENT_IDS.includes(doc.id) && <JobSearch />}
 
       {/* F/HR/07: every role, its description one click away (§307). */}
       {!designing && doc.id === "hr-job-responsibility" && <JobRolesPanel doc={doc} />}

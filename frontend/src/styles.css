@@ -5029,3 +5029,13 @@ button.pdoc-tile { cursor: pointer; }
   .pdoc-row { flex-direction: column; align-items: stretch; }
   .pdoc-head { flex-direction: column; }
 }
+
+/* ONE SEARCH FOR FG CODE OR PO NUMBER (REQUIREMENTS §467): F/QC/13, 34, 35, 36 and 37. */
+.job-search-box { display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
+.job-search-box .input { flex: 1; min-width: 0; font-size: 15px; }
+.job-search-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 460px; overflow-y: auto; }
+.job-search-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-md); cursor: pointer; }
+.job-search-row:hover { border-color: var(--color-primary); }
+.job-search-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.job-search-open { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--color-primary); }
+@media (max-width: 600px) { .job-search-row { flex-wrap: wrap; } .job-search-open { margin-left: auto; } }
