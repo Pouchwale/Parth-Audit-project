@@ -322,6 +322,7 @@ export const SEED_MASTER_DATA: MasterData = {
     "qc-tolerance-card-nivea": "QA",
     "qc-test-reliability-label": "QA",
     "qc-test-reliability-sleeve": "QA",
+    "qc-test-reliability-pouch": "QA",
     "qc-temperature-humidity": "QC Tester",
     "qc-temperature-sleeve": "QC Tester",
     "qc-portable-items": "Internal Calibration",

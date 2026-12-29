@@ -102,6 +102,8 @@ const PAPERS: Record<string, { page: "portrait" | "landscape"; width: number; wr
   // over its table.
   "qc-test-reliability-label": { page: "portrait", width: 190.04, written: reliabilityLines(8) },
   "qc-test-reliability-sleeve": { page: "portrait", width: 190.04, written: reliabilityLines(5) },
+  // ...and its Pouch sheet: six inspectors, on A4 landscape (REQUIREMENTS §465).
+  "qc-test-reliability-pouch": { page: "landscape", width: 252.68, written: reliabilityLines(8, 6) },
   // F/QC/13 (the scan of its A4 page): a grade on each of the six lines, one પાસ? down them (on the first).
   "qc-inprocess-printing": { page: "portrait", width: 174.62, written: { grade: [0, 1, 2, 3, 4, 5], pass: [0] } },
   // The Gujarati line clearances: QA's tick on every line; each process, its operator's and QA's signatures once for it.
@@ -116,15 +118,12 @@ function lineClearance(processes: number[]): Record<string, number[]> {
   return { process: firsts, operatorSign: firsts, qaSign: firsts, qaChecked: all };
 }
 
-/** F-QC-14's checks' lines: three a check, the sample and the four readings on each, the heading on the first. */
-function reliabilityLines(checks: number): Record<string, number[]> {
+/** F-QC-14's checks' lines: three a check, the sample and each inspector's reading on it, the heading on the first. */
+function reliabilityLines(checks: number, inspectors = 4): Record<string, number[]> {
   const all = Array.from({ length: 3 * checks }, (_, i) => i);
   return {
     sampleNo: all,
-    reading1: all,
-    reading2: all,
-    reading3: all,
-    reading4: all,
+    ...Object.fromEntries(Array.from({ length: inspectors }, (_, i) => [`reading${i + 1}`, all])),
     parameter: Array.from({ length: checks }, (_, i) => 3 * i),
   };
 }

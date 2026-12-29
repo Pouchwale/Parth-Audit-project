@@ -1901,6 +1901,24 @@ export const SEED_DOCUMENTS: DocumentDefinition[] = [
     sourceFile: "F-QC-14 TEST RELIABILITY RECORD.xlsx (sheet Sleeve)",
     schedule: { type: "as-required" },
   },
+  // The workbook's third sheet, in the copy the company keeps now (REQUIREMENTS §465).
+  {
+    id: "qc-test-reliability-pouch",
+    kind: "log-sheet",
+    section: "Analysis & Meetings",
+    name: "Internal Test Reliability Record — Pouch",
+    formatNo: "F-QC-14",
+    revisionNo: "00",
+    revisionDate: "2021-12-01",
+    department: "Quality Control",
+    module: "Quality Control — Inspection Records",
+    frequency: "As Required",
+    status: "Configured",
+    description:
+      "How far QC's inspectors agree on a pouch: six inspectors test the same three samples for each of eight checks — thickness, dyne level, dart impact and odour on the film's rolls; dimension, sealing size, total thickness and bond on a finished pouch — and each check is concluded. The 18-Jan-2025 record is on file as supplied.",
+    sourceFile: "F-QC-14 TEST RELIABILITY RECORD.xlsx (sheet Pouch)",
+    schedule: { type: "as-required" },
+  },
   // F-QC-40.A, F-QC-40.B and F/QC/17, supplied on 14-Oct-2026 (REQUIREMENTS §111, part 8; layouts:
   // qcTemperatureLayouts.ts and qcRulerVerificationLayouts.ts). Each number and revision as its paper prints it.
   {

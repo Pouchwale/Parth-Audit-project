@@ -41,6 +41,7 @@ import { syncPouchToolSheets } from "../engine/pouchTools";
 import { hr06SheetsCleaned } from "./hr06Cleanup";
 import { qcInspectionShellsCleaned } from "./qcInspectionCleanup";
 import { hrCriteriaBullets, hrDirectorDetails, hrDirectorNumbers, hrFeedbackSheetsOnFile, hrImpartedSheetsOnFile } from "./hrSuppliedOnFile";
+import { qcPapersOnFile } from "./qcSuppliedOnFile";
 import { demoModeRuledOut } from "../engine/features";
 import { todayISO } from "../utils/date";
 
@@ -183,6 +184,8 @@ export function bootstrap(): void {
   hrImpartedSheetsOnFile();
   hrDirectorNumbers();
   hrDirectorDetails();
+  // Quality Control's filled papers found in the company's files (REQUIREMENTS §465).
+  qcPapersOnFile();
   // F/HR/02's bullets, as its paper prints them (REQUIREMENTS §275).
   hrCriteriaBullets();
 }

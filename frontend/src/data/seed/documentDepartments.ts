@@ -132,6 +132,7 @@ export const DOCUMENT_DEPARTMENTS: Record<string, string> = {
   "qc-tolerance-card-nivea": "QC", // F-QC-19
   "qc-test-reliability-label": "QC", // F-QC-14, its Label sheet
   "qc-test-reliability-sleeve": "QC", // F-QC-14, its Sleeve sheet
+  "qc-test-reliability-pouch": "QC", // F-QC-14, its Pouch sheet (REQUIREMENTS §465)
   "qc-temperature-humidity": "QC", // F-QC-40.A
   "qc-temperature-sleeve": "QC", // F-QC-40.B
   "qc-portable-items": "QC", // F/QC/42 (REQUIREMENTS §341)

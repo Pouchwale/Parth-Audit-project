@@ -15465,3 +15465,22 @@ The owner: "in the scoring dashboard it should be clearly visible when we click 
 - The super admin opens it by clicking a person on the dashboard's score list (TeamScoreCard) or by "See documents" or the score figure on a Performance Scorecard card.
 - Every other person has a My score card on their own dashboard (components/common/MyScoreCard.tsx): their minus score, records filled of those due, the three counts and "See my documents". Its figures are the scorecard's own, worked out over the accounts list as the Performance page does.
 - It only reads. Test: frontend/tests/personDocuments464.test.ts; latenessCore's comparison takes the new list off and checks it adds up to each person's figures.
+
+## §465 Quality Control's filled papers put on file (owner, 29-Dec-2026)
+
+"in this project many documents are empty in every module so do add that and if it is not present then tell me i will give
+you and there is a source folder in which many documents are available", then "So for now just do for QC module only".
+
+- **Seven filled papers found in the company's files are on file**, once each, as Live records In Progress for QC to check
+  and sign (src/data/seed/qcPapersOnFile.ts, src/data/qcSuppliedOnFile.ts; the pattern of §273): F/QC/08 with its 64
+  instruments, F-QC-30 of 06-09-2026 and 07-09-2026, F-QC-32 of 06-09-2026, F-QC-40.C of 21-08 to 05-09-2026, F/QC/35 of
+  28-02-2026 and F/QC/37 of 30-04-2025. The record's history names the file it was read from. A box blank on the paper is
+  blank here; nobody's submission or approval is written. They are filedFromPaper: never late, reminded of or scored. One
+  deleted is not put back.
+- **F-QC-14 has its Pouch sheet**: the third sheet of the company's workbook, six inspectors and eight checks on A4
+  landscape, with the filled sheet of 18-01-2025 (document qc-test-reliability-pouch).
+- **A QC document filled as required opens on All months when nothing is dated this month.** It opened on a blank form
+  although records were on file. A month a person chose stays (§434); the five opened by a day on the calendar (§460) are
+  as they were.
+- **F/QC/08's lines grow to their words**: a long purpose or make ran over the line below it.
+- Nothing is invented: a QC format with no filled paper in the files stays empty until the owner sends one.

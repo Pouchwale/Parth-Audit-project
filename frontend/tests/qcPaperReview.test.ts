@@ -138,7 +138,7 @@ test("F33: F-QC-40.C heads its numbers SR NO, as printed; the paper's 12:30am st
 test("F05: group B's grids print their headings as the papers write them, not in capitals", async () => {
   const ids = [
     "qc-calibration-master-list", "qc-obsolete-artwork", "qc-printing-aids-destruction", "qc-analysis-report", "qc-utility-test-report", "qc-minutes-of-meetings",
-    "qc-test-reliability-label", "qc-test-reliability-sleeve", "qc-line-clearance-printing", "qc-line-clearance-punching", "qc-line-clearance-qc-machine",
+    "qc-test-reliability-label", "qc-test-reliability-sleeve", "qc-test-reliability-pouch", "qc-line-clearance-printing", "qc-line-clearance-punching", "qc-line-clearance-qc-machine",
     "qc-line-clearance-qc-manual", "qc-line-clearance-slitting", "qc-line-clearance-sleeve-gluing", "qc-line-clearance-sleeve-cutting", "qc-temperature",
   ];
   for (const id of ids) {

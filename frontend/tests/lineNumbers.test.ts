@@ -136,6 +136,7 @@ test("a form that numbers its own lines says so, and only such a form", () => {
     "qc-obsolete-artwork",
     // F-QC-14 numbers no line: each check's three samples under its heading (REQUIREMENTS §111).
     "qc-test-reliability-label",
+    "qc-test-reliability-pouch",
     "qc-test-reliability-sleeve",
     // The tolerance card numbers nothing: each panel is known by its heading (REQUIREMENTS §111).
     "qc-tolerance-card-nivea",

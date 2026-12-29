@@ -25,3 +25,10 @@ test("the document page lists the chosen month (this month to start, every month
   // Every module's document page is this page: the HR formats' too.
   assert.match(readFileSync(path.join(root, "frontend", "src", "pages", "HrPages.tsx"), "utf8"), /<DocumentRecordsPage docId=\{page\.docId\} \/>/);
 });
+
+test("a QC document filled as required opens on All months when nothing is dated this month, not on a blank form (§465)", () => {
+  assert.match(page, /if \(opensOnAllMonths\(docId, isDemo, t\)\) return \{ year: Number\(t\.slice\(0, 4\)\), month: "all" \};/);
+  const rule = page.slice(page.indexOf("function opensOnAllMonths"), page.indexOf("function keepPeriod"));
+  for (const part of ['schedule.type !== "as-required"', "MANY_A_DAY.includes(docId)", '!== "QC"', "dates.length > 0 && !dates.includes(today.slice(0, 7))"]) assert.ok(rule.includes(part), part);
+  assert.ok(page.indexOf("if (kept) return kept;") < page.indexOf("if (opensOnAllMonths("), "the month a person chose stays first");
+});

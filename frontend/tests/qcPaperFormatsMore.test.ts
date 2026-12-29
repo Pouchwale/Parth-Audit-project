@@ -495,9 +495,10 @@ test("F-QC-14 in Demo Mode and the sample fill: a real exercise of that day, eve
 test("F-QC-14 is found by its number in any spelling, both sheets, and by the words people use", () => {
   for (const q of ["F-QC-14", "F QC 14", "fqc14", "f/qc/14"]) {
     const found = findDocuments(q).flatMap((f) => (f.kind === "master" ? [] : [f.doc.id])).sort();
-    assert.deepEqual(found, ["qc-test-reliability-label", "qc-test-reliability-sleeve"], q);
+    assert.deepEqual(found, ["qc-test-reliability-label", "qc-test-reliability-pouch", "qc-test-reliability-sleeve"], q);
     assert.ok(!findDocuments(q).some((f) => f.kind === "master"), `${q}: no longer "not in DCRS yet"`);
   }
-  assert.deepEqual(matchDocuments("open the test reliability record").sort(), ["qc-test-reliability-label", "qc-test-reliability-sleeve"], "both, and Mitra asks which");
+  assert.deepEqual(matchDocuments("open the test reliability record").sort(), ["qc-test-reliability-label", "qc-test-reliability-pouch", "qc-test-reliability-sleeve"], "all three, and Mitra asks which");
   assert.deepEqual(matchDocuments("open the sleeve test reliability"), ["qc-test-reliability-sleeve"]);
+  assert.deepEqual(matchDocuments("open the pouch test reliability"), ["qc-test-reliability-pouch"]);
 });

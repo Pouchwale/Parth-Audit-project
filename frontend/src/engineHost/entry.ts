@@ -102,6 +102,7 @@ import { refusalSentence, type AccessLanguage } from "../engine/accessWords";
 import { planNotifications, type PlanPerson, type PlanRecord } from "../engine/notificationPlan";
 import { nextYearPlan, plannedTrainings, TRAINING_CALENDAR_ID } from "../engine/trainingCalendar";
 import { hrFeedbackSheetsOnFile } from "../data/hrSuppliedOnFile";
+import { qcPapersOnFile } from "../data/qcSuppliedOnFile";
 import { ensureRecordIndex, readSearchQuery, searchRecords } from "../engine/recordSearch";
 import { recordSearchText, snippetFor } from "../engine/recordText";
 import { analyticIntent, buildEvidence, topicOfDocument, type AnalyticIntent } from "../engine/historyDigest";
@@ -1147,6 +1148,8 @@ function prepareOp(): Outcome {
   for (const r of prepared) touched.add(r.id);
   // The 38 filled F/HR/12 sheets the owner supplied (REQUIREMENTS §273), stored whether or not anybody opens the app.
   for (const r of hrFeedbackSheetsOnFile()) touched.add(r.id);
+  // ...and Quality Control's filled papers (REQUIREMENTS §465).
+  for (const r of qcPapersOnFile()) touched.add(r.id);
   const byModule = new Map<string, number>();
   for (const r of prepared) {
     const code = departmentOfDocument(r.documentId, documentRepository.getByIdUnscoped(r.documentId)?.formatNo) ?? "";

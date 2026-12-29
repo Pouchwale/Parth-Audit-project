@@ -15,7 +15,12 @@ import type { LogColumn, LogHeaderField, LogSheetLayout } from "../../types";
 //   qc-test-reliability-sleeve  sheet "Sleeve": no number printed, five checks — Thickness, Shrinkage Ratio and Corona
 //                               Treatment on the film's rolls; Dimension and Coloue shade on a finished sleeve (FGSL1241)
 //
-// Both are F-QC-14, as the F/QC/29 pair are F/QC/29 (frontend/tests/formats.test.ts SHARED_BY_THE_COMPANY): the one
+//   qc-test-reliability-pouch   (REQUIREMENTS §465) the workbook the company keeps now, from the owner's Drive, holds a third
+//                               sheet, "Pouch": "INTERNAL TEST RELIABILITY RECORD - POUCH", landscape, SIX inspectors, eight
+//                               checks - Thickness, Dyne level, Dart Impcut and Odour test on the film's rolls; Dimension,
+//                               Seeling Size, Total Thickness and Bond Test on a finished pouch (FGPO2229)
+//
+// All are F-QC-14, as the F/QC/29 pair are F/QC/29 (frontend/tests/formats.test.ts SHARED_BY_THE_COMPANY): the one
 // format, one sheet for each product.
 //
 // Every word is the workbook's own: "Coloue shade", the double spaces after "Specification :" and "Specs :", "60˚".
@@ -74,30 +79,45 @@ export const SLEEVE_CHECKS: ReliabilityCheck[] = [
   { heading: "Corona Treatment - Both side Min. 36 dynes", name: "Corona Treatment", sampled: "roll", firstHeading: ROLL },
 ];
 
+/** The "Pouch" sheet's eight checks, read row by row ("Seeling", "Impcut" and "70micron" are the workbook's own). */
+export const POUCH_CHECKS: ReliabilityCheck[] = [
+  { heading: "Thickness\nSpecs :  100 micron", name: "Thickness", sampled: "roll", firstHeading: "SAP batch no." },
+  { heading: "Dimension (Length & Width)\nSpecification : Length :194mm & Width :141mm", name: "Dimension (Length & Width)", sampled: "sample", firstHeading: SAMPLE },
+  { heading: "Dyne level\nSpecification : 38", name: "Dyne level", sampled: "roll", firstHeading: ROLL },
+  { heading: "Seeling Size\nSpecification :  10", name: "Seeling Size", sampled: "sample", firstHeading: SAMPLE },
+  { heading: "Dart Impcut", name: "Dart Impcut", sampled: "roll", firstHeading: ROLL },
+  { heading: "Total Thickness\nSpecification :  70micron", name: "Total Thickness", sampled: "sample", firstHeading: SAMPLE },
+  { heading: "Odour test", name: "Odour test", sampled: "roll", firstHeading: ROLL },
+  { heading: "Bond Test\nSpecification :  100gm", name: "Bond Test", sampled: "sample", firstHeading: SAMPLE },
+];
+
 /** The three lines each check takes. */
 export const SAMPLES_PER_CHECK = 3;
 
 /** The four inspectors, as the paper heads their columns. */
 export const INSPECTORS = ["Inspector - 1", "Inspector - 2", "Inspector - 3", "Inspector - 4"] as const;
 
+/** The Pouch sheet's six. */
+export const POUCH_INSPECTORS = [...INSPECTORS, "Inspector - 5", "Inspector - 6"] as const;
+
 /** The paper's words under every check it accepts. */
 export const RELIABILITY_ACCEPTED = "Variation are within specification limit, hence test reliability accepted";
 
 const conclusionKey = (i: number) => `conclusion${i + 1}`;
 
-const header = (): LogHeaderField[] => [
+const header = (inspectors: readonly string[] = INSPECTORS): LogHeaderField[] => [
   // "Date :  12.02.2022" at the right, beside the title.
   { key: "date", label: "Date :", type: "date", required: true, width: 150, autoFill: { dueDate: true }, paperColumn: 3 },
   // The four names written under the inspectors' headings: who did this exercise, never carried to the next one.
-  ...INSPECTORS.map((label, i): LogHeaderField => ({ key: `inspector${i + 1}`, label, type: "text", width: 190 })),
+  ...inspectors.map((label, i): LogHeaderField => ({ key: `inspector${i + 1}`, label, type: "text", width: 190 })),
   // The finished job sampled: "FGLA 11430" in the heading "FGLA 11430 sample no.".
   { key: "fgCode", label: "FG Code", type: "text", width: 150 },
 ];
 
-const columns = (): LogColumn[] => [
+const columns = (inspectors: readonly string[] = INSPECTORS): LogColumn[] => [
   { key: "parameter", label: "Test", type: "text", fixed: true, multiline: true, width: 250 },
   { key: "sampleNo", label: "Paper Reel SAP batch no. / Roll no. / sample no.", type: "text", width: 170 },
-  ...INSPECTORS.map((label, i): LogColumn => ({ key: `reading${i + 1}`, label, type: "text", width: 120 })),
+  ...inspectors.map((label, i): LogColumn => ({ key: `reading${i + 1}`, label, type: "text", width: 120 })),
 ];
 
 const footer = (checks: ReliabilityCheck[]): LogHeaderField[] =>
@@ -107,12 +127,12 @@ const footer = (checks: ReliabilityCheck[]): LogHeaderField[] =>
 const lines = (checks: ReliabilityCheck[]) => checks.flatMap((check) => Array.from({ length: SAMPLES_PER_CHECK }, () => ({ parameter: check.heading })));
 
 /** The paper's small tables (LogSheetLayout.panels): one a check, two to a row, the inspectors' names under their headings, each Conclusion under its table. */
-const panels = (checks: ReliabilityCheck[]): NonNullable<LogSheetLayout["panels"]> => ({
+const panels = (checks: ReliabilityCheck[], inspectors: readonly string[] = INSPECTORS): NonNullable<LogSheetLayout["panels"]> => ({
   lines: SAMPLES_PER_CHECK,
   perRow: 2,
   headingColumn: "parameter",
   firstHeadings: checks.map((c) => c.firstHeading),
-  namesUnder: Object.fromEntries(INSPECTORS.map((_, i) => [`reading${i + 1}`, `inspector${i + 1}`])),
+  namesUnder: Object.fromEntries(inspectors.map((_, i) => [`reading${i + 1}`, `inspector${i + 1}`])),
   footers: checks.map((_, i) => conclusionKey(i)),
   footerLabel: "Conclusion",
 });
@@ -120,7 +140,7 @@ const panels = (checks: ReliabilityCheck[]): NonNullable<LogSheetLayout["panels"
 // ---------------------------------------------------------------------------
 // The workbook as filled in on 12.02.2022: each line's sample and the four readings, in the order of the checks above.
 
-type Line = [sample: string, readings: [string, string, string, string]];
+type Line = [sample: string, readings: string[]];
 const same = (v: string): [string, string, string, string] => [v, v, v, v];
 
 const LABEL_LINES: Line[] = [
@@ -170,10 +190,39 @@ const SLEEVE_LINES: Line[] = [
   ["9396/5146/8", same("Pass")],
 ];
 
+// The Pouch sheet as filled in on 18/01/2025, its six inspectors' readings.
+const six = (v: string): string[] => Array(6).fill(v);
+const POUCH_ROLLS = ["14507/18432/30", "14507/18432/31", "14507/18432/32"];
+const pouchLines = (samples: string[], readings: string[][]): Line[] => samples.map((sample, i) => [sample, readings[i]]);
+const threeOf = (v: string): string[][] => [six(v), six(v), six(v)];
+
+const POUCH_LINES: Line[] = [
+  ...pouchLines(POUCH_ROLLS, threeOf("100")),
+  ...pouchLines(["1", "2", "3"], [
+    ["L:193 & W:141", "L:194 & W:141", "L:193 & W:141", "L:193 & W:140", "L:194 & W:140", "L:193 & W:141"],
+    ["L:194 & W:140", "L:194 & W:140", "L:194 & W:141", "L:193 & W:141", "L:193 & W:141", "L:193 & W:140"],
+    ["L:194 & W:141", "L:194 & W:141", "L:194 & W:140", "L:193 & W:141", "L:193 & W:140", "L:193 & W:141"],
+  ]),
+  ...pouchLines(POUCH_ROLLS, threeOf("PASS")),
+  ...pouchLines(["1", "2", "3"], [
+    ["10", "9", "10", "9", "10", "9"],
+    ["9", "10", "8", "10", "10", "10"],
+    ["10", "10", "9", "10", "9", "8"],
+  ]),
+  ...pouchLines(POUCH_ROLLS, [
+    ["1000", "950", "850", "1000", "950", "1000"],
+    ["900", "1000", "1000", "950", "850", "850"],
+    ["850", "800", "800", "800", "800", "900"],
+  ]),
+  ...pouchLines(["1", "2", "3"], threeOf("70")),
+  ...pouchLines(POUCH_ROLLS, threeOf("PASS")),
+  ...pouchLines(["1", "2", "3"], threeOf("PASS")),
+];
+
 const rowsOf = (checks: ReliabilityCheck[], written: Line[]): Record<string, string>[] =>
   lines(checks).map((line, i) => {
     const [sampleNo, readings] = written[i];
-    return { ...line, sampleNo, reading1: readings[0], reading2: readings[1], reading3: readings[2], reading4: readings[3] };
+    return { ...line, sampleNo, ...Object.fromEntries(readings.map((r, k) => [`reading${k + 1}`, r])) };
   });
 
 const headerOf = (checks: ReliabilityCheck[], fgCode: string): Record<string, string> => ({
@@ -192,10 +241,25 @@ export const TEST_RELIABILITY_LABEL_LINES = rowsOf(LABEL_CHECKS, LABEL_LINES);
 export const TEST_RELIABILITY_SLEEVE_HEADER = headerOf(SLEEVE_CHECKS, "FGSL1241");
 export const TEST_RELIABILITY_SLEEVE_LINES = rowsOf(SLEEVE_CHECKS, SLEEVE_LINES);
 
-/** The two sheets' checks, by document. */
+export const TEST_RELIABILITY_POUCH_HEADER: Record<string, string> = {
+  // Written "Date : 18/01/2025".
+  date: "2025-01-18",
+  inspector1: "Kapila",
+  inspector2: "Harsh Parmar",
+  inspector3: "Meet Patel",
+  inspector4: "Roshni",
+  inspector5: "Rashmi",
+  inspector6: "Kunjal",
+  fgCode: "FGPO2229",
+  ...Object.fromEntries(POUCH_CHECKS.map((_, i) => [conclusionKey(i), RELIABILITY_ACCEPTED])),
+};
+export const TEST_RELIABILITY_POUCH_LINES = rowsOf(POUCH_CHECKS, POUCH_LINES);
+
+/** The three sheets' checks, by document. */
 export const RELIABILITY_CHECKS: Record<string, ReliabilityCheck[]> = {
   "qc-test-reliability-label": LABEL_CHECKS,
   "qc-test-reliability-sleeve": SLEEVE_CHECKS,
+  "qc-test-reliability-pouch": POUCH_CHECKS,
 };
 
 const SOURCE = "F-QC-14 TEST RELIABILITY RECORD.xlsx";
@@ -233,5 +297,22 @@ export const QC_TEST_RELIABILITY_LAYOUTS: Record<string, LogSheetLayout> = {
     specimenHeader: TEST_RELIABILITY_SLEEVE_HEADER,
     specimenRows: TEST_RELIABILITY_SLEEVE_LINES,
     specimenSource: `${SOURCE}, sheet "Sleeve" — F-QC-14, filled in on 12.02.2022 (on file as a record, qcTestReliabilityRecords.ts)`,
+  } satisfies LogSheetLayout,
+
+  // ---- F-QC-14 — INTERNAL TEST RELIABILITY RECORD - POUCH, the "Pouch" sheet (REQUIREMENTS §465) ----
+  "qc-test-reliability-pouch": {
+    documentId: "qc-test-reliability-pouch",
+    paperTitle: "INTERNAL TEST RELIABILITY RECORD - POUCH",
+    headerFields: header(POUCH_INSPECTORS),
+    headerColumns: 3,
+    columns: columns(POUCH_INSPECTORS),
+    ownLineNumbers: true,
+    headingsAsPrinted: true,
+    panels: panels(POUCH_CHECKS, POUCH_INSPECTORS),
+    rowMode: { kind: "fixedRows", rows: lines(POUCH_CHECKS) },
+    footerFields: footer(POUCH_CHECKS),
+    specimenHeader: TEST_RELIABILITY_POUCH_HEADER,
+    specimenRows: TEST_RELIABILITY_POUCH_LINES,
+    specimenSource: `${SOURCE} (the owner's Drive), sheet "Pouch" — F-QC-14, filled in on 18/01/2025 (on file as a record, qcTestReliabilityRecords.ts)`,
   } satisfies LogSheetLayout,
 };

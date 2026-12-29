@@ -698,6 +698,8 @@ const F08_HEADINGS = [
 ];
 const F08_W = 274.24;
 const F08_GREY = "#f2f2f2";
+/** The columns of words: a line grows to its longest, or "It is used to measure ..." ran over the line below it (§465). */
+const F08_GROWS = ["instrumentName", "instrumentIdNo", "make", "purpose", "locationOfUse", "instrumentRange", "leastCount", "accuracy"];
 
 const MASTER_LIST: PaperTable = {
   page: "landscape",
@@ -730,7 +732,7 @@ const MASTER_LIST: PaperTable = {
   lines: {
     h: 7.536,
     count: 11,
-    cells: [{ w: F08_COLS[0], num: "all", a: "c", vm: true }, ...F08_KEYS.map((col, i): PaperCell => ({ w: F08_COLS[i + 1], col, x: 0.6 }))],
+    cells: [{ w: F08_COLS[0], num: "all", a: "c", vm: true }, ...F08_KEYS.map((col, i): PaperCell => ({ w: F08_COLS[i + 1], col, x: 0.6, ...(F08_GROWS.includes(col) ? { grow: true as const } : {}) }))],
   },
   foot: [],
 };
@@ -1137,7 +1139,7 @@ interface F14Band {
 
 interface F14Sheet {
   left: number;
-  /** The ten columns: the left table's (what was sampled, the four inspectors), then the right table's. */
+  /** The columns, ten for four inspectors and fourteen for the Pouch's six: the left table's (what was sampled, the four inspectors), then the right table's. */
   cols: number[];
   /** The body's size (pt), the company's and the title's, the Conclusions'; the pitch of the headings' and the Conclusions' lines (mm). */
   pt: number;
@@ -1149,6 +1151,8 @@ interface F14Sheet {
   company: [h: number, y: number];
   title: [h: number, y: number, right: number];
   dateY: number;
+  /** The Pouch sheet: landscape, its number at the title's right and its date in a row of its own under it (that row's height). */
+  dateRow?: number;
   /** The Label's number in its cell at the title's left (the Sleeve prints none). */
   number?: { x: number; y: number };
   /** Where a line's figures stand (mm down from its top), and the Conclusions' words (mm in). */
@@ -1163,8 +1167,10 @@ const f14Sum = (xs: number[]): number => Math.round(xs.reduce((a, b) => a + b, 0
 
 function reliabilitySheet(s: F14Sheet): PaperTable {
   const W = f14Sum(s.cols);
-  const left = s.cols.slice(0, 5);
-  const right = s.cols.slice(5);
+  const half = s.cols.length / 2;
+  const people = half - 1;
+  const left = s.cols.slice(0, half);
+  const right = s.cols.slice(half);
   const LW = f14Sum(left);
   const RW = f14Sum(right);
   const words = { a: "c" as const, b: true as const, vm: true as const, lh: s.lh };
@@ -1176,7 +1182,7 @@ function reliabilitySheet(s: F14Sheet): PaperTable {
       sentence: { before: "(", box: `inspector${i + 1}`, after: ")", boxWidth: Math.floor(w - 3), space: 0, ...(typed ? { pw: true as const } : { copy: true as const }) },
       ...words,
       ...(over ? { ov: true as const } : {}),
-      ...(heavyRight && i === 3 ? { heavy: "r" as const } : {}),
+      ...(heavyRight && i === people - 1 ? { heavy: "r" as const } : {}),
     }));
   // A line of a table: what was sampled and the four readings of the record's line `ln`.
   const line = (cols: number[], ln: number, heavyRight: boolean, heavyUnder?: "table" | "first"): PaperCell[] => [
@@ -1188,7 +1194,7 @@ function reliabilitySheet(s: F14Sheet): PaperTable {
         ln,
         a: "c",
         y: s.lineY,
-        ...(heavyRight && i === 3 ? { heavy: heavyUnder === "table" ? ("rb" as const) : ("r" as const) } : heavyUnder === "table" ? { heavy: "b" as const } : {}),
+        ...(heavyRight && i === people - 1 ? { heavy: heavyUnder === "table" ? ("rb" as const) : ("r" as const) } : heavyUnder === "table" ? { heavy: "b" as const } : {}),
       })
     ),
   ];
@@ -1275,8 +1281,9 @@ function reliabilitySheet(s: F14Sheet): PaperTable {
   });
   const [ch, cy] = s.company;
   const [th, ty, tr] = s.title;
+  const date: PaperCell = { w: Math.round((W - tr) * 100) / 100, sentence: { before: "@date", box: "date", after: "", boxWidth: 17, space: 2 }, a: "c", y: s.dateY, heavy: "b" };
   return {
-    page: "portrait",
+    page: s.dateRow ? "landscape" : "portrait",
     left: s.left,
     top: 10,
     font: "calibri",
@@ -1285,14 +1292,27 @@ function reliabilitySheet(s: F14Sheet): PaperTable {
     numberOffPaper: true,
     head: [
       { h: ch, cells: [{ w: W, t: "{companyName}", caps: true, a: "c", b: true, pt: s.big, y: cy, heavy: "b" }] },
-      {
-        h: th,
-        cells: [
-          ...(s.number ? [{ w: left[0], t: "{formatNo}/{revisionNo}", x: s.number.x, y: s.number.y, heavy: "rb" as const }] : []),
-          { w: Math.round((tr - (s.number ? left[0] : 0)) * 100) / 100, t: "{title}", caps: true, a: "c", b: true, u: true, pt: s.big, y: ty, heavy: "rb" },
-          { w: Math.round((W - tr) * 100) / 100, sentence: { before: "@date", box: "date", after: "", boxWidth: 17, space: 2 }, a: "c", y: s.dateY, heavy: "b" },
-        ],
-      },
+      ...(s.dateRow
+        ? [
+            {
+              h: th,
+              cells: [
+                { w: f14Sum(s.cols.slice(0, -1)), t: "{title}", caps: true as const, a: "c" as const, b: true as const, u: true as const, pt: s.big, y: ty, heavy: "rb" as const },
+                { w: s.cols[s.cols.length - 1], t: "{formatNo}", x: s.number?.x, y: s.number?.y, heavy: "b" as const },
+              ],
+            },
+            { h: s.dateRow, cells: [{ w: tr, t: "", open: "r" as const, heavy: "b" as const }, date] },
+          ]
+        : [
+            {
+              h: th,
+              cells: [
+                ...(s.number ? [{ w: left[0], t: "{formatNo}/{revisionNo}", x: s.number.x, y: s.number.y, heavy: "rb" as const }] : []),
+                { w: Math.round((tr - (s.number ? left[0] : 0)) * 100) / 100, t: "{title}", caps: true as const, a: "c" as const, b: true as const, u: true as const, pt: s.big, y: ty, heavy: "rb" as const },
+                date,
+              ],
+            },
+          ]),
     ],
     body: rows,
     foot: [],
@@ -1342,6 +1362,34 @@ const RELIABILITY_SLEEVE = reliabilitySheet({
     { h: [10.51, 16.43, 4.6, 4.6, 4.61, 6.3], gap: [4.63, "heavy"], ul: [[0], [1]], lowLeft: 5.76 },
     { h: [7.87, 13.6, 4.6, 4.61, 4.6, 6.66], gap: [4.6, "heavy"], ul: [[], []], plain: true, heavyConclusion: "all" },
     { h: [7.65, 13.78, 4.61, 4.6, 4.61, 4.62], ul: [[], []], atLeft: true, heavyLine: "first", alone: true },
+  ],
+});
+
+/**
+ * The Pouch sheet (REQUIREMENTS §465): eight checks in four bands, six inspectors, on A4 landscape. Measured on Excel's PDF
+ * of the company's sheet (B1:O34 on one page), brought to 0.93 of it so the page's edges stay clear.
+ */
+const RELIABILITY_POUCH = reliabilitySheet({
+  left: 22.2,
+  cols: [19.53, 16.74, 19.07, 17.39, 16.0, 16.18, 15.9, 20.6, 19.11, 17.11, 18.51, 18.32, 18.32, 19.9],
+  pt: 6.65,
+  big: 14.6,
+  small: 5.99,
+  lh: 3.04,
+  slh: 2.77,
+  company: [8.84, 1.95],
+  title: [7.72, 1.4, 180],
+  dateY: 1.6,
+  dateRow: 5.86,
+  number: { x: 0.5, y: 2.55 },
+  lineY: 1.0,
+  conclusionX: 0.45,
+  firstLeft: ["SAP batch no.", "Roll no.", "Roll no.", "Roll no."],
+  bands: [
+    { h: [9.86, 15.07, 4.2, 4.2, 4.2, 5.77], gap: [4.19, "heavy"], ul: [[1], [1]] },
+    { h: [8.0, 10.42, 4.2, 4.2, 4.2, 5.58], gap: [4.28, "heavy"], ul: [[1], [1]], plain: true },
+    { h: [7.16, 10.32, 4.2, 4.2, 4.2, 6.79], gap: [4.19, "heavy"], ul: [[], [1]], atLeft: true },
+    { h: [10.23, 11.9, 4.2, 4.2, 4.2, 6.6], ul: [[], [1]], atLeft: true },
   ],
 });
 
@@ -1626,6 +1674,7 @@ export const QC_PAPER_TABLES: Record<string, PaperTable> = {
   "qc-viscosity": VISCOSITY,
   "qc-test-reliability-label": RELIABILITY_LABEL,
   "qc-test-reliability-sleeve": RELIABILITY_SLEEVE,
+  "qc-test-reliability-pouch": RELIABILITY_POUCH,
   "qc-inprocess-printing": IN_PROCESS,
   "qc-line-clearance-materials": LINE_CLEARANCE_MATERIALS,
   "qc-line-clearance-quality": LINE_CLEARANCE_QUALITY,

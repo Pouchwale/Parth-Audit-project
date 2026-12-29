@@ -9,6 +9,7 @@ import { formulaTimeOf } from "../../../indexing/formulaRuntime";
 import { takeDesignRequest } from "../engine/designSession";
 import { useAppStore } from "../store/AppStore";
 import { useRouter } from "../store/router";
+import { departmentOfDocument } from "../data/seed/departments";
 import { documentRepository } from "../data/repositories/documentRepository";
 import { masterRepository } from "../data/repositories/masterRepository";
 import { recordRepository } from "../data/repositories/recordRepository";
@@ -74,6 +75,18 @@ const shownValue = (v: unknown): string => {
   const s = String(v ?? "").trim();
   return ISO.test(s) ? formatDisplayDate(s) : s;
 };
+
+/**
+ * A QC document filled as required, with records on file but none of this month, opens on All months (REQUIREMENTS §465):
+ * it opened on this month's blank form, as if nothing had ever been filled. The five opened by a day on the calendar (§460)
+ * stay on this month.
+ */
+function opensOnAllMonths(docId: string, isDemo: boolean, today: string): boolean {
+  const doc = documentRepository.getById(docId);
+  if (!doc || doc.schedule.type !== "as-required" || MANY_A_DAY.includes(docId) || departmentOfDocument(doc.id, doc.formatNo) !== "QC") return false;
+  const dates = recordRepository.query({ documentId: docId, isDemo }).map((r) => r.dueDate.slice(0, 7));
+  return dates.length > 0 && !dates.includes(today.slice(0, 7));
+}
 
 const PERIOD_KEY = "dcrs.recordsPeriod.";
 /** The month a person last chose on this format's page, in this browser tab (§434); null with none. */
@@ -251,6 +264,7 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
     if (kept) return kept;
     const t = todayISO();
     const kind = documentRepository.getById(docId)?.schedule.type;
+    if (opensOnAllMonths(docId, isDemo, t)) return { year: Number(t.slice(0, 4)), month: "all" };
     return { year: Number(t.slice(0, 4)), month: kind === "yearly" || kind === "half-yearly" || kind === "quarterly" ? "all" : Number(t.slice(5, 7)) - 1 };
   });
   const setPeriod = (p: RecordsPeriod) => {

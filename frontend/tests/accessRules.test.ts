@@ -166,6 +166,7 @@ const EXPECTED: Record<string, string> = {
   "qc-coa-corrugated":                "Kapila",  // F/QC/25
   "qc-test-reliability-label":        "Kapila",  // F-QC-14
   "qc-test-reliability-sleeve":       "Kapila",  // F-QC-14
+  "qc-test-reliability-pouch":        "Kapila",  // F-QC-14
   "qc-analysis-report":               "Kapila",  // F/QC/29
   "qc-utility-test-report":           "Kapila",  // F/QC/29
   "qc-label-stock":                   "Kapila",  // F/QC/03

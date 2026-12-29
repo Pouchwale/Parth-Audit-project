@@ -1,5 +1,5 @@
 import { hrMasterRepository } from "../data/repositories/hrMasterRepository";
-import { RELIABILITY_ACCEPTED, RELIABILITY_CHECKS, SAMPLES_PER_CHECK, type ReliabilityCheck } from "../data/seed/qcTestReliabilityLayouts";
+import { POUCH_INSPECTORS, RELIABILITY_ACCEPTED, RELIABILITY_CHECKS, SAMPLES_PER_CHECK, type ReliabilityCheck } from "../data/seed/qcTestReliabilityLayouts";
 import { compareISO } from "../utils/date";
 import { makeRng, type Rng } from "../utils/random";
 
@@ -18,7 +18,7 @@ import { makeRng, type Rng } from "../utils/random";
 //   * every check concluded in the workbook's words, as every reading is inside its specification.
 // Never a Live record: the morning prepare writes only the date (engine/knownParts.ts).
 
-/** The two F-QC-14 documents this fills. */
+/** The F-QC-14 documents this fills. */
 export const RELIABILITY_DOCUMENTS: ReadonlySet<string> = new Set(Object.keys(RELIABILITY_CHECKS));
 
 /** The workbook's reel, 9460/5234, on 12.02.2022, and how fast the two numbers climb (the GRN series, about eight a day). */
@@ -29,8 +29,8 @@ const FG_SERIES = { onDate: "2022-02-12", label: 11430, labelPerDay: 2, sleeve: 
 const DAY_MS = 86_400_000;
 const daysSince = (from: string, to: string) => Math.max(0, Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS));
 
-/** QA's four on this day: the QA Manager first, then three lab executives who had joined by then. */
-function inspectorsOn(dueDate: string, rng: Rng, fallback: string): string[] {
+/** QA's people on this day, `count` of them: the QA Manager first, then lab executives who had joined by then. */
+function inspectorsOn(dueDate: string, rng: Rng, fallback: string, count: number): string[] {
   const people = hrMasterRepository.all();
   const joined = (p: { joiningDate: string }) => !p.joiningDate || compareISO(p.joiningDate, dueDate) <= 0;
   const manager = people.find((p) => /manager\s*-?\s*qa\b/i.test(p.designation) && joined(p))?.fullName ?? fallback;
@@ -39,9 +39,9 @@ function inspectorsOn(dueDate: string, rng: Rng, fallback: string): string[] {
     const j = rng.int(0, i);
     [lab[i], lab[j]] = [lab[j], lab[i]];
   }
-  const four = [manager, ...lab.slice(0, 3)];
-  while (four.length < 4) four.push("");
-  return four;
+  const named = [manager, ...lab.slice(0, count - 1)];
+  while (named.length < count) named.push("");
+  return named;
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -49,6 +49,25 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 /** Four readings of one sample: the sample's own value, each inspector a step or two from it, inside [lo, hi]. */
 function fourOf(rng: Rng, base: number, step: number, lo: number, hi: number): string[] {
   return Array.from({ length: 4 }, () => String(clamp(base + rng.int(-step, step), lo, hi)));
+}
+
+/** The Pouch sheet's six readings of one line (REQUIREMENTS §465), as its workbook writes them. */
+function pouchReadings(check: ReliabilityCheck, rng: Rng): string[] {
+  const six = (one: () => string) => Array.from({ length: POUCH_INSPECTORS.length }, one);
+  switch (check.name) {
+    case "Thickness":
+      return six(() => "100");
+    case "Total Thickness":
+      return six(() => "70");
+    case "Dimension (Length & Width)":
+      return six(() => `L:${rng.int(193, 194)} & W:${rng.int(140, 141)}`);
+    case "Seeling Size":
+      return six(() => String(rng.int(9, 10)));
+    case "Dart Impcut":
+      return six(() => String(rng.int(16, 20) * 50));
+    default:
+      return six(() => "PASS");
+  }
 }
 
 /** Mostly the nominal, now and then one off it: a thickness gauge read by four people. */
@@ -101,6 +120,7 @@ export function testReliabilitySample(documentId: string, dueDate: string, fallb
   const checks = RELIABILITY_CHECKS[documentId];
   if (!checks) return null;
   const sleeve = documentId === "qc-test-reliability-sleeve";
+  const pouch = documentId === "qc-test-reliability-pouch";
   const rng = makeRng(`test-reliability|${documentId}|${dueDate}`);
   const days = daysSince(REEL_SERIES.onDate, dueDate);
   const reel = REEL_SERIES.reel + Math.round(days * REEL_SERIES.reelPerDay) - rng.int(10, 60);
@@ -111,12 +131,14 @@ export function testReliabilitySample(documentId: string, dueDate: string, fallb
   const rolls = [firstRoll + 1, firstRoll, firstRoll + 2];
   const filmRolls = [1, 1 + rng.int(2, 4), 1 + rng.int(5, 8)];
   const fgDays = daysSince(FG_SERIES.onDate, dueDate);
-  const fgCode = sleeve
+  const fgCode = pouch
+    ? `FGPO${2229 + rng.int(0, 900)}`
+    : sleeve
     ? `FGSL${FG_SERIES.sleeve + Math.round(fgDays * FG_SERIES.sleevePerDay) - rng.int(0, 15)}`
     : `FGLA ${FG_SERIES.label + Math.round(fgDays * FG_SERIES.labelPerDay) - rng.int(0, 40)}`;
 
-  const [inspector1, inspector2, inspector3, inspector4] = inspectorsOn(dueDate, rng, fallback);
-  const header: Record<string, string> = { inspector1, inspector2, inspector3, inspector4, fgCode };
+  const people = inspectorsOn(dueDate, rng, fallback, pouch ? POUCH_INSPECTORS.length : 4);
+  const header: Record<string, string> = { ...Object.fromEntries(people.map((name, i) => [`inspector${i + 1}`, name])), fgCode };
   const rows: Record<string, string>[] = [];
   checks.forEach((check, c) => {
     header[`conclusion${c + 1}`] = RELIABILITY_ACCEPTED;
@@ -125,8 +147,8 @@ export function testReliabilitySample(documentId: string, dueDate: string, fallb
       // across from the Label sheet; a sample exercise samples the film it tests).
       const sampleNo =
         check.sampled === "sample" ? String(s + 1) : sleeve ? `${film.reel}/${film.batch}/${filmRolls[s]}` : `${reel}/${batch}/${rolls[s]}`;
-      const [reading1, reading2, reading3, reading4] = readings(check, sleeve, rng);
-      rows.push({ sampleNo, reading1, reading2, reading3, reading4 });
+      const read = pouch ? pouchReadings(check, rng) : readings(check, sleeve, rng);
+      rows.push({ sampleNo, ...Object.fromEntries(read.map((v, i) => [`reading${i + 1}`, v])) });
     }
   });
   return { header, rows };
