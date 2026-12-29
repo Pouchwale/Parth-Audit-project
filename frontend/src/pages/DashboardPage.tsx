@@ -22,10 +22,10 @@ import { openBriefing } from "../components/common/AssistantBriefingPopup";
 import { documentTextIn } from "../i18n/documentText";
 import { DashboardInsights } from "../components/insights/DashboardInsights";
 import { MyDayCard } from "../components/common/MyDayCard";
-// REQUIREMENTS §92 (9-Oct-2026): every person's minus score, as FMS counts it, for the administrator and the super admin.
-import { TeamScoreCard } from "../components/common/TeamScoreCard";
 // REQUIREMENTS §85: the guided tour of the whole software — by itself once a day, and "Take the tour" any time.
 import { GuidedTour, startTour } from "../components/tour/GuidedTour";
+// REQUIREMENTS §463 (29-Dec-2026): the super admin fills no document, so their dashboard is a simple one of its own.
+import { SuperAdminDashboard } from "../components/dashboard/SuperAdminDashboard";
 
 function StatTile({
   icon: Icon,
@@ -119,6 +119,9 @@ export function DashboardPage() {
   const master = masterRepository.get();
   const todayInfo = dayInfo(today, master);
 
+  // The super admin: scores, filled documents and activity only — no record to fill (REQUIREMENTS §463).
+  if (user?.role === "admin") return <SuperAdminDashboard />;
+
   return (
     <div className={isDemo ? "demo-watermark" : ""}>
       <div className="flex items-center justify-between mb-4">
@@ -154,8 +157,7 @@ export function DashboardPage() {
       {/* The person's own day — done, streak, the next thing to do and why it matters (REQUIREMENTS §81). */}
       {!isDemo && <MyDayCard />}
 
-      {/* Every person's minus score, worst first (8 of 10 done is −20%): the administrator's and the super admin's (REQUIREMENTS §92). */}
-      {user?.role === "admin" && <TeamScoreCard />}
+      {/* Every person's minus score (REQUIREMENTS §92) is on the super admin's own dashboard now (§463). */}
 
       {!isDemo && (
         <div className="card mb-6 card-rail-accent">
@@ -296,7 +298,7 @@ export function DashboardPage() {
       </div>
 
       {/* Not on the page at all unless it is running (drawn at the foot of the document when it is). */}
-      <GuidedTour personId={user?.id ?? ""} personName={user?.name ?? ""} admin={user?.role === "admin"} />
+      <GuidedTour personId={user?.id ?? ""} personName={user?.name ?? ""} admin={false} />
     </div>
   );
 }

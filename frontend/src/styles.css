@@ -4952,3 +4952,33 @@ html.print-measure .paper-sheet table.log-sheet td[data-one-line] .print-box-tex
   /* The two lifts of REQUIREMENTS §90 stand still too. */
   .card-clickable, .calendar-cell { transition: none; }
 }
+
+/* THE SUPER ADMIN'S SIMPLE DASHBOARD (REQUIREMENTS §463): three counts, scores, filled documents, activity. */
+.sa-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.sa-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.sa-count { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "icon value" "label label"; align-items: center; gap: 4px 10px; padding: 14px 16px; text-align: left; border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font: inherit; }
+.sa-count:not(:disabled) { cursor: pointer; }
+.sa-count:not(:disabled):hover { border-color: var(--color-primary); }
+.sa-count:disabled { cursor: default; opacity: 1; }
+.sa-count-icon { grid-area: icon; display: flex; }
+.sa-count-value { grid-area: value; font-size: 26px; font-weight: 700; line-height: 1; }
+.sa-count-label { grid-area: label; font-size: 13px; color: var(--ink-2); }
+.sa-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.sa-col { min-width: 0; }
+.sa-dash .team-minus-list { max-height: 560px; overflow-y: auto; padding-right: 4px; }
+.sa-list { list-style: none; margin: 0; padding: 0 8px 8px; }
+.sa-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 9px 8px; border: 0; border-bottom: 1px solid var(--hairline); background: none; text-align: left; font: inherit; color: var(--ink); }
+.sa-list li:last-child .sa-row, .sa-list li.sa-row:last-child { border-bottom: 0; }
+button.sa-row { cursor: pointer; border-radius: var(--radius-sm, 6px); }
+button.sa-row:hover { background: var(--neutral-soft); }
+.sa-row-main { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.sa-row-title { overflow-wrap: anywhere; }
+.sa-row-sub { font-size: 12px; color: var(--ink-2); overflow-wrap: anywhere; }
+.sa-row-time { flex: none; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+@media (max-width: 900px) {
+  .sa-grid { grid-template-columns: minmax(0, 1fr); }
+  .sa-counts { gap: 8px; }
+  .sa-count { padding: 10px; }
+  .sa-count-value { font-size: 22px; }
+  .sa-count-label { font-size: 12px; }
+}

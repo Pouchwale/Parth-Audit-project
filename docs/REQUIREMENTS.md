@@ -15448,3 +15448,10 @@ to its HR page, a log sheet to its document page). A tick adds the documents the
 or a document; Open all / Close all. It only reads the one "access" item the master list and Users & Access write
 (engine/masterList.ts userWise), so the three never disagree; changes are made on those pages.
 Test: frontend/tests/userMasterList462.test.ts.
+## §463 The super admin's dashboard, kept simple (29-Dec-2026)
+
+The owner: "make superadmin Dashboard as simple as you can and superadmin don't need to filled any document so make sure there is no document appear in dashboard ... superadmin just need score and watched all activity and document which are filled".
+
+- The super admin (role admin) gets a dashboard of its own (components/dashboard/SuperAdminDashboard.tsx). It has no record to fill: no Records due today, no My day card, no briefing, no Today/This month tiles and no Modules card.
+- It shows three counts (Filled today, Waiting for verification, Overdue this month; Overdue opens the Performance page), the minus score of every person (§92, unchanged, the list scrolls inside its card), the 8 newest filled documents (each opens its record, See all opens Document Files) and the 8 newest Activity Log lines (See all opens the Activity Log).
+- Every other account keeps its own dashboard unchanged.
