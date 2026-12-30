@@ -134,8 +134,10 @@ const summaryRows: PaperRow[] = [
     h,
     cells: [
       { w: SU[0], t: `${ln + 1}.`, b: true, x: 2.4, vm: true },
-      { w: SU[1], col: "summaryName", ln, x: 2.0, vm: true, lh: L, lines: true, grow: true },
-      ...SUMMARY_COLS.map((col, i): PaperCell => ({ w: SU[i + 2], col, ln, a: "c", vm: true, lh: L, lines: true, grow: true })),
+      // (one line so each can offer its list - the departments, and N.A. / Nil / Closed, the owner, 30-Dec-2026, §477; the
+      //  row still grows to the words and prints them wrapped)
+      { w: SU[1], col: "summaryName", ln, x: 2.0, vm: true, lh: L, grow: true },
+      ...SUMMARY_COLS.map((col, i): PaperCell => ({ w: SU[i + 2], col, ln, a: "c", vm: true, lh: L, grow: true })),
     ],
   })),
 ];

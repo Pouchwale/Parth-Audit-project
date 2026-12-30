@@ -15562,3 +15562,10 @@ The owner: "add time like user will select time for example 9:00 am to 1:30 pm .
 The owner: "when user remove the name then his department will also vanish from there in sys-06".
 
 - On F/SYS/06's auditors' table, emptying an Auditor's Name empties the Department beside it. Changing a name from one of the six to other words takes away the department it brought; a department a person typed stays until the name is emptied (auditorDepartmentFill).
+
+## §477 F/SYS/06: drop-downs on the Audit Summary (30-Dec-2026)
+
+The owner: "in department name list name of the internal which has 6 types like the dropdown available in function column above and in all remain column add dropdown option which is N.A. , Nil, closed".
+
+- The Audit Summary's Dept. Name/Clause Name offers F/SYS/05's six departments (as the plan's Function does, §473).
+- No. of Critical NC, No. of Major NC, No. of Minor NC and each Status offer "N.A.", "Nil" and "Closed". Anything else (clause numbers like "4.2.1, 4.7.6") can still be typed. The cells are one box now, wrapping and growing to their words in print.

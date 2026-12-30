@@ -43,3 +43,13 @@ test("§476 the name taken away takes its department; a typed department stays",
   assert.deepEqual(auditorDepartmentFill("sys-audit-plan", "auditor1Name", "", typed), { auditor1Department: "" });
   assert.equal(auditorDepartmentFill("sys-audit-plan", "auditor1Name", "", { auditor1Name: "x" }), null);
 });
+
+test("§477 the audit summary: departments on Dept. Name, N.A. / Nil / Closed on the rest", async () => {
+  const { AUDIT_NC_STATES, AUDIT_NC_STATES_LIST } = await import("../src/data/seed/sysInternalAuditLayouts");
+  assert.deepEqual([...AUDIT_NC_STATES], ["N.A.", "Nil", "Closed"]);
+  const cols = SYS_INTERNAL_AUDIT_LAYOUTS["sys-audit-plan"].columns;
+  assert.equal(cols.find((c) => c.key === "summaryName")?.list, AUDIT_DEPARTMENTS_LIST);
+  for (const k of ["criticalNc", "criticalStatus", "majorNc", "majorStatus", "minorNc", "minorStatus"]) {
+    assert.equal(cols.find((c) => c.key === k)?.list, AUDIT_NC_STATES_LIST, k);
+  }
+});

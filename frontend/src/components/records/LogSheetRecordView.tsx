@@ -86,6 +86,8 @@ import { pickedNames, withPickedName } from "../../engine/pickMore";
 import { clockWords, QUARTER_HOURS, timeRangeOf, timeRangeWords } from "../../engine/timeRange";
 import {
   AUDIT_DEPARTMENTS_LIST,
+  AUDIT_NC_STATES,
+  AUDIT_NC_STATES_LIST,
   AUDIT_SCHEDULE_DEPARTMENTS,
   auditorDepartmentFill,
   INTERNAL_AUDITEES,
@@ -1405,6 +1407,14 @@ export function LogSheetRecordView({
         {[...layout.headerFields, ...layout.columns].some((c) => c.list === AUDIT_DEPARTMENTS_LIST) && (
           <datalist id={AUDIT_DEPARTMENTS_LIST}>
             {AUDIT_SCHEDULE_DEPARTMENTS.map((n) => (
+              <option key={n} value={n} />
+            ))}
+          </datalist>
+        )}
+        {/* ...and N.A. / Nil / Closed on its audit summary's counts and Status (§477). */}
+        {layout.columns.some((c) => c.list === AUDIT_NC_STATES_LIST) && (
+          <datalist id={AUDIT_NC_STATES_LIST}>
+            {AUDIT_NC_STATES.map((n) => (
               <option key={n} value={n} />
             ))}
           </datalist>

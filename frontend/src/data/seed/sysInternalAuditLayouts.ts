@@ -225,6 +225,12 @@ export function auditorDepartmentFill(
  * cells and F/SYS/10's Dept. / Area / Function box (the owner, 30-Dec-2026, §473).
  */
 export const AUDIT_DEPARTMENTS_LIST = "audit-departments";
+/**
+ * WHAT AN AUDIT SUMMARY CELL SAYS (F/SYS/06, the owner, 30-Dec-2026, REQUIREMENTS §477): the NC counts and their Status
+ * offer "N.A.", "Nil" and "Closed"; clause numbers ("4.2.1, 4.7.6") are still typed.
+ */
+export const AUDIT_NC_STATES: readonly string[] = ["N.A.", "Nil", "Closed"];
+export const AUDIT_NC_STATES_LIST = "audit-nc-states";
 
 /** A supplied page, shown unaltered beside the form (REQUIREMENTS §71). */
 const page = (file: string, caption: string) => ({ src: `/source/${file}`, caption });
@@ -344,7 +350,7 @@ export const AUDIT_PLAN_TEAM: Record<string, string> = {
 const AUDIT_SUMMARY = "AUDIT SUMMARY";
 
 /** A cell of the audit summary: what the audit found, written afresh for every audit. */
-const summary = (key: string, label: string, width: number): LogColumn => ({ key, label, type: "text", width, group: AUDIT_SUMMARY, autoFill: { fresh: true } });
+const summary = (key: string, label: string, width: number, list = AUDIT_NC_STATES_LIST): LogColumn => ({ key, label, type: "text", width, group: AUDIT_SUMMARY, list, autoFill: { fresh: true } });
 
 /**
  * Audit 01/2025, cell for cell: the plan (function, date, time, auditors,
@@ -413,7 +419,7 @@ const AUDIT_PLAN: LogSheetLayout = {
     { key: "auditors", label: "Auditors", type: "text", width: 170, list: INTERNAL_AUDITORS_LIST, autoFill: { carryForward: true } },
     { key: "auditee", label: "Auditee", type: "text", width: 160, list: INTERNAL_AUDITEES_LIST, pickMore: { names: INTERNAL_AUDITEES, joiner: " / " }, autoFill: { carryForward: true } },
     { key: "acknowledge", label: "Acknowledge", type: "text", width: 130, autoFill: { fresh: true } },
-    summary("summaryName", "Dept. Name/Clause Name", 230),
+    summary("summaryName", "Dept. Name/Clause Name", 230, AUDIT_DEPARTMENTS_LIST), // (the six departments, §477)
     summary("criticalNc", "No. of Critical NC", 110),
     summary("criticalStatus", "Status", 90),
     summary("majorNc", "No. of Major NC", 110),
