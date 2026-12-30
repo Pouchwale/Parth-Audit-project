@@ -15531,3 +15531,9 @@ The owner, with a picture of F/SYS/06's plan table: "add date in second function
 The owner, with a picture of the plan table's Auditors and Auditee columns: "Here also dropdown names which i have given to you should come."
 
 - The Auditors and Auditee cells of every plan line offer Kapila Barad, Akash Patel, Shashank Sheth and Vinay Bhojak (the §470 list); any other words can still be typed. The cells are one line now so they can offer the list; the row still grows to the words and prints them wrapped.
+
+## §472 F/SYS/06: Shail Patel and Virat Rajgor on the Auditee list (30-Dec-2026)
+
+The owner: "in auditee dropdown add two more names which is Shail Patel and Virat Rajgor".
+
+- The plan's Auditee cells offer their own list (INTERNAL_AUDITEES, datalist internal-auditees): the four auditors of §470/§471, then Shail Patel and Virat Rajgor. The Auditors cells and the name boxes above keep the four auditors only.
