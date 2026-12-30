@@ -75,7 +75,8 @@ const auditorRows: PaperRow[] = [
     h: 8.0,
     cells: [
       { w: AU[0], t: `${n}.`, x: 8.4, y: 0.9 },
-      { w: AU[1], box: `auditor${n}Name`, x: 2.0, y: 1.6, lines: true, grow: true },
+      // (a name picked from the internal auditors or typed - §470: one line, so it can offer the list)
+      { w: AU[1], box: `auditor${n}Name`, x: 2.0, y: 1.6 },
       { w: AU[2], box: `auditor${n}Department`, x: 1.9, y: 1.6, lines: true, grow: true },
     ],
   })),
@@ -101,13 +102,11 @@ const planRows: PaperRow[] = [
     cells: [
       { w: PL[0], t: `${ln + 1}.`, b: true, x: 4.4, y: 1.0 },
       // (the Audit Date is one line, and prints as the sheet writes dates: it does not grow its row)
-      // (one Audit Date for the whole plan, the first line's, in one box down both lines - the owner, 26-Nov-2026, §392/§393:
-      //  "the date should be one for the whole, dont give the option to enter 2 dates")
+      // (each function its own Audit Date, at the top of its box - the owner, 30-Dec-2026, §470: "add date in second
+      //  function as there is no date in it"; this takes back §393's one date for the whole plan; a line put in gets one too)
       ...PLAN_COLS.map((col, i): PaperCell =>
         col === "auditDate"
-          ? ln === 0
-            ? { w: PL[i + 1], col, ln, a: "c", y: 1.0, rs: 2, once: true } // (at the top, level with line 1's words, §394)
-            : { w: PL[i + 1], skip: true }
+          ? { w: PL[i + 1], col, ln, a: "c", y: 1.0 }
           : { w: PL[i + 1], col, ln, x: 1.9, y: 1.0, lh: L, lines: true, grow: true }
       ),
     ],

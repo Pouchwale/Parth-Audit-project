@@ -82,6 +82,7 @@ import { formulaTimeOf } from "../../../../indexing/formulaRuntime";
 import { documentLayoutIn, documentTextIn, keepFormAsIssued, sheetLanguage } from "../../i18n/documentText";
 import { imageFileToDataUrl } from "../../utils/image";
 import { uploadPhotoLimit } from "../../engine/sheetPhotos";
+import { INTERNAL_AUDITORS, INTERNAL_AUDITORS_LIST } from "../../data/seed/sysInternalAuditLayouts";
 import { useAppStore } from "../../store/AppStore";
 import { formatDisplayDate, todayISO } from "../../utils/date";
 import { generateId } from "../../utils/id";
@@ -1372,6 +1373,14 @@ export function LogSheetRecordView({
           ))}
         </datalist>
         <QcPeopleList />
+        {/* F/SYS/06's auditors to pick from (§470). */}
+        {[...layout.headerFields, ...(layout.footerFields ?? [])].some((f) => f.list === INTERNAL_AUDITORS_LIST) && (
+          <datalist id={INTERNAL_AUDITORS_LIST}>
+            {INTERNAL_AUDITORS.map((n) => (
+              <option key={n} value={n} />
+            ))}
+          </datalist>
+        )}
         {trainingBox && (
           <datalist id={TRAININGS_LIST}>
             {trainings.map((t) => (

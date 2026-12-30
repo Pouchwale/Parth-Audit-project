@@ -15518,3 +15518,10 @@ The owner, with a picture of F/SYS/05: "fill planned date for every department c
 - The X is put by the system and by people alike: an X a person puts in a month (the only one in that half) is that half's plan, and its Actual date is written in that month. A half with two or more X's, a date or words under Plan, or a date a person wrote under Actual is left as written.
 - It is written when the schedule is opened (engine/auditScheduleFill.ts, from prepareRecordOnOpen), whatever the format's indexing mode, on an open schedule only (Scheduled, Due, In Progress): a submitted or verified one keeps what was signed. A blank "for the Year" takes the schedule's year. Each change is a line in the record's history.
 - Every year: the yearly sheet made on 1 January gets its X's when opened, and each Actual date as its day comes.
+
+## §470 F/SYS/06: an Audit Date for each function, and the internal auditors to pick (30-Dec-2026)
+
+The owner, with a picture of F/SYS/06's plan table: "add date in second function as there is no date in it and add drop down option in audit team leader, audit's name which are Kapila Barad, Akash Patel, Shashank Sheth, Vinay Bhojak".
+
+- Each line of the plan table has its own Audit Date box, at the top of its cell (data/seed/sysAuditPlanPaper.ts); a line put in with + gets one too. This takes back §393's one date for the whole plan.
+- The Audit Team Leader box and both Auditor's Name boxes offer Kapila Barad, Akash Patel, Shashank Sheth and Vinay Bhojak to pick (INTERNAL_AUDITORS in data/seed/sysInternalAuditLayouts.ts); any other name can still be typed. The Auditor's Name boxes are one line now, so they can offer the list.

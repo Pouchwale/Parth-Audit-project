@@ -174,6 +174,14 @@ import type { LogColumn, LogHeaderField, LogSheetLayout } from "../../types";
 //     neither Closed nor Not Closed is marked. Only this report, for NC - 02,
 //     was supplied.
 
+/**
+ * THE INTERNAL AUDITORS (the owner, 30-Dec-2026, REQUIREMENTS §470): offered on F/SYS/06's Audit Team Leader and
+ * Auditor's Name boxes; any other name can still be typed.
+ */
+export const INTERNAL_AUDITORS = ["Kapila Barad", "Akash Patel", "Shashank Sheth", "Vinay Bhojak"] as const;
+/** The id of the <datalist> that offers them (components/records/LogSheetRecordView.tsx). */
+export const INTERNAL_AUDITORS_LIST = "internal-auditors";
+
 /** A supplied page, shown unaltered beside the form (REQUIREMENTS §71). */
 const page = (file: string, caption: string) => ({ src: `/source/${file}`, caption });
 
@@ -343,10 +351,10 @@ const AUDIT_PLAN: LogSheetLayout = {
     // A new audit gets a new number: it is never carried forward.
     { key: "auditSrNo", label: "Audit Sr. No.:", type: "text" },
     { key: "date", label: "Date:", type: "date", required: true, autoFill: { dueDate: true } },
-    { key: "auditTeamLeader", label: "Audit Team Leader:", type: "text", autoFill: { carryForward: true } },
+    { key: "auditTeamLeader", label: "Audit Team Leader:", type: "text", list: INTERNAL_AUDITORS_LIST, autoFill: { carryForward: true } },
     // The auditors' table: "Sr. No." / "Auditor’s Name" / "Department", two lines.
     ...[1, 2].flatMap((n): LogHeaderField[] => [
-      { key: `auditor${n}Name`, label: `Auditor ${n} — Auditor’s Name`, type: "text", autoFill: { carryForward: true } },
+      { key: `auditor${n}Name`, label: `Auditor ${n} — Auditor’s Name`, type: "text", list: INTERNAL_AUDITORS_LIST, autoFill: { carryForward: true } },
       { key: `auditor${n}Department`, label: `Auditor ${n} — Department`, type: "text", autoFill: { carryForward: true } },
     ]),
   ],
