@@ -4,13 +4,15 @@
 //
 // Every department on the schedule is audited once in January-June and once in July-December. For each half the system
 // picks a month and a day in it, at random but the same every time for the same department, year and half (so opening the
-// sheet again writes nothing new). The day is never a Thursday, never a company holiday (Master Data → Holidays) and never
-// a national holiday (26 January, 15 August, 2 October, whatever the year's calendar holds). The Plan cell of that month
-// gets the date as the paper writes it (dd.mm); the Actual cell gets the day the audit was done — the planned day or up to
-// three working days after it, in the same month — once that day has come (§201: nothing is written before its day).
+// sheet again writes nothing new). The Plan cell of that month gets an X, as the paper marks a planned month (the owner,
+// 30-Dec-2026: "in planned date ... X will come"); the Actual cell of the same month gets the day the audit was done, as
+// the paper writes it (dd.mm), once that day has come (§201: nothing is written before its day). The day is never a
+// Thursday, never a company holiday (Master Data → Holidays) and never a national holiday (26 January, 15 August,
+// 2 October, whatever the year's calendar holds).
 //
-// A person's own writing wins: a half where a person wrote anything other than the system's date is left as it is. An X
-// under Plan with no date (carried from last year's sheet) keeps its month and gets its day.
+// The X is put by the system and by people alike: an X a person puts in a month (one in the half) is that half's plan,
+// and its Actual date is written in that month. A person's own writing wins: a half with two X's, a date or words under
+// Plan, or another date under Actual is left as it is.
 
 import { AUDIT_SCHEDULE_MONTH_KEYS, auditScheduleKey } from "../data/seed/sysInternalAuditLayouts";
 
@@ -71,15 +73,14 @@ export function auditMonth(department: string, year: number, half: number): numb
   return months[hashOf(`${department.toUpperCase()}|${year}|H${half}|month`) % months.length];
 }
 
-/** The planned day and the day done, for a department in a month; null when the month has no audit day at all. */
-export function auditDates(department: string, year: number, month: number, isClosedDay: ClosedDay): { plan: string; actual: string } | null {
+/** The mark the paper puts under Plan in the month planned. */
+export const PLAN_MARK = "X";
+
+/** The day a department's audit is done in a month (the same every time); null when the month has no audit day at all. */
+export function auditDay(department: string, year: number, month: number, isClosedDay: ClosedDay): string | null {
   const days = auditDays(year, month, isClosedDay);
   if (days.length === 0) return null;
-  const seed = `${department.toUpperCase()}|${year}|${month}`;
-  const at = hashOf(`${seed}|plan`) % days.length;
-  // Done on the day planned, or one to three working days after it, still in the month.
-  const late = hashOf(`${seed}|late`) % 4;
-  return { plan: days[at], actual: days[Math.min(at + late, days.length - 1)] };
+  return days[hashOf(`${department.toUpperCase()}|${year}|${month}|day`) % days.length];
 }
 
 /**
@@ -104,23 +105,23 @@ export function auditScheduleDue<T extends Cells>(rows: readonly T[], year: numb
       } else if (planned.length === 1) {
         month = planned[0];
       } else continue; // two or more planned: a person's own plan
-      const dates = auditDates(department, year, month, isClosedDay);
-      if (!dates) continue;
+      const day = auditDay(department, year, month, isClosedDay);
+      if (!day) continue;
       const planKey = auditScheduleKey(AUDIT_SCHEDULE_MONTH_KEYS[month], "Plan");
       const actualKey = auditScheduleKey(AUDIT_SCHEDULE_MONTH_KEYS[month], "Actual");
       const plan = str(row[planKey]);
-      // A plan cell holding anything but the system's date or a bare X is a person's.
-      if (plan && plan !== paperDay(dates.plan) && !/^x$/i.test(plan)) continue;
+      // A plan cell holding anything but an X (a date, words) is a person's.
+      if (plan && !/^x$/i.test(plan)) continue;
       // Anything written under Actual elsewhere in the half, or other words in this month's, is a person's too.
       if (done.some((m) => m !== month)) continue;
       const actual = str(row[actualKey]);
-      if (actual && actual !== paperDay(dates.actual)) continue;
-      if (plan !== paperDay(dates.plan)) {
-        cells[planKey] = paperDay(dates.plan);
+      if (actual) continue; // done and written (by the system or a person)
+      if (!plan) {
+        cells[planKey] = PLAN_MARK;
         changed = true;
       }
-      if (!actual && dates.actual <= today) {
-        cells[actualKey] = paperDay(dates.actual);
+      if (day <= today) {
+        cells[actualKey] = paperDay(day);
         changed = true;
       }
     }

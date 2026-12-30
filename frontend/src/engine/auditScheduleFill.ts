@@ -15,7 +15,7 @@ import { todayISO } from "../utils/date";
 // one keeps what was signed. Each change is a line in the record's history.
 
 export const AUDIT_DATES_NOTE =
-  "Audit dates by the system (REQUIREMENTS §469): each department once in January-June and once in July-December, never on a Thursday or a holiday; the Actual date is written once its day has come. Change a date if the audit was planned or done on another day.";
+  "Audit dates by the system (REQUIREMENTS §469): each department planned once in January-June and once in July-December (X under Plan), and the day it was done under Actual in that month, never on a Thursday or a holiday, written once its day has come. Move the X or change the date if the audit was planned or done otherwise.";
 
 const OPEN = new Set(["Scheduled", "Due", "In Progress"]);
 
@@ -36,7 +36,7 @@ export function fillAuditScheduleDue(referenceISO = todayISO(), onlyRecordId?: s
     const data = r.data as LogSheetData | undefined;
     if (!data?.rows?.length) continue;
     const year = scheduleYear(r);
-    // A schedule of a year not yet begun is planned, not done: its Plan dates go in, no Actual (auditScheduleDue).
+    // A schedule of a year not yet begun is planned, not done: its X's go in, no Actual (auditScheduleDue).
     const rows = auditScheduleDue(data.rows, year, referenceISO, (d) => isCompanyHoliday(d, master));
     const header = data.header?.year ? data.header : { ...(data.header ?? {}), year: String(year) };
     if (!rows && header === data.header) continue;
