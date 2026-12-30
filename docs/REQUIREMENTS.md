@@ -15550,3 +15550,9 @@ The owner, with a picture of F/SYS/05's six departments: "all six department wil
 The owner, with a picture of the plan's Auditee column: "in Auditee section in user can more name also then it will come with / name which user will select".
 
 - Under each Auditee box a "+ Add name" picker (screen only, never printed) offers the six auditee names not yet in the cell; a name picked is added after those written, joined with " / " ("Shail Patel / Kapila Barad"). The box still takes any words typed (engine/pickMore.ts, LogColumn.pickMore).
+
+## §475 F/SYS/06: the Audit Time picked From - To (30-Dec-2026)
+
+The owner: "add time like user will select time for example 9:00 am to 1:30 pm ... in audit time column sys-06".
+
+- Under each Audit Time box two pickers (screen only, never printed), From and To, offer every quarter hour of the day; picking them writes "9:00 am to 1:30 pm" in the box (engine/timeRange.ts, LogColumn.timeRange). The box still takes any words typed; a typed range like "9:00 am to 1:30 pm" shows in the pickers. The cell is one box now, wrapping and growing to its words in print.

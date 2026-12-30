@@ -266,6 +266,11 @@ export interface LogColumn {
    */
   pickMore?: { names: readonly string[]; joiner: string };
   /**
+   * A TIME FROM - TO PICKED (F/SYS/06's Audit Time, the owner, 30-Dec-2026, REQUIREMENTS §475): two pickers under the box
+   * write its words, "9:00 am to 1:30 pm" (engine/timeRange.ts).
+   */
+  timeRange?: boolean;
+  /**
    * A cell that holds SEVERAL LINES — a bulleted observation, a requirement's
    * full text (REQUIREMENTS §76). It is written in a box that keeps its line
    * breaks and grows with what it holds; a one-line box would join the lines

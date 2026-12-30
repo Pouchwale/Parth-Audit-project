@@ -5046,3 +5046,6 @@ button.pdoc-tile { cursor: pointer; }
 .pick-more { display: flex; flex-direction: column; gap: 2px; width: 100%; }
 .pick-more > textarea.input { resize: none; overflow: hidden; white-space: pre-wrap; line-height: 1.25; font-size: inherit; padding: 1px 2px; min-height: 0; field-sizing: content; }
 .pick-more > .pick-more-add { font-size: 11px; padding: 1px 2px; height: auto; min-height: 0; color: var(--text-muted, #666); }
+/* A TIME FROM - TO (F/SYS/06's Audit Time, REQUIREMENTS §475): the From and To pickers under the box. */
+.time-range-pick { display: flex; flex-direction: column; gap: 2px; }
+.time-range-pick > select { font-size: 11px; padding: 1px 2px; height: auto; min-height: 0; width: 100%; color: var(--text-muted, #666); }

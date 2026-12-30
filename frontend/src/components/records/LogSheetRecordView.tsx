@@ -83,6 +83,7 @@ import { documentLayoutIn, documentTextIn, keepFormAsIssued, sheetLanguage } fro
 import { imageFileToDataUrl } from "../../utils/image";
 import { uploadPhotoLimit } from "../../engine/sheetPhotos";
 import { pickedNames, withPickedName } from "../../engine/pickMore";
+import { clockWords, QUARTER_HOURS, timeRangeOf, timeRangeWords } from "../../engine/timeRange";
 import {
   AUDIT_DEPARTMENTS_LIST,
   AUDIT_SCHEDULE_DEPARTMENTS,
@@ -3386,6 +3387,48 @@ function CellInput({
         }
         style={{ cursor: editable ? "pointer" : undefined, textAlign: "center", caretColor: "transparent", fontWeight: 700 }}
       />
+    );
+  }
+  // A TIME FROM - TO (F/SYS/06's Audit Time, §475): the box shows and takes the words; the From and To pickers under it
+  // write "9:00 am to 1:30 pm". The pickers never print.
+  if (col.timeRange && col.type === "text" && !col.fixed) {
+    const shown = String(value ?? "");
+    const { from, to } = timeRangeOf(shown);
+    const picker = (which: "from" | "to", at: string) => (
+      <select
+        className="input input-sm"
+        data-action={`time-${which}`}
+        aria-label={`${col.label} ${which === "from" ? "from" : "to"}`}
+        value={at}
+        onChange={(e) => onChange(which === "from" ? timeRangeWords(e.target.value, to) : timeRangeWords(from, e.target.value))}
+      >
+        <option value="">{which === "from" ? "From" : "To"}</option>
+        {(at && !QUARTER_HOURS.includes(at) ? [at, ...QUARTER_HOURS] : QUARTER_HOURS).map((t) => (
+          <option key={t} value={t}>
+            {clockWords(t)}
+          </option>
+        ))}
+      </select>
+    );
+    return (
+      <span className="pick-more time-range">
+        <textarea
+          className="input input-sm"
+          {...bind}
+          rows={Math.max(2, Math.ceil(shown.length / 16))}
+          data-empty={shown === "" ? "" : undefined}
+          disabled={!editable}
+          value={shown}
+          onChange={(e) => onChange(e.target.value)}
+          onBlur={onBlur ? (e) => onBlur(e.target.value) : undefined}
+        />
+        {editable && (
+          <span className="time-range-pick no-print">
+            {picker("from", from)}
+            {picker("to", to)}
+          </span>
+        )}
+      </span>
     );
   }
   // SEVERAL NAMES IN ONE CELL (F/SYS/06's Auditee, §474): the box takes any words; the picker under it adds a name after
