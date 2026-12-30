@@ -13,7 +13,7 @@ import { pageDesignFor } from "../../../../indexing/pageLayout";
 import { objectivesHalfOf, objectivesPaperFor, SYS_PAPERS_354 } from "../../data/seed/sysPapers354";
 import { daysOfSheet, TICK, tickCell } from "../../engine/cleaningMonth";
 import { unitized } from "../../engine/calibration";
-import { FiAlertTriangle, FiPlus, FiRotateCcw, FiTrash2 } from "react-icons/fi";
+import { FiAlertTriangle, FiPlus, FiRotateCcw, FiTrash2, FiUpload } from "react-icons/fi";
 import type { DocumentDefinition, LogColumn, LogHeaderField, LogSheetData, LogSheetLayout, LogSheetRow, RecordInstance, ReferenceTable, SheetPhoto } from "../../types";
 import { DocumentHeader, dottedDate, HeaderWord } from "../documents/DocumentHeader";
 import { pageFrameFor } from "../../data/seed/qcPageFrames";
@@ -81,6 +81,7 @@ import { withComputedCells } from "../../engine/computedCells";
 import { formulaTimeOf } from "../../../../indexing/formulaRuntime";
 import { documentLayoutIn, documentTextIn, keepFormAsIssued, sheetLanguage } from "../../i18n/documentText";
 import { imageFileToDataUrl } from "../../utils/image";
+import { uploadPhotoLimit } from "../../engine/sheetPhotos";
 import { useAppStore } from "../../store/AppStore";
 import { formatDisplayDate, todayISO } from "../../utils/date";
 import { generateId } from "../../utils/id";
@@ -792,6 +793,8 @@ export function LogSheetRecordView({
   const panels = panelsOf(layout);
   // A photograph the paper prints under its table (F/QC/29's analysis report): added, kept and printed there.
   const setPhotos = (photos: SheetPhoto[]) => save({ ...data, photos });
+  // Images uploaded to the record (§468): how many this format's records hold, 0 for a format without the button.
+  const photoMax = uploadPhotoLimit(doc.id);
   // The boxes below the grid the sheet draws in its footer card: those the paper prints inside its small tables are drawn there.
   const footerGroups = footerGroupsBesideGrid(layout);
   // "Approved by (QA Manager) is the Verify step" is said only under a paper that prints such an approval and has no box for it (REQUIREMENTS §74, §111).
@@ -1353,6 +1356,8 @@ export function LogSheetRecordView({
           <PaperTablePart part="foot" parts={ptParts} />
         </div>
         {pt.ownWords && <div className="paper-page-foot" aria-hidden="true" />}
+        {/* Images a person uploads to the record (§468, F/QC/13): under the paper on the screen, never printed on it. */}
+        {photoMax > 0 && <SheetPhotos photos={data.photos ?? []} editable={editable} onChange={setPhotos} max={photoMax} upload />}
         {doc.id === "hr-job-responsibility" && (
           <datalist id={JOB_ROLES_LIST}>
             {JOB_ROLES.map((r) => (
@@ -2369,25 +2374,90 @@ const SHEET_PHOTOS_MAX = 1;
  * report prints the label roll it analysed. Added from a picture while the record is open for writing — scaled down to
  * a JPEG as the complaint report's photographs are (utils/image.ts) — kept in the record and printed in its place.
  */
-function SheetPhotos({ photos, editable, onChange }: { photos: SheetPhoto[]; editable: boolean; onChange: (photos: SheetPhoto[]) => void }) {
+function SheetPhotos({
+  photos,
+  editable,
+  onChange,
+  max = SHEET_PHOTOS_MAX,
+  upload = false,
+}: {
+  photos: SheetPhoto[];
+  editable: boolean;
+  onChange: (photos: SheetPhoto[]) => void;
+  /** How many the record holds (F/QC/29: one; F/QC/13's uploaded images, §468: engine/sheetPhotos.ts). */
+  max?: number;
+  /** The Upload image button of §468: several pictures picked at once, on the screen only, never printed. */
+  upload?: boolean;
+}) {
   const fileRef = React.useRef<HTMLInputElement | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [problem, setProblem] = React.useState<string | null>(null);
   if (!editable && photos.length === 0) return null;
   const add = async (files: FileList | null) => {
-    const file = files?.[0];
-    if (!file) return;
+    const picked = Array.from(files ?? []).slice(0, Math.max(0, max - photos.length));
+    if (picked.length === 0) return;
     setBusy(true);
-    try {
-      onChange([...photos, { id: generateId("photo"), name: file.name, dataUrl: await imageFileToDataUrl(file) }].slice(0, SHEET_PHOTOS_MAX));
-      setProblem(null);
-    } catch {
-      setProblem(`${file.name} couldn't be read as a photograph — use a JPG or PNG.`);
-    } finally {
-      setBusy(false);
-      if (fileRef.current) fileRef.current.value = "";
+    const added: SheetPhoto[] = [];
+    const unread: string[] = [];
+    for (const file of picked) {
+      try {
+        added.push({ id: generateId("photo"), name: file.name, dataUrl: await imageFileToDataUrl(file) });
+      } catch {
+        unread.push(file.name);
+      }
     }
+    if (added.length) onChange([...photos, ...added].slice(0, max));
+    const over = (files?.length ?? 0) - picked.length;
+    setProblem(
+      [
+        unread.length ? `${unread.join(", ")} couldn't be read as ${unread.length === 1 ? "a picture" : "pictures"} — use a JPG or PNG.` : "",
+        over > 0 ? `Only ${max} images fit on one record; ${over} not added.` : "",
+      ]
+        .filter(Boolean)
+        .join(" ") || null
+    );
+    setBusy(false);
+    if (fileRef.current) fileRef.current.value = "";
   };
+  if (upload) {
+    return (
+      <div className="card mt-4 no-print" data-section="uploaded-images" data-count={photos.length}>
+        <div className="card-pad">
+          <div className="text-sm" style={{ fontWeight: 600 }}>
+            Images ({photos.length} of {max})
+          </div>
+          {photos.length > 0 && (
+            <div className="sheet-photos mt-2">
+              {photos.map((p) => (
+                <figure key={p.id} className="sheet-photo" data-photo={p.id}>
+                  <a href={p.dataUrl} target="_blank" rel="noreferrer" title="Open full size">
+                    <img src={p.dataUrl} alt={p.name || "Uploaded image"} />
+                  </a>
+                  {editable && (
+                    <button className="btn btn-ghost btn-sm" title="Remove this image" aria-label="Remove this image" data-action="remove-uploaded-image" onClick={() => onChange(photos.filter((x) => x.id !== p.id))}>
+                      <FiTrash2 size={13} />
+                    </button>
+                  )}
+                </figure>
+              ))}
+            </div>
+          )}
+          {!editable && photos.length === 0 && <div className="text-xs text-muted mt-1">No image was uploaded to this record.</div>}
+          {editable && photos.length < max && (
+            <button type="button" className="btn btn-secondary btn-sm mt-2" data-action="upload-image" disabled={busy} onClick={() => fileRef.current?.click()}>
+              <FiUpload size={13} /> {busy ? "Uploading…" : "Upload image"}
+            </button>
+          )}
+          {editable && <input ref={fileRef} type="file" accept="image/*" multiple hidden data-field="image-upload" onChange={(e) => void add(e.target.files)} />}
+          {problem && (
+            <div className="text-xs mt-1" style={{ color: "var(--color-warning)" }}>
+              {problem}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="sheet-photos mt-4" data-section="sheet-photos">
       {photos.map((p) => (
@@ -2400,7 +2470,7 @@ function SheetPhotos({ photos, editable, onChange }: { photos: SheetPhoto[]; edi
           )}
         </figure>
       ))}
-      {editable && photos.length < SHEET_PHOTOS_MAX && (
+      {editable && photos.length < max && (
         <button type="button" className="btn btn-secondary btn-sm no-print" data-action="add-sheet-photo" disabled={busy} onClick={() => fileRef.current?.click()}>
           <FiPlus size={13} /> {busy ? "Adding…" : "Add photograph"}
         </button>

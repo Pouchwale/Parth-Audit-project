@@ -1,5 +1,6 @@
 import type { LogColumn, LogSheetLayout, LogSheetRow } from "../types";
 import { getLogSheetLayoutForRecord } from "../data/seed/logSheetLayouts";
+import { uploadPhotoLimit } from "./sheetPhotos";
 import { blankLogRow } from "./recordDefaults";
 import { generateId } from "../utils/id";
 
@@ -206,7 +207,7 @@ export function lineRulesFor(kind: string, documentId: string, record?: LineReco
   if (kind === "log-sheet") {
     const layout = getLogSheetLayoutForRecord(documentId, record);
     if (!layout) return [];
-    return [logRowsRule(layout), ...(layout.photoBelowGrid ? [PHOTOS] : [])];
+    return [logRowsRule(layout), ...(layout.photoBelowGrid || uploadPhotoLimit(documentId) > 0 ? [PHOTOS] : [])];
   }
   return RULES[kind] ?? [];
 }

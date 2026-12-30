@@ -15499,3 +15499,12 @@ The owner, with a picture of F/QC/37, 36, 35, 34 and 13: "give me one universal 
 - One search box (components/records/JobSearch.tsx, matching in engine/jobSearch.ts) at the top of the QC Records page and on the page of each of the five formats; no other format has it.
 - As a person types, every record of the five whose FG code (F/QC/13: item code) or PO number holds what was typed is listed at once, newest first, with its format, date, FG code, PO number, job name and status, and an Open button to the record. Spaces, dashes and capitals do not matter; part of a code finds it. At most 50 are listed, with how many were found.
 - It reads the records already in the browser, only of the formats the person may see; nothing is written.
+
+## §468 Upload images to an F/QC/13 record (30-Dec-2026)
+
+The owner: "So in qc-13 add an upload button in which user can upload the image."
+
+- Under the paper of every F/QC/13 record, on the screen, a card "Images" with an Upload image button (engine/sheetPhotos.ts names the formats that have it and how many each record holds: F/QC/13, 4).
+- While the record is open for writing, a person picks one or more pictures from the computer or the phone (the phone can take a photo). Each is scaled down to a JPEG of at most 1024 px (utils/image.ts), as F/QC/29's photograph and the complaint report's are, and kept in the record. A file that is not a picture is refused with its name; pictures past the fourth are not added, and the card says so.
+- Each image shows as a picture that opens full size; while the record is open for writing it has a bin to remove it. A submitted or verified record shows its images and keeps them; nobody can remove them there.
+- The images are never printed on the F/QC/13 paper, which prints as issued.
