@@ -1374,7 +1374,7 @@ export function LogSheetRecordView({
         </datalist>
         <QcPeopleList />
         {/* F/SYS/06's auditors to pick from (§470). */}
-        {[...layout.headerFields, ...(layout.footerFields ?? [])].some((f) => f.list === INTERNAL_AUDITORS_LIST) && (
+        {[...layout.headerFields, ...(layout.footerFields ?? []), ...layout.columns].some((f) => f.list === INTERNAL_AUDITORS_LIST) && (
           <datalist id={INTERNAL_AUDITORS_LIST}>
             {INTERNAL_AUDITORS.map((n) => (
               <option key={n} value={n} />

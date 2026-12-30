@@ -176,7 +176,7 @@ import type { LogColumn, LogHeaderField, LogSheetLayout } from "../../types";
 
 /**
  * THE INTERNAL AUDITORS (the owner, 30-Dec-2026, REQUIREMENTS §470): offered on F/SYS/06's Audit Team Leader and
- * Auditor's Name boxes; any other name can still be typed.
+ * Auditor's Name boxes, and the plan's Auditors and Auditee cells (§471); any other name can still be typed.
  */
 export const INTERNAL_AUDITORS = ["Kapila Barad", "Akash Patel", "Shashank Sheth", "Vinay Bhojak"] as const;
 /** The id of the <datalist> that offers them (components/records/LogSheetRecordView.tsx). */
@@ -366,8 +366,8 @@ const AUDIT_PLAN: LogSheetLayout = {
     { key: "function", label: "Function", type: "text", width: 230, autoFill: { carryForward: true } },
     { key: "auditDate", label: "Audit Date", type: "date", width: 140, autoFill: { fresh: true } },
     { key: "auditTime", label: "Audit Time", type: "text", width: 150, autoFill: { fresh: true } },
-    { key: "auditors", label: "Auditors", type: "text", width: 170, autoFill: { carryForward: true } },
-    { key: "auditee", label: "Auditee", type: "text", width: 160, autoFill: { carryForward: true } },
+    { key: "auditors", label: "Auditors", type: "text", width: 170, list: INTERNAL_AUDITORS_LIST, autoFill: { carryForward: true } },
+    { key: "auditee", label: "Auditee", type: "text", width: 160, list: INTERNAL_AUDITORS_LIST, autoFill: { carryForward: true } },
     { key: "acknowledge", label: "Acknowledge", type: "text", width: 130, autoFill: { fresh: true } },
     summary("summaryName", "Dept. Name/Clause Name", 230),
     summary("criticalNc", "No. of Critical NC", 110),

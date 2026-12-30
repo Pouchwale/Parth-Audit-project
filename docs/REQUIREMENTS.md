@@ -15525,3 +15525,9 @@ The owner, with a picture of F/SYS/06's plan table: "add date in second function
 
 - Each line of the plan table has its own Audit Date box, at the top of its cell (data/seed/sysAuditPlanPaper.ts); a line put in with + gets one too. This takes back §393's one date for the whole plan.
 - The Audit Team Leader box and both Auditor's Name boxes offer Kapila Barad, Akash Patel, Shashank Sheth and Vinay Bhojak to pick (INTERNAL_AUDITORS in data/seed/sysInternalAuditLayouts.ts); any other name can still be typed. The Auditor's Name boxes are one line now, so they can offer the list.
+
+## §471 F/SYS/06: the internal auditors on the plan's Auditors and Auditee cells too (30-Dec-2026)
+
+The owner, with a picture of the plan table's Auditors and Auditee columns: "Here also dropdown names which i have given to you should come."
+
+- The Auditors and Auditee cells of every plan line offer Kapila Barad, Akash Patel, Shashank Sheth and Vinay Bhojak (the §470 list); any other words can still be typed. The cells are one line now so they can offer the list; the row still grows to the words and prints them wrapped.
