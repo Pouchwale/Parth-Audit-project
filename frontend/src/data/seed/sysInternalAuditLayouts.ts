@@ -198,13 +198,27 @@ export const AUDITOR_DEPARTMENTS: Readonly<Record<string, string>> = {
   "Virat Rajgor": "Director - Operations",
 };
 /** The Department box a name on F/SYS/06's auditors' table fills, and with what; null for any other box or name. */
-export function auditorDepartmentFill(documentId: string, key: string, name: string): Record<string, string> | null {
+export function auditorDepartmentFill(
+  documentId: string,
+  key: string,
+  name: string,
+  header?: Readonly<Record<string, unknown>>
+): Record<string, string> | null {
   if (documentId !== "sys-audit-plan") return null;
   const n = /^auditor(\d+)Name$/.exec(key)?.[1];
   if (!n) return null;
-  const typed = name.trim().toLowerCase();
-  const found = Object.keys(AUDITOR_DEPARTMENTS).find((k) => k.toLowerCase() === typed);
-  return found ? { [`auditor${n}Department`]: AUDITOR_DEPARTMENTS[found] } : null;
+  const deptKey = `auditor${n}Department`;
+  const known = (words: unknown) => {
+    const typed = String(words ?? "").trim().toLowerCase();
+    return Object.keys(AUDITOR_DEPARTMENTS).find((k) => k.toLowerCase() === typed);
+  };
+  const found = known(name);
+  if (found) return { [deptKey]: AUDITOR_DEPARTMENTS[found] };
+  // THE NAME TAKEN AWAY TAKES ITS DEPARTMENT (the owner, 30-Dec-2026, §476): an emptied name empties the Department; a
+  // name changed from one of the six to other words takes away the department it brought (one typed is kept).
+  if (!name.trim()) return String(header?.[deptKey] ?? "") ? { [deptKey]: "" } : null;
+  const was = known(header?.[key]);
+  return was && String(header?.[deptKey] ?? "") === AUDITOR_DEPARTMENTS[was] ? { [deptKey]: "" } : null;
 }
 /**
  * The id of the <datalist> offering F/SYS/05's six departments (AUDIT_SCHEDULE_DEPARTMENTS) on F/SYS/06's Function

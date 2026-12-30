@@ -15556,3 +15556,9 @@ The owner, with a picture of the plan's Auditee column: "in Auditee section in u
 The owner: "add time like user will select time for example 9:00 am to 1:30 pm ... in audit time column sys-06".
 
 - Under each Audit Time box two pickers (screen only, never printed), From and To, offer every quarter hour of the day; picking them writes "9:00 am to 1:30 pm" in the box (engine/timeRange.ts, LogColumn.timeRange). The box still takes any words typed; a typed range like "9:00 am to 1:30 pm" shows in the pickers. The cell is one box now, wrapping and growing to its words in print.
+
+## §476 F/SYS/06: the auditor's name taken away takes the Department with it (30-Dec-2026)
+
+The owner: "when user remove the name then his department will also vanish from there in sys-06".
+
+- On F/SYS/06's auditors' table, emptying an Auditor's Name empties the Department beside it. Changing a name from one of the six to other words takes away the department it brought; a department a person typed stays until the name is emptied (auditorDepartmentFill).

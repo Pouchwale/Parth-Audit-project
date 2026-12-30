@@ -447,7 +447,7 @@ export function LogSheetRecordView({
     // The person's name taken out of its box: what was fetched for them goes with it at once (REQUIREMENTS §268).
     const cleared = !String(value ?? "").trim() && hrNameLink?.where === "header" && hrNameLink.nameField === key ? withPersonNamed(hrNameLink, data.header, value, hrMasterRepository.all()) : null;
     // An auditor picked on F/SYS/06 brings their department (REQUIREMENTS §473).
-    const dept = cleared ? null : auditorDepartmentFill(doc.id, key, value);
+    const dept = cleared ? null : auditorDepartmentFill(doc.id, key, value, data.header);
     save({ ...data, header: (cleared ?? { ...data.header, [key]: value, ...dept }) as LogSheetData["header"] });
   };
   /** F/QC/12: a date changed settles every week against its date - a week still to come loses its readings, one that has come is filled. */
