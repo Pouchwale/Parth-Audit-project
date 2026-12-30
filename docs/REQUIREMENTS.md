@@ -15569,3 +15569,12 @@ The owner: "in department name list name of the internal which has 6 types like 
 
 - The Audit Summary's Dept. Name/Clause Name offers F/SYS/05's six departments (as the plan's Function does, §473).
 - No. of Critical NC, No. of Major NC, No. of Minor NC and each Status offer "N.A.", "Nil" and "Closed". Anything else (clause numbers like "4.2.1, 4.7.6") can still be typed. The cells are one box now, wrapping and growing to their words in print.
+
+## §478 F/SYS/10: common hygiene NCs to pick (30-Dec-2026)
+
+The owner: "add dropdown option like nail polished found then the what action does company has taken and if big nails is found than what company has done like given him nail cutter ... this is an food packaging company so they have maintain protocol for hygiene so add dropdown box accordingly in sys-10".
+
+- Under the NC Finding Statement a "+ Pick a hygiene NC" drop-down (screen only, never printed) offers 12 common hygiene findings: beard snood not worn, nail polish found, long nails found, jewellery / watch worn, hair not covered, apron / PPE not worn, outside footwear, food / tobacco found, wound not covered, strong perfume, hands not washed, mobile phone carried (data/seed/sysAuditHygieneNcs.ts).
+- Picking one writes the finding and brings its Clause No., Root Cause, Correction Action and Correction & Corrective Action (long nails: "Nail cutter given to the worker..."; nail polish: "...removed with nail polish remover..."). Dept. / Area / Function becomes PERSONNEL and the box Non-Conformance when they are empty.
+- A box the auditor typed is never written over; a second pick changes only what a pick wrote. The follow-up audit and CAR closing are never filled.
+- The wording follows the plant's daily frisking checks (F/HR/22) and its report Apr -24/03 (beard snood, clause 6.5.1). The other clause numbers (6.2.1 personal hygiene, 6.5.1 protective clothing) are for the owner to confirm.

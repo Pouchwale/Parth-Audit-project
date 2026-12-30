@@ -83,6 +83,7 @@ import { documentLayoutIn, documentTextIn, keepFormAsIssued, sheetLanguage } fro
 import { imageFileToDataUrl } from "../../utils/image";
 import { uploadPhotoLimit } from "../../engine/sheetPhotos";
 import { pickedNames, withPickedName } from "../../engine/pickMore";
+import { HYGIENE_NCS, hygieneNcFill } from "../../data/seed/sysAuditHygieneNcs";
 import { clockWords, QUARTER_HOURS, timeRangeOf, timeRangeWords } from "../../engine/timeRange";
 import {
   AUDIT_DEPARTMENTS_LIST,
@@ -998,6 +999,34 @@ export function LogSheetRecordView({
               value={data.header?.[field.key] ?? ""}
               onChange={(e) => onBox(field.key, e.target.value)}
             />
+          </div>
+        );
+      }
+      // F/SYS/10's NC Finding: a common hygiene NC picked writes it and brings its clause, root cause and actions; a box
+      // the auditor typed stays (REQUIREMENTS §478). The picker never prints.
+      if (doc.id === "sys-audit-nc" && key === "ncFindingStatement") {
+        return (
+          <div className="hygiene-nc">
+            {at.footer ? footerBox(field, at.index, true) : headerBox(field, at.index, true)}
+            {editable && (
+              <select
+                className="input input-sm hygiene-nc-pick no-print"
+                data-action="hygiene-nc"
+                aria-label="Pick a common hygiene NC"
+                value=""
+                onChange={(e) => {
+                  const fill = hygieneNcFill(data.header ?? {}, e.target.value);
+                  if (fill) save({ ...data, header: { ...data.header, ...fill } as LogSheetData["header"] });
+                }}
+              >
+                <option value="">+ Pick a hygiene NC (fills root cause and actions)</option>
+                {HYGIENE_NCS.map((n) => (
+                  <option key={n.label} value={n.label}>
+                    {n.label}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
         );
       }

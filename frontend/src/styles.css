@@ -5049,3 +5049,6 @@ button.pdoc-tile { cursor: pointer; }
 /* A TIME FROM - TO (F/SYS/06's Audit Time, REQUIREMENTS §475): the From and To pickers under the box. */
 .time-range-pick { display: flex; flex-direction: column; gap: 2px; }
 .time-range-pick > select { font-size: 11px; padding: 1px 2px; height: auto; min-height: 0; width: 100%; color: var(--text-muted, #666); }
+/* F/SYS/10's common hygiene NC picker under the NC Finding (REQUIREMENTS §478). */
+.hygiene-nc { display: flex; flex-direction: column; gap: 2px; height: 100%; }
+.hygiene-nc > .hygiene-nc-pick { font-size: 11px; padding: 1px 2px; height: auto; min-height: 0; width: 100%; color: var(--text-muted, #666); }
