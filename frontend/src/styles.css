@@ -5041,3 +5041,8 @@ button.pdoc-tile { cursor: pointer; }
 @media (max-width: 600px) { .job-search-row { flex-wrap: wrap; } .job-search-open { margin-left: auto; } }
 /* Images uploaded to a record (§468, F/QC/13): thumbnails in the card under the paper, each opening full size. */
 [data-section="uploaded-images"] .sheet-photo img { max-width: 220px; max-height: 165px; object-fit: cover; border: 1px solid var(--color-border); }
+
+/* SEVERAL NAMES IN ONE CELL (F/SYS/06's Auditee, REQUIREMENTS §474): the box, the "+ Add name" picker under it. */
+.pick-more { display: flex; flex-direction: column; gap: 2px; width: 100%; }
+.pick-more > textarea.input { resize: none; overflow: hidden; white-space: pre-wrap; line-height: 1.25; font-size: inherit; padding: 1px 2px; min-height: 0; field-sizing: content; }
+.pick-more > .pick-more-add { font-size: 11px; padding: 1px 2px; height: auto; min-height: 0; color: var(--text-muted, #666); }

@@ -82,6 +82,7 @@ import { formulaTimeOf } from "../../../../indexing/formulaRuntime";
 import { documentLayoutIn, documentTextIn, keepFormAsIssued, sheetLanguage } from "../../i18n/documentText";
 import { imageFileToDataUrl } from "../../utils/image";
 import { uploadPhotoLimit } from "../../engine/sheetPhotos";
+import { pickedNames, withPickedName } from "../../engine/pickMore";
 import {
   AUDIT_DEPARTMENTS_LIST,
   AUDIT_SCHEDULE_DEPARTMENTS,
@@ -3385,6 +3386,47 @@ function CellInput({
         }
         style={{ cursor: editable ? "pointer" : undefined, textAlign: "center", caretColor: "transparent", fontWeight: 700 }}
       />
+    );
+  }
+  // SEVERAL NAMES IN ONE CELL (F/SYS/06's Auditee, §474): the box takes any words; the picker under it adds a name after
+  // the ones written ("Shail Patel / Kapila Barad"), offering only those not in the cell yet. The picker never prints.
+  if (col.pickMore && col.type === "text" && !col.fixed) {
+    const { names, joiner } = col.pickMore;
+    const shown = String(value ?? "");
+    const inCell = pickedNames(shown, joiner).map((n) => n.toLowerCase());
+    const left = names.filter((n) => !inCell.includes(n.toLowerCase()));
+    return (
+      <span className="pick-more">
+        {/* (a box that wraps, so "Shail Patel / Kapila Barad / Virat Rajgor" reads whole on the screen too) */}
+        <textarea
+          className="input input-sm"
+          {...bind}
+          rows={Math.max(2, Math.ceil(shown.length / 16))}
+          data-empty={shown === "" ? "" : undefined}
+          disabled={!editable}
+          value={shown}
+          onChange={(e) => onChange(e.target.value)}
+          onBlur={onBlur ? (e) => onBlur(e.target.value) : undefined}
+        />
+        {editable && left.length > 0 && (
+          <select
+            className="input input-sm pick-more-add no-print"
+            data-action="pick-more"
+            aria-label={`Add a name to ${col.label}`}
+            value=""
+            onChange={(e) => {
+              if (e.target.value) onChange(withPickedName(shown, e.target.value, joiner));
+            }}
+          >
+            <option value="">+ Add name</option>
+            {left.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        )}
+      </span>
     );
   }
   // A LINE'S PRINTED WORDS (a parameter, a specification, a check point's question) are drawn as the paper draws them,

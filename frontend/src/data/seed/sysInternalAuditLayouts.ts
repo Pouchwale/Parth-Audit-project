@@ -397,7 +397,7 @@ const AUDIT_PLAN: LogSheetLayout = {
     { key: "auditDate", label: "Audit Date", type: "date", width: 140, autoFill: { fresh: true } },
     { key: "auditTime", label: "Audit Time", type: "text", width: 150, autoFill: { fresh: true } },
     { key: "auditors", label: "Auditors", type: "text", width: 170, list: INTERNAL_AUDITORS_LIST, autoFill: { carryForward: true } },
-    { key: "auditee", label: "Auditee", type: "text", width: 160, list: INTERNAL_AUDITEES_LIST, autoFill: { carryForward: true } },
+    { key: "auditee", label: "Auditee", type: "text", width: 160, list: INTERNAL_AUDITEES_LIST, pickMore: { names: INTERNAL_AUDITEES, joiner: " / " }, autoFill: { carryForward: true } },
     { key: "acknowledge", label: "Acknowledge", type: "text", width: 130, autoFill: { fresh: true } },
     summary("summaryName", "Dept. Name/Clause Name", 230),
     summary("criticalNc", "No. of Critical NC", 110),

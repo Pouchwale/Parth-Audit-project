@@ -261,6 +261,11 @@ export interface LogColumn {
   /** WORDS OFFERED TO PICK on a text box that takes any other words typed (F/STR/02's ISSUED TO (NAME), the owner, 18-Dec-2026, REQUIREMENTS §447). */
   suggest?: string[];
   /**
+   * SEVERAL NAMES PICKED IN ONE CELL, joined (F/SYS/06's Auditee, the owner, 30-Dec-2026, REQUIREMENTS §474): a picker
+   * under the box adds each of `names` after the ones written, with `joiner` between ("Shail Patel / Kapila Barad").
+   */
+  pickMore?: { names: readonly string[]; joiner: string };
+  /**
    * A cell that holds SEVERAL LINES — a bulleted observation, a requirement's
    * full text (REQUIREMENTS §76). It is written in a box that keeps its line
    * breaks and grows with what it holds; a one-line box would join the lines

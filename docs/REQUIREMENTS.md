@@ -15544,3 +15544,9 @@ The owner, with a picture of F/SYS/05's six departments: "all six department wil
 
 - F/SYS/06's Function cells and F/SYS/10's Dept. / Area / Function box offer F/SYS/05's six departments (SENIOR MANAGEMENT COMMITMENT, HAZARD AND RISK MANAGEMENT, PRODUCT SAFETY & QUALITY MANAGEMENT SYSTEM, SITE STANDARDS, PRODUCT & PROCESS CONTROL, PERSONNEL); any other words can still be typed. The Function cells are one line now, growing to their words in print.
 - On F/SYS/06's auditors' table, a name picked or typed fills the Department beside it (AUDITOR_DEPARTMENTS): Kapila Barad - PSTL/Manager - Lab; Shashank Sheth - External Expert; Shail Patel - CEO; Akash Patel - Manager - Production; Vinay Bhojak - Human Resource (HR); Virat Rajgor - Director - Operations. The Department can still be typed over; any other name leaves it as it is. The Auditor's Name boxes offer all six names.
+
+## §474 F/SYS/06: several names in one Auditee cell, joined with " / " (30-Dec-2026)
+
+The owner, with a picture of the plan's Auditee column: "in Auditee section in user can more name also then it will come with / name which user will select".
+
+- Under each Auditee box a "+ Add name" picker (screen only, never printed) offers the six auditee names not yet in the cell; a name picked is added after those written, joined with " / " ("Shail Patel / Kapila Barad"). The box still takes any words typed (engine/pickMore.ts, LogColumn.pickMore).
