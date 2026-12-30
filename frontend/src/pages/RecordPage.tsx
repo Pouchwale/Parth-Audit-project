@@ -49,6 +49,7 @@ import { periodKeyFor } from "../engine/recordGenerator";
 import { NOMINAL_FILL_NOTE, SCALE_DAY_NOTE, fillScaleLinesDue, nominalFillAdded, nominalFillOnOpen } from "../engine/nominalFill";
 import { prepareRecordOnOpen } from "../engine/assistantPrepare";
 import { syncTrainingChain, TRAINING_CHAIN_DOCS } from "../engine/trainingChain";
+import { INTERNAL_AUDIT_CHAIN_DOCS, syncInternalAuditChain } from "../engine/internalAuditChain";
 import { SERIAL_NUMBER_NOTE, withSerialNumber } from "../data/serialNumbersMigration";
 import { SCALE_WEEKS_NOTE, scaleSheetFitted } from "../data/scaleWeeksMigration";
 import { firstWeekDate } from "../engine/calibrationWeeks";
@@ -361,6 +362,8 @@ export function RecordPage({ recordId }: { recordId?: string }) {
     return () => {
       const left = id ? recordRepository.getById(id) : undefined;
       if (left && !left.isDemo && TRAINING_CHAIN_DOCS.has(left.documentId)) syncTrainingChain({ left: left.id });
+      // Leaving F/SYS/06 with NCs counted, or F/SYS/10 with its CAR closed: the reports and the Status follow (§480).
+      if (left && !left.isDemo && INTERNAL_AUDIT_CHAIN_DOCS.has(left.documentId)) syncInternalAuditChain();
     };
   }, [recordId]);
   useEffect(() => {

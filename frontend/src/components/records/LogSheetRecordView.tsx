@@ -86,6 +86,10 @@ import { imageFileToDataUrl } from "../../utils/image";
 import { uploadPhotoLimit } from "../../engine/sheetPhotos";
 import { pickedNames, withPickedName } from "../../engine/pickMore";
 import { HYGIENE_NCS, hygieneNcFill } from "../../data/seed/sysAuditHygieneNcs";
+import { AUDIT_NC_ID, DOCUMENT_CHANGE_ID as CHANGE_REQUEST_ID, requestFromNc } from "../../engine/internalAuditChain";
+import { useRouter } from "../../store/router";
+import { documentRepository as docRepo } from "../../data/repositories/documentRepository";
+import { routeForRecord } from "../../engine/reminders";
 import { clockWords, QUARTER_HOURS, timeRangeOf, timeRangeWords } from "../../engine/timeRange";
 import {
   AUDIT_DEPARTMENTS_LIST,
@@ -1276,6 +1280,7 @@ export function LogSheetRecordView({
           </div>
         )}
         {doc.id === DOCUMENT_CHANGE_ID && editable && <DocumentChangeFill key={`change-${record.id}`} layout={layout} data={data} onChange={save} />}
+        {doc.id === AUDIT_NC_ID && !record.isDemo && <NcDocumentChangeButton recordId={record.id} />}
         {doc.id === DOCUMENT_CHANGE_ID && editable && <ControlledDocumentsList />}
         {pt.ownWords && fetching && link && <HrMasterFetch key={record.id} link={link} layout={layout} data={data} onChange={save} newRowId={() => generateId("row")} record={record} />}
         {masterDialog}
@@ -3654,5 +3659,28 @@ function CellInput({
       onChange={(e) => onChange(e.target.value)}
       onBlur={onBlur ? (e) => onBlur(e.target.value) : undefined}
     />
+  );
+}
+
+/**
+ * F/SYS/10 -> F/SYS/03 (REQUIREMENTS §480): when an NC needs a controlled document changed, its Document Change Request is
+ * made from the report (the reason is the NC) and opened; a second press opens the one already made. Screen only.
+ */
+function NcDocumentChangeButton({ recordId }: { recordId: string }) {
+  const { navigate } = useRouter();
+  return (
+    <div className="nc-doc-change no-print">
+      <button
+        type="button"
+        className="btn btn-secondary btn-sm"
+        data-action="nc-document-change"
+        onClick={() => {
+          const id = requestFromNc(recordId);
+          if (id) navigate(routeForRecord(docRepo.getByIdUnscoped(CHANGE_REQUEST_ID), id));
+        }}
+      >
+        Document change needed: make F/SYS/03 from this NC
+      </button>
+    </div>
   );
 }

@@ -28,6 +28,7 @@ import { waitsUntil } from "./notBeforeDay";
 import { fillTrainingCalendarDue } from "./trainingCalendarFill";
 import { fillAuditScheduleDue } from "./auditScheduleFill";
 import { AUDIT_SCHEDULE_ID } from "./auditScheduleDates";
+import { INTERNAL_AUDIT_CHAIN_DOCS, syncInternalAuditChain } from "./internalAuditChain";
 import { TRAINING_CALENDAR_ID } from "./trainingCalendar";
 import { syncTrainingChain, TRAINING_CHAIN_DOCS } from "./trainingChain";
 import { isRulerVerification } from "../data/seed/qcRulerVerificationLayouts";
@@ -203,6 +204,8 @@ export function prepareRecordOnOpen(recordId: string, referenceISO = todayISO())
   // F/SYS/05: each department's two audit dates a year, written whenever the schedule is opened (the owner's word, §469),
   // whatever the format's indexing mode says.
   if (doc.id === AUDIT_SCHEDULE_ID && waitsUntil(doc, record, referenceISO) === null) fillAuditScheduleDue(referenceISO, recordId);
+  // F/SYS/05 -> 06 -> 10 (-> 03): the internal audit chain makes and fills its plans and NC reports when one is opened (§480).
+  if (INTERNAL_AUDIT_CHAIN_DOCS.has(doc.id)) syncInternalAuditChain(referenceISO);
   if (!systemFills(doc.id) || waitsUntil(doc, record, referenceISO) !== null) {
     chain();
     return recordRepository.getById(recordId);

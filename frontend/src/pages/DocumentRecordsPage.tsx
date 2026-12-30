@@ -21,6 +21,7 @@ import { useEnsureMonth } from "../utils/useEnsureMonth";
 import { recordCoveringDate } from "../engine/recordCrud";
 import { STORE_REGISTER_ID } from "../engine/sharpTools";
 import { POUCH_TOOL_DOCS, syncPouchToolSheets } from "../engine/pouchTools";
+import { INTERNAL_AUDIT_CHAIN_DOCS, syncInternalAuditChain } from "../engine/internalAuditChain";
 import { newRecordFromButton, noteOnOpen } from "../engine/newRecord";
 import { DayCalendar } from "../components/common/DayCalendar";
 import { MANY_A_DAY, recordsOnDay, unstartedSheet } from "../engine/dayRecords";
@@ -309,6 +310,12 @@ export function DocumentRecordsPage({ docId }: { docId: string }) {
   // F/PRD/10A and 10B: their month's sheets made and filled from F/STR/02's Pouch lines as the page opens (REQUIREMENTS §454).
   React.useEffect(() => {
     if (!isDemo && POUCH_TOOL_DOCS.includes(docId) && syncPouchToolSheets().length > 0) bump();
+  }, [docId, isDemo, bump]);
+  // F/SYS/05, 06, 10 and 03: the internal audit chain's plans and NC reports made as the list opens (REQUIREMENTS §480).
+  React.useEffect(() => {
+    if (isDemo || !INTERNAL_AUDIT_CHAIN_DOCS.has(docId)) return;
+    const made = syncInternalAuditChain();
+    if (made.plans.length + made.reports.length + made.updated.length > 0) bump();
   }, [docId, isDemo, bump]);
 
   const doc = documentRepository.getById(docId);
