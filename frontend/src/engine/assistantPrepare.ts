@@ -26,6 +26,8 @@ import { periodKeyFor } from "./recordGenerator";
 import { fillPscSurveyDue } from "./pscFill";
 import { waitsUntil } from "./notBeforeDay";
 import { fillTrainingCalendarDue } from "./trainingCalendarFill";
+import { fillAuditScheduleDue } from "./auditScheduleFill";
+import { AUDIT_SCHEDULE_ID } from "./auditScheduleDates";
 import { TRAINING_CALENDAR_ID } from "./trainingCalendar";
 import { syncTrainingChain, TRAINING_CHAIN_DOCS } from "./trainingChain";
 import { isRulerVerification } from "../data/seed/qcRulerVerificationLayouts";
@@ -198,6 +200,9 @@ export function prepareRecordOnOpen(recordId: string, referenceISO = todayISO())
   const chain = () => {
     if (TRAINING_CHAIN_DOCS.has(doc.id)) syncTrainingChain({ today: referenceISO });
   };
+  // F/SYS/05: each department's two audit dates a year, written whenever the schedule is opened (the owner's word, §469),
+  // whatever the format's indexing mode says.
+  if (doc.id === AUDIT_SCHEDULE_ID && waitsUntil(doc, record, referenceISO) === null) fillAuditScheduleDue(referenceISO, recordId);
   if (!systemFills(doc.id) || waitsUntil(doc, record, referenceISO) !== null) {
     chain();
     return recordRepository.getById(recordId);

@@ -15508,3 +15508,14 @@ The owner: "So in qc-13 add an upload button in which user can upload the image.
 - While the record is open for writing, a person picks one or more pictures from the computer or the phone (the phone can take a photo). Each is scaled down to a JPEG of at most 1024 px (utils/image.ts), as F/QC/29's photograph and the complaint report's are, and kept in the record. A file that is not a picture is refused with its name; pictures past the fourth are not added, and the card says so.
 - Each image shows as a picture that opens full size; while the record is open for writing it has a bin to remove it. A submitted or verified record shows its images and keeps them; nobody can remove them there.
 - The images are never printed on the F/QC/13 paper, which prints as issued.
+
+## §469 F/SYS/05 audit dates filled by the system, twice a year (30-Dec-2026)
+
+The owner, with a picture of F/SYS/05: "fill planned date for every department column present in it and actual date so it is twice a year ... in span of january to june and ... july to december every year so for this year fill it so system should take any random date and just make sure it not thursday or national holiday".
+
+- Every department on the schedule (the six printed and any put in with +) is audited once in January-June and once in July-December (engine/auditScheduleDates.ts). For each half the system picks a month and a day, at random but the same every time for that department, year and half.
+- The day is never a Thursday (even a worked adjustment Thursday), never a company holiday from Master Data → Holidays, and never 26 January, 15 August or 2 October. Days are picked from the 1st to the 28th of the month.
+- The Plan cell of that month gets the date as the paper writes it (dd.mm, e.g. 17.06). The Actual cell of the same month gets the day the audit was done: the planned day or up to three working days after it. It is written only once that day has come (§201); a schedule for a year not yet begun gets its Plan dates only.
+- It is written when the schedule is opened (engine/auditScheduleFill.ts, from prepareRecordOnOpen), whatever the format's indexing mode, on an open schedule only (Scheduled, Due, In Progress): a submitted or verified one keeps what was signed. A blank "for the Year" takes the schedule's year. Each change is a line in the record's history.
+- A person's writing wins: a half where a person wrote any other date or words is left alone; an X under Plan with no date (carried from last year) keeps its month and gets its day. Two or more months planned in a half are left as written.
+- Every year: the yearly sheet made on 1 January gets its year's twelve Plan dates when opened, and each Actual date as its day comes.
