@@ -20,6 +20,7 @@ import { compareISO, todayISO } from "../utils/date";
 import { logActivity } from "../utils/activityLog";
 import { recordLabel } from "./recordHistory";
 import { HR05_DOC, hr05SpareLinesOff } from "./hr05SpareLines";
+import { DOCUMENT_CHANGE_ID, newRequestHeader } from "./documentChange";
 
 // CREATE and DELETE for every document, by hand or by asking the assistant —
 // the two ends of the record's life that the app used to leave to the schedule
@@ -143,6 +144,8 @@ export function recordCoveringDate(doc: DocumentDefinition, dateISO: string, isD
  */
 export function startingData(doc: DocumentDefinition, dueDate: string, isDemo: boolean): unknown {
   const blank = createDefaultData(doc, dueDate, masterRepository.get());
+  // F/SYS/03 starts numbered and dated, with who approves (REQUIREMENTS §479).
+  if (doc.id === DOCUMENT_CHANGE_ID) return { ...(blank as LogSheetData), header: { ...(blank as LogSheetData).header, ...newRequestHeader(dueDate, isDemo) } };
   const layout = doc.kind === "log-sheet" ? getLogSheetLayout(doc.id) : undefined;
   // The Purchase registers start as Purchase Master Data's list (REQUIREMENTS §190): F/PUR/03 every supplier, F/PUR/05 the
   // material suppliers, F/PUR/06 the service providers - their worked-out cells worked out.

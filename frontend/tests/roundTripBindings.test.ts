@@ -329,6 +329,8 @@ function unboundOnPurpose(t: Tag): string | null {
   if (within(t, (a) => a.attrs["data-section"] === "supplier-agreement" || a.attrs["data-section"] === "supplier-form-import")) return "the agreement card";
   if ((t.attrs.title ?? "").startsWith("Same as line")) return "the service report's mirrored quantity";
   if (/-address$/.test(t.attrs["data-field"] ?? "")) return "an address held as several lines, edited joined";
+  // F/SYS/03's bar over the paper (§479): what is picked there writes the paper's own boxes, and is not kept itself.
+  if (/^change-(kind|machine)/.test(t.attrs["data-field"] ?? "")) return "not a value of the record";
   if (t.attrs["data-field"] === "fhr18-add-date" || t.attrs["data-field"] === "soc-lines") return "not a value of the record";
   // F-QC-14's inspectors' names and FG code, written again in every table that prints them (REQUIREMENTS §111, the review
   // of 13-Oct-2026): bound where they are typed, in the first table that names each.

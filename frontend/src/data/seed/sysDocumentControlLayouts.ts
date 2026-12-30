@@ -653,14 +653,21 @@ const FORMAT_LIST: LogSheetLayout = {
 //   * The header band — "Format No.:" (empty on the paper), "Rev No: 01",
 //     "Date: 01.12.2021", "Page No. : 1 Of 1" — is the document header the app
 //     prints, not a box.
-// Who asks for a change differs from request to request, so the assistant
-// fills in nothing about the requester, the document or the change; it dates
-// the request and signs the verification for the PSTL, whose box that is. The
-// PSTL's comments, the approval and its date are the PSTL's decision, never
-// pre-filled.
+// HIS FORM OF 2026 (REQUIREMENTS §479, his six filled requests of June to November
+// 2026) adds the Change Request ID, where the request comes from, the current
+// document's title, the Change Analysis and who approves. A new request is dated,
+// numbered and names who approves; picking the document and the type of change
+// writes the draft words (engine/documentChange.ts). The signs, the approval and
+// the date of implementation are a person's decision, never pre-filled.
 // ===========================================================================
 
 const CHANGE_REQUESTED_BY = "Change requested by";
+
+/** The answers of the seven questions under "Change Analysis" (§479): the response, and its impact assessment. */
+const CHANGE_ANALYSIS_BOXES = [["Yes", "No"], ["Yes", "No"], ["Yes", "No"], ["Yes", "No"], ["Improvement", "Deterioration"], ["Simplify", "Complicate"], ["Yes", "No"]].flatMap((options, i) => [
+  { key: `response${i + 1}`, label: `Change Analysis ${i + 1} — Response`, type: "select" as const, options },
+  { key: `impact${i + 1}`, label: `Change Analysis ${i + 1} — Impact Assessment`, type: "paragraph" as const },
+]);
 
 const DOCUMENT_CHANGE: LogSheetLayout = {
   documentId: "sys-document-change",
@@ -672,11 +679,16 @@ const DOCUMENT_CHANGE: LogSheetLayout = {
       type: "select",
       options: ["Existing Document Change", "New Document Introduction", "Existing Document Removal"],
     },
+    { key: "changeRequestId", label: "Change Request ID:", type: "text" },
     { key: "dateOfChangeRequest", label: "Date of Change request:", type: "date", required: true, autoFill: { dueDate: true } },
+    // His form of 2026 (§479): where the request comes from, who asks for it, and the current document by its title.
+    { key: "requestSource", label: "Change request from", type: "select", options: ["Internal Department", "Customer Feedback", "Audit Observation", "Regulatory Requirement", "Management Review", "Other"] },
+    { key: "requestSourceOther", label: "Other (Specify:)", type: "text" },
+    { key: "currentDocumentTitle", label: "Current Document Title", type: "text", list: "controlled-documents" },
     { key: "currentDocumentNo", label: "Current document no. (Not Applicable for New Document Introduction)", type: "text" },
     { key: "currentRevisionNo", label: "Current Revision no.", type: "text" },
     { key: "currentDate", label: "Current Date", type: "date" },
-    { key: "documentTitle", label: "Document Title", type: "text" },
+    { key: "documentTitle", label: "New/Updated Document Title", type: "text", list: "" },
     { key: "documentNo", label: "Document no.", type: "text" },
     { key: "revisionNo", label: "Revision no.", type: "text" },
     { key: "effectiveDate", label: "Effective date", type: "date" },
@@ -686,15 +698,20 @@ const DOCUMENT_CHANGE: LogSheetLayout = {
     // "Designation" holds the letters "sign", which would have the box offer
     // the employees' names; a designation is not a person, so it offers none.
     { key: "requestedByDesignation", label: `${CHANGE_REQUESTED_BY} — Designation`, type: "text", list: "" },
-    { key: "requestedBySign", label: `${CHANGE_REQUESTED_BY} — Sign`, type: "text" },
+    { key: "requestedBySign", label: `${CHANGE_REQUESTED_BY} — Sign & Date`, type: "text" },
   ],
   columns: [],
   rowMode: { kind: "single" },
   footerFields: [
-    { key: "verifiedBy", label: "Change request verified by (Sign.) (PSTL)", type: "text", autoFill: { sign: true } },
+    // Signed by hand: nobody has verified a request the day it is written (§479).
+    { key: "verifiedBy", label: "Change request verified by (Sign.) (PSTL)", type: "text" },
+    ...CHANGE_ANALYSIS_BOXES,
     { key: "pstlComments", label: "Product safety team leader’s comments if any", type: "paragraph" },
     { key: "requestApproved", label: "Change / Introduction / Removal request approved", type: "yesno" },
-    { key: "dateOfApproval", label: "Date of approval & implementation:", type: "date" },
+    { key: "approvedByName", label: "Approved by — Name", type: "text", autoFill: { default: "Shail Patel" } },
+    { key: "approvedByDesignation", label: "Approved by — Designation", type: "text", list: "", autoFill: { default: "CEO" } },
+    { key: "approvedBySign", label: "Approved by — Sign & Date", type: "text" },
+    { key: "dateOfApproval", label: "Date of implementation:", type: "date" },
   ],
   // THE FORM WAS SUPPLIED BLANK, so this is a plainly made-up SAMPLE request,
   // never a record of one: a change to F/SYS/12's reference list. Its numbers

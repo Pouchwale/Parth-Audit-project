@@ -66,6 +66,8 @@ import {
   type PmRowActuals,
 } from "../../engine/pmSchedule";
 import { EquipmentFetch, EquipmentMachineList } from "./EquipmentFetch";
+import { ControlledDocumentsList, DocumentChangeFill } from "./DocumentChangeFill";
+import { DOCUMENT_CHANGE_ID, documentChangeFill } from "../../engine/documentChange";
 import { CustomerNameList } from "./CustomerNames";
 import { customerNameLists } from "../../engine/customerNameDocs";
 import { SUPPLIER_NAMES_LIST, SupplierFetch, SupplierNameList } from "./SupplierFetch";
@@ -451,7 +453,9 @@ export function LogSheetRecordView({
     const cleared = !String(value ?? "").trim() && hrNameLink?.where === "header" && hrNameLink.nameField === key ? withPersonNamed(hrNameLink, data.header, value, hrMasterRepository.all()) : null;
     // An auditor picked on F/SYS/06 brings their department (REQUIREMENTS §473).
     const dept = cleared ? null : auditorDepartmentFill(doc.id, key, value, data.header);
-    save({ ...data, header: (cleared ?? { ...data.header, [key]: value, ...dept }) as LogSheetData["header"] });
+    // The document picked on F/SYS/03 brings its number, revision and words; a name its designation (REQUIREMENTS §479).
+    const change = documentChangeFill(doc.id, key, value, (data.header ?? {}) as Record<string, string>);
+    save({ ...data, header: (cleared ?? { ...data.header, [key]: value, ...dept, ...change }) as LogSheetData["header"] });
   };
   /** F/QC/12: a date changed settles every week against its date - a week still to come loses its readings, one that has come is filled. */
   const saveDates = (next: LogSheetData) => {
@@ -1271,6 +1275,8 @@ export function LogSheetRecordView({
             </div>
           </div>
         )}
+        {doc.id === DOCUMENT_CHANGE_ID && editable && <DocumentChangeFill key={`change-${record.id}`} layout={layout} data={data} onChange={save} />}
+        {doc.id === DOCUMENT_CHANGE_ID && editable && <ControlledDocumentsList />}
         {pt.ownWords && fetching && link && <HrMasterFetch key={record.id} link={link} layout={layout} data={data} onChange={save} newRowId={() => generateId("row")} record={record} />}
         {masterDialog}
         {/* A Purchase paper fetches its supplier from Purchase Master Data as the sheet did (§187, §191, §192; drawn as the paper, §353):

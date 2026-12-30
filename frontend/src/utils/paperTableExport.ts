@@ -307,7 +307,7 @@ const DRAWN_COLUMN_SHIFT: Record<string, number[]> = {
  */
 // F/MKT/02 too (the owner, 26-Nov-2026: "give the exact format of in word and also in the excel the format is getting ruined").
 // F/PRD/21 too (§415): its Word's lines stood at less than half their height, the page's foot empty.
-const AS_PRINTED: ReadonlySet<string> = new Set(["mnt-lux-level", "mkt-feedback-analysis", "qc-curing-time", "prd-pouching-line-clearance"]);
+const AS_PRINTED: ReadonlySet<string> = new Set(["mnt-lux-level", "mkt-feedback-analysis", "qc-curing-time", "prd-pouching-line-clearance", "sys-document-change"]);
 
 /**
  * Papers whose printed words keep every space in their files, the box in a run of spaces written in the middle of it:
@@ -340,14 +340,14 @@ function spacedWords(td: HTMLTableCellElement, said: Cell): Cell {
  * Papers whose letters Excel sets a little smaller than the print, where Excel's wider Calibri broke a word in a narrow column:
  * F/SYS/13's "Start Time", "Total time" and "F/SYS/13(00/01.12.2021)" (§403).
  */
-const EXCEL_LETTERS: Record<string, number> = { "sys-mock-recall": 0.88 };
+const EXCEL_LETTERS: Record<string, number> = { "sys-mock-recall": 0.88, "sys-document-change": 0.84 };
 
 /**
  * The share of its printed height a row of such a paper takes in Word: each ruled line adds its own thickness there, and
  * F-QC-41's 38 rows pushed Word's closing line onto a blank second page (§410).
  */
 // (F/PRD/11: its 16th to 31st, 32 lines, on the one page in Word too, §417)
-const DRAWN_ROW_FIT: Record<string, number> = { "qc-curing-time": 0.95, "prd-surgical-blade": 0.92 };
+const DRAWN_ROW_FIT: Record<string, number> = { "qc-curing-time": 0.95, "prd-surgical-blade": 0.92, "sys-document-change": 0.95 };
 
 /** Word's room inside each cell of such a paper (twentieths of a point), so the headings stay whole. */
 // (F/MKT/02: "5 Excellent" and "Conclusion :" broke in Word's wider room, §388)
@@ -461,7 +461,8 @@ export function paperDrawnBlocks(documentId: string, kind: "xlsx" | "docx", root
         const ri = heightsMm.length;
         // A new page of the paper (its head again, PaperRow.pb) starts a new page in Word too: F/MNT/02's page 2 ran on
         // under page 1's foot, its head box parted across the two (§386).
-        if (kind === "docx" && tr.classList.contains("pt-pb") && ri > (starts[starts.length - 1] ?? 0)) starts.push(ri);
+        // (and F/SYS/03 in Excel: its page 1 is short of the paper's foot, and page 2's head stood there, §479)
+        if ((kind === "docx" || documentId === "sys-document-change") && tr.classList.contains("pt-pb") && ri > (starts[starts.length - 1] ?? 0)) starts.push(ri);
         if (tr.hasAttribute("data-pt-line")) firstLine = Math.min(firstLine, ri);
         if (pageStartRow === undefined && tr.hasAttribute("data-pt-page-start")) pageStartRow = ri;
         const own = Number(tr.style.getPropertyValue("--pt-h")) || 0;
@@ -604,6 +605,8 @@ export function paperDrawnBlocks(documentId: string, kind: "xlsx" | "docx", root
       }
     });
   }
+  // F/SYS/03's long boxes are written from their top, as on the page (§479).
+  if (documentId === "sys-document-change") for (const p of drawn) if (p.col === 0 && heightsMm[p.row] > 20) p.top = true;
   const manyPages = perPage > 0 && starts.length > 1;
   // Its heavier rules as the paper's: the frame round each sheet, and each heavy rule on both cells it parts.
   if (form.lines?.fullPages) {
@@ -643,9 +646,11 @@ export function paperDrawnBlocks(documentId: string, kind: "xlsx" | "docx", root
       style: { size: round(p.size * scale * (EXCEL_LETTERS[documentId] ?? 1), 0.5), bold: p.bold, underline: p.underline, align: p.align, valign: p.top ? "top" : "center", wrap: true, borders: p.borders, font: p.font, ...(p.fill ? { fill: p.fill } : {}), ...(/^0\d|\.\d*0$/.test(words[i].text.trim()) || narrow(p, words[i].text.trim()) ? { keepText: true } : {}) },
     }));
     // (Excel prints its columns a tenth narrower than they are set: F/PRD/21's are set wider, so its sheet fills the page, §415)
-    const wide = perPage ? 1.11 : 1;
+    // (F/SYS/03 too, and its rows a little lower, or its page 1 ran over onto a page of its own, §479)
+    const note = documentId === "sys-document-change";
+    const wide = perPage || note ? 1.11 : 1;
     const widths = widthsMm.map((mm) => Math.max(0.5, Math.round((((mm * scale * wide * 96) / 25.4 - 5) / 7) * 100) / 100));
-    const heights = heightsMm.map((h) => round(Math.min(409, h * scale * MM_PT), 0.25));
+    const heights = heightsMm.map((h) => round(Math.min(409, h * scale * MM_PT * (note ? 0.97 : 1)), 0.25));
     return [{ kind: "sheet", name: sheetName, widths, heights, rowCount: heightsMm.length, cells, breaks: starts.slice(1), page, ...(form.flows || manyPages ? {} : { onePage: true }), ...(AS_PRINTED.has(documentId) ? { centred: true } : {}) }];
   }
   const eighths = (level: number) => (level === 2 ? 12 : level === 1 ? 6 : 0);

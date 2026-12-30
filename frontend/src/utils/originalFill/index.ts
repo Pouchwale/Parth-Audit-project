@@ -78,6 +78,8 @@ export const NOT_YET = new Set([
   "sys-mrm-record",
   "sys-audit-nc",
   "sys-nc-car",
+  // F/SYS/03: his form of 2026 (REQUIREMENTS §479) has boxes the supplied Word file does not.
+  "sys-document-change",
   "pur-supplier-registration",
   // F/PUR/03: the plant's list (REQUIREMENTS §188) has the columns of the owner's LIST OF APPROVED SUPPLIERS.pdf - Vendor
   // Code, the six documents, the re-approval due date, the file number - which the 2021 workbook does not; downloaded as

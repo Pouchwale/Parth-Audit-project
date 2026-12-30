@@ -50,6 +50,7 @@ import { rulerVerificationSample } from "./rulerVerificationSample";
 import { isRulerVerification } from "../data/seed/qcRulerVerificationLayouts";
 import { OBSOLETE_ARTWORK_LINES } from "../data/seed/qcRegisterLayouts";
 import { calendarPeriod } from "./trainingCalendar";
+import { changeRequestIds, DOCUMENT_CHANGE_ID, nextChangeRequestId } from "./documentChange";
 
 // DEMO MODE AND SAMPLE DATA ONLY (REQUIREMENTS §98, 8-Oct-2026). This is a
 // SIMULATION: it writes readings, counts, answers, findings and signatures that
@@ -875,6 +876,9 @@ function fillLogSheet(
     else if (f.autoFill?.default !== undefined) header[f.key] = f.autoFill.default;
     else header[f.key] = f.autoFill?.carryForward ? specimen : "";
   }
+
+  // F/SYS/03's number, the next of its year (REQUIREMENTS §479).
+  if (doc.id === DOCUMENT_CHANGE_ID) header.changeRequestId = nextChangeRequestId(dueDate, changeRequestIds(false));
 
   // How the lot was dispositioned, on the inspection formats that print a Lot
   // Status box — decided before the observations, which have to agree with it.

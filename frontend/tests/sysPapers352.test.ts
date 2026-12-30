@@ -59,21 +59,24 @@ test("the company as the papers spell it, each title, and the format number in i
   };
   for (const id of IDS) {
     const w = words(SYS_PAPERS_352[id]);
-    assert.ok(w.includes(COMPANY), `${id}: ${COMPANY}`);
+    // (F/SYS/03's form of 2026 prints PUBLICATIONS, §479)
+    const company = id === "sys-document-change" ? COMPANY.replace("PUBLICATION ", "PUBLICATIONS ") : COMPANY;
+    assert.ok(w.includes(company), `${id}: ${company}`);
     for (const kept of expect[id]) assert.ok(w.includes(kept), `${id}: the paper's own words ${JSON.stringify(kept)}`);
     // No "SR. NO." the paper does not print, and none of DCRS's own header words.
     assert.ok(!w.some((x) => /^SR\. NO\.$|PUBLICATIONS PVT LTD|^REV DATE/.test(x)), `${id}: DCRS's own header words are not on the paper`);
   }
 });
 
-test("F/SYS/03: the three requests as his tick boxes, Yes / No to ring, the dotted rule between the two halves, one A4 page", () => {
+test("F/SYS/03: the three requests as his tick boxes, Yes / No to ring, the Change Analysis on page 2 under the head again (§479)", () => {
   const p = SYS_PAPERS_352["sys-document-change"];
   const picks = cellsOf(p).flatMap((c) => [...(c.pick ?? []), ...(c.over ?? []).flatMap((o) => o.pick ?? [])]);
   assert.deepEqual(picks.filter((x) => x.box === "requestType").map((x) => [x.value, x.mark]), [["Existing Document Change", "check"], ["New Document Introduction", "check"], ["Existing Document Removal", "check"]]);
   assert.deepEqual(picks.filter((x) => x.box === "requestApproved").map((x) => [x.value, x.mark]), [["Yes", "ring"], ["No", "ring"]]);
-  assert.equal(cellsOf(p).filter((c) => /o/.test(c.edges ?? "")).length, 1, "the dotted rule");
+  assert.equal(picks.filter((x) => x.box === "requestSource").length, 6, "where the request comes from");
   assert.equal(p.pageFrame?.double, true, "the page's double border");
-  assert.ok(!p.flows && !rowsOf(p).some((r) => r.pb), "one page");
+  assert.equal(rowsOf(p).filter((r) => r.pb).length, 1, "the PSTL's half starts page 2");
+  assert.equal(words(p).filter((w) => w === "Format No.: F/SYS/03").length, 2, "the head on both pages");
 });
 
 test("F/SYS/05: landscape, the six departments each on a Plan and an Actual line, the twelve months under each", () => {

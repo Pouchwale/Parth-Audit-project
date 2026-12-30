@@ -6,7 +6,7 @@
 //
 //   F/SYS/03  Document Change Request & Approval Note: the Word format in his Drive ("BRCGS 25-26/Formats", the same file as
 //             source-documents/originals-pdf/sys-document-change.pdf): double page border, the three-line head, the three tick
-//             boxes, the ruled boxes, the dotted rule between the requester's half and the PSTL's.
+//             boxes, the ruled boxes. Redrawn as his form of 2026 (§479), with the Change Analysis on a second page.
 //   F/SYS/05  Yearly Internal Audit Schedule: the plant's Rev 01 page (01.03.2023), F-SYS-05-Internal_Audit_Schedule _2024.pdf
 //             (his Drive: BRC-25/SYS/iqascheduleriskassessmentprint, the 2024 and 2025 schedules) - the revision DCRS keeps. The
 //             Drive's "Formats" folder still holds the Rev 00 sheet ("Internal Audit Schedule ( YEAR - XXXX )", 15 activities);
@@ -48,21 +48,69 @@ const tick = (box: string, value: string): PaperPick => ({ box, value, word: val
 const ring = (box: string, value: string): PaperPick => ({ box, value, word: value, mark: "ring" });
 
 // --------------------------------------------------------------------------------------------------------------------
-// F/SYS/03 DOCUMENT CHANGE REQUEST & APPROVAL NOTE: 12.32 mm to 197.02 mm across, the head 12.95 mm down; one A4 page.
+// F/SYS/03 DOCUMENT CHANGE REQUEST & APPROVAL NOTE: 12.32 mm to 197.02 mm across, the head 12.95 mm down. His form of 2026
+// (REQUIREMENTS §479, his six filled requests): the request on page 1, the PSTL's Change Analysis and the approval on page 2,
+// the head on both. The boxes grow to their words and a longer request runs on.
 // --------------------------------------------------------------------------------------------------------------------
 
 const DC_W = 184.7;
 /** The head stands 4.23 mm in from the tables under it, each side. */
 const DC_IN = 4.23;
 const DC_HEAD = 176.24;
+/** The tables, 2.8 mm of the paper blank at their right. */
+const DC_BOX = 181.9;
+const DC_OUT = pad(DC_W - DC_BOX);
+/** The company as his form of 2026 prints it. */
+const DC_COMPANY = "GUJARAT PRINT PACK PUBLICATIONS PRIVATE LIMITED";
 const dcHead = (h: number, cells: PaperCell[]): PaperRow => ({ h, cells: [pad(DC_IN), ...cells, pad(DC_W - DC_IN - DC_HEAD)] });
-/** The tables ruled 191.81 mm wide leave 5.21 mm of the paper blank at their right. */
-const DC_BOX = 179.49;
+
+const DC_HEAD_ROWS: PaperRow[] = [
+  dcHead(9.5, [{ w: DC_HEAD, t: DC_COMPANY, a: "c", pt: 12.96, y: 3.3 }]),
+  dcHead(9.5, [{ w: DC_HEAD, t: "DOCUMENT CHANGE REQUEST & APPROVAL NOTE", a: "c", pt: 12.96, y: 3.3 }]),
+  dcHead(7.11, [
+    { w: 52.39, t: "Format No.: F/SYS/03", pt: 9.96, x: 1.61, y: 2.48 },
+    { w: 39.71, t: "Rev No: 01", a: "c", pt: 9.96, y: 2.48 },
+    { w: 41.29, t: "Date: 01.12.2021", a: "c", pt: 9.96, y: 2.48 },
+    { w: 42.85, t: "Page No. : 1 Of 1", pt: 9.96, x: 1.61, y: 2.48 },
+  ]),
+];
+/** The head again at the top of page 2, its words page 1's. */
+const dcHeadAgain = (): PaperRow[] => DC_HEAD_ROWS.map((r, ri) => ({ ...r, ...(ri === 0 ? { pb: true as const } : {}), cells: r.cells.map((c, ci) => (c.t ? { ...c, pl: `${ri}:${ci}` } : c)) }));
 
 /** A box with its heading over it ("Description of change"): the heading's row, then the box. */
-const headedBox = (heading: string, headH: number, box: string, boxH: number): PaperRow[] => [
-  { h: headH, cells: [{ w: DC_BOX, t: heading, b: true, u: true, x: 1.9, y: 1.26, edges: "ltr" }, pad(DC_W - DC_BOX)] },
-  { h: boxH, cells: [{ w: DC_BOX, box, x: 1.9, y: 0.6, lines: true, grow: true, edges: "lrb" }, pad(DC_W - DC_BOX)] },
+const headedBox = (heading: string, box: string, boxH: number): PaperRow[] => [
+  { h: 5.5, cells: [{ w: DC_BOX, t: heading, b: true, u: true, x: 1.9, y: 1.26, edges: "ltr" }, DC_OUT] },
+  { h: boxH, cells: [{ w: DC_BOX, box, x: 1.9, y: 0.6, lines: true, grow: true, edges: "lrb" }, DC_OUT] },
+];
+
+/** Name | Designation | Sign & Date, with whose they are at the left. */
+const signedRow = (t: string, key: string, w: number[], h: number): PaperRow => ({
+  h,
+  cells: [
+    { w: w[0], t, b: true, x: 1.9, vm: true, lh: 4.74 },
+    { w: w[1], t: "Name", x: 1.9, vm: true },
+    { w: w[2], box: `${key}Name`, x: 1.9, vm: true, grow: true },
+    { w: w[3], t: "Designation", x: 1.9, vm: true },
+    { w: w[4], box: `${key}Designation`, x: 1.9, vm: true, grow: true },
+    { w: w[5], t: "Sign & Date", x: 1.9, vm: true },
+    { w: w[6], box: `${key}Sign`, x: 1.9, vm: true },
+    DC_OUT,
+  ],
+});
+
+/** Tick boxes one under the other, `y` mm down, beside their words at the left. */
+const tickList = (key: string, options: [value: string, word?: string][], y: number): NonNullable<PaperCell["over"]> =>
+  options.map(([value, word], i) => ({ x: 40.39, y: y + 4.5 * i, w: 62, h: 3.93, pick: [{ ...tick(key, value), word: word ?? value }] }));
+
+const DC_ANALYSIS = [14, 72.9, 31.6, 63.4];
+const DC_QUESTIONS = [
+  "Is the proposed change essential for process improvement, compliance, or functionality?",
+  "Will the change affect multiple departments or cross-functional teams?",
+  "Have all relevant departments reviewed and agreed to the proposed change?",
+  "Will the change directly or indirectly impact the quality of the final product?",
+  "Will the change result in an improvement or deterioration in product or service quality?",
+  "Will the change simplify or complicate the existing process or workflow?",
+  "Has senior management reviewed and approved the proposed change?",
 ];
 
 const DOCUMENT_CHANGE_PAPER: PaperTable = {
@@ -70,110 +118,118 @@ const DOCUMENT_CHANGE_PAPER: PaperTable = {
   left: 12.32,
   top: 12.95,
   font: "calibri",
-  pt: 11.04,
+  pt: 10,
   rules: "cells",
   ownWords: true,
   fillA4: true,
+  flows: true,
   // The page's double border: 8.47 mm to 201.63 mm across, 8.47 mm to 288.50 mm down.
   pageFrame: { l: 3.85, t: 4.48, w: 193.16, h: 280.03, double: true },
-  head: [
-    dcHead(11.69, [{ w: DC_HEAD, t: COMPANY, a: "c", pt: 12.96, y: 4.55 }]),
-    dcHead(11.52, [{ w: DC_HEAD, t: "DOCUMENT CHANGE REQUEST & APPROVAL NOTE", a: "c", pt: 12.96, y: 4.38 }]),
-    // (his Word format leaves its Format No. blank: the number written in is the master list's, as on his filled reports)
-    dcHead(7.11, [
-      { w: 52.39, t: "Format No.: F/SYS/03", pt: 9.96, x: 1.61, y: 2.48 },
-      { w: 39.71, t: "Rev No: 01", a: "c", pt: 9.96, y: 2.48 },
-      { w: 41.29, t: "Date: 01.12.2021", a: "c", pt: 9.96, y: 2.31 },
-      { w: 42.85, t: "Page No. : 1 Of 1", pt: 9.96, x: 1.61, y: 2.31 },
-    ]),
-  ],
+  head: DC_HEAD_ROWS,
   body: [
-    gap(2.73, DC_W),
-    { h: 7.0, cells: [{ w: DC_W, t: "DOCUMENT CHANGE / INTRODUCTION / REMOVAL REQUEST NOTE", b: true, u: true, a: "c", pt: 9.96, y: 2.71, edges: "" }] },
+    { h: 7.0, cells: [{ w: DC_W, t: "DOCUMENT CHANGE / INTRODUCTION / REMOVAL REQUEST NOTE", b: true, u: true, a: "c", y: 2.71, edges: "" }] },
     // "This is a request for" and its three tick boxes, one under the other (the request is one of the three).
+    { h: 14.5, cells: [{ w: DC_W, t: "This is a request for", x: 1.9, y: 1.2, edges: "", over: tickList("requestType", [["Existing Document Change"], ["New Document Introduction"], ["Existing Document Removal"]], 0.6) }] },
     {
-      h: 18.0,
+      h: 7.0,
+      cells: [
+        { w: 92.35, t: "Change Request ID:", b: true, x: 1.9, y: 2.2, edges: "", over: [{ box: "changeRequestId", x: 35, y: 0.9, w: 48, h: 4.6, rule: 48 }] },
+        { w: 92.35, t: "Date of Change request:", b: true, x: 1.9, y: 2.2, edges: "", over: [{ box: "dateOfChangeRequest", x: 42.5, y: 0.9, w: 45, h: 4.6, rule: 45 }] },
+      ],
+    },
+    // Where the request comes from: six tick boxes, the last with its line to write on.
+    {
+      h: 28.0,
       cells: [
         {
           w: DC_W,
-          t: "This is a request for",
+          t: "Change request from",
           x: 1.9,
-          y: 4.4,
+          y: 1.2,
           edges: "",
-          over: ["Existing Document Change", "New Document Introduction", "Existing Document Removal"].map((v, i) => ({ x: 40.39, y: 3.61 + 4.7 * i, w: 62, h: 3.93, pick: [tick("requestType", v)] })),
+          over: [
+            ...tickList("requestSource", [["Internal Department"], ["Customer Feedback"], ["Audit Observation"], ["Regulatory Requirement"], ["Management Review"], ["Other", "Other (Specify:)"]], 0.6),
+            { box: "requestSourceOther", x: 75, y: 22.3, w: 60, h: 4.6, rule: 60 },
+          ],
         },
       ],
     },
-    { h: 7.0, cells: [{ w: DC_W, t: "Date of Change request:", b: true, x: 1.9, y: 2.7, edges: "", over: [{ box: "dateOfChangeRequest", x: 42.5, y: 1.2, w: 54.3, h: 4.6, rule: 54.3 }] }] },
-    gap(1.47, DC_W),
-    // The current document: "Current document no." bold, "(Not Applicable for New Document Introduction)" small and italic under it.
+    signedRow("Change requested\nby", "requestedBy", [36.4, 13.2, 31.5, 24.3, 25.4, 25.4, 25.7], 11.5),
+    gap(3, DC_W),
+    { h: 8.5, cells: [{ w: 42.4, t: "Current Document\nTitle", b: true, x: 1.9, vm: true, lh: 4.3 }, { w: DC_BOX - 42.4, box: "currentDocumentTitle", x: 1.9, vm: true, grow: true }, DC_OUT] },
+    gap(2, DC_W),
+    // The current document: "Current document no." bold, "(Not Applicable for New Document Introduction)" small under it.
     {
-      h: 6.13,
+      h: 5.2,
       cells: [
-        { w: 40.6, t: "Current document no. (", bs: [0, 20], x: 1.9, y: 3.38, edges: "lt" },
-        { w: 6.1, t: "Not", pt: 9, x: 0, y: 3.85, edges: "tri" },
-        { w: 35.44, box: "currentDocumentNo", rs: 2, x: 1.9, vm: true },
-        { w: 24.18, t: "Current\nRevision no.", b: true, x: 1.9, y: 3.38, lh: 4.74, rs: 2 },
-        { w: 19.86, box: "currentRevisionNo", rs: 2, x: 1.9, vm: true },
-        { w: 25.79, t: "Current Date", b: true, x: 1.9, y: 3.38, rs: 2 },
-        { w: 30.02, box: "currentDate", rs: 2, x: 1.9, vm: true },
-        { ...pad(2.71), rs: 2 },
+        { w: 46.7, t: "Current document no. (Not", bs: [0, 20], x: 1.9, y: 1.6, edges: "ltr" },
+        { w: 35.5, box: "currentDocumentNo", rs: 2, x: 1.9, vm: true },
+        { w: 24.2, t: "Current\nRevision no.", b: true, x: 1.9, y: 3.0, lh: 4.74, rs: 2 },
+        { w: 19.8, box: "currentRevisionNo", rs: 2, x: 1.9, vm: true },
+        { w: 25.7, t: "Current Date", b: true, x: 1.9, y: 3.0, rs: 2 },
+        { w: 30.0, box: "currentDate", rs: 2, x: 1.9, vm: true },
+        { ...DC_OUT, rs: 2 },
       ],
     },
     {
-      h: 10.81,
-      cells: [{ w: 46.7, t: "Applicable for New Document\nIntroduction)", pt: 9, x: 1.9, y: 1.82, lh: 3.9, edges: "lrbi" }, under(35.44), under(24.18), under(19.86), under(25.79), under(30.02), under(2.71)],
+      h: 9.0,
+      cells: [{ w: 46.7, t: "Applicable for New Document\nIntroduction)", pt: 9, x: 1.9, y: 0.7, lh: 3.7, edges: "lrbi" }, under(35.5), under(24.2), under(19.8), under(25.7), under(30.0), under(DC_W - DC_BOX)],
     },
-    gap(4.19, DC_W),
-    { h: 7.28, cells: [{ w: 41.92, t: "Document Title", b: true, x: 1.9, y: 1.26 }, { w: 137.57, box: "documentTitle", x: 1.9 }, pad(DC_W - DC_BOX)] },
+    gap(3, DC_W),
+    { h: 8.5, cells: [{ w: 54.4, t: "New/Updated Document Title", b: true, x: 1.9, vm: true }, { w: DC_BOX - 54.4, box: "documentTitle", x: 1.9, vm: true, grow: true }, DC_OUT] },
     {
       h: 7.33,
       cells: [
-        { w: 29.89, t: "Document no.", x: 1.9, y: 1.3 },
-        { w: 29.94, box: "documentNo", x: 1.9 },
-        { w: 29.89, t: "Revision no.", x: 1.91, y: 1.3 },
-        { w: 29.94, box: "revisionNo", x: 1.9 },
-        { w: 29.9, t: "Effective date", x: 1.9, y: 1.3 },
-        { w: 29.93, box: "effectiveDate", x: 1.9 },
-        pad(DC_W - DC_BOX),
+        { w: 29.9, t: "Document no.", x: 1.9, vm: true },
+        { w: 35.9, box: "documentNo", x: 1.9, vm: true },
+        { w: 23.9, t: "Revision no.", x: 1.9, vm: true },
+        { w: 29.9, box: "revisionNo", x: 1.9, vm: true },
+        { w: 29.9, t: "Effective date", x: 1.9, vm: true },
+        { w: 32.4, box: "effectiveDate", x: 1.9, vm: true },
+        DC_OUT,
       ],
     },
-    gap(4.19, DC_W),
-    ...headedBox("Description of change", 5.5, "descriptionOfChange", 34.98),
-    gap(4.23, DC_W),
-    ...headedBox("Reason for the Change / Introduction / Removal of Document", 5.49, "reasonForChange", 23.09),
-    gap(4.24, DC_W),
-    {
-      h: 9.65,
-      cells: [
-        { w: 37.01, t: "Change requested\nby", b: true, x: 1.9, y: 1.26, lh: 4.74 },
-        { w: 13.43, t: "Name", x: 1.9, y: 1.26 },
-        { w: 32.08, box: "requestedByName", x: 1.9 },
-        { w: 24.69, t: "Designation", x: 1.91, y: 1.26 },
-        { w: 25.83, box: "requestedByDesignation", x: 1.9 },
-        { w: 25.83, t: "Sign", x: 1.91, y: 1.26 },
-        { w: 25.83, box: "requestedBySign", x: 1.9 },
-      ],
-    },
-    // The dotted rule across the page between the requester's half and the PSTL's (12.86 mm to 187.48 mm).
-    { h: 7.91, cells: [pad(0.54), { w: 174.62, t: "", edges: "bo" }, pad(9.54)] },
+    gap(3, DC_W),
+    ...headedBox("Description of change", "descriptionOfChange", 78),
+    gap(3, DC_W),
+    ...headedBox("Reason for the Change / Introduction / Removal of Document", "reasonForChange", 30),
+    ...dcHeadAgain(),
+    gap(6, DC_W),
     {
       h: 8.85,
       cells: [
-        { w: 103.53, t: "Change request verified by (Sign.)", b: true, x: 1.9, y: 2.83, edges: "", over: [{ box: "verifiedBy", x: 65.42, y: 1.29, w: 38.11, h: 4.6, rule: 38.11 }] },
+        { w: 103.53, t: "Change request verified by (Sign.)", b: true, x: 1.9, y: 2.83, edges: "", over: [{ box: "verifiedBy", x: 58, y: 1.29, w: 44, h: 4.6, rule: 44 }] },
         { w: 81.17, t: "(PSTL)", x: 0, y: 2.83, edges: "" },
       ],
     },
-    ...headedBox("Product safety team leader’s comments if any", 5.46, "pstlComments", 18.42),
+    { h: 8, cells: [{ w: DC_W, t: "Change Analysis:", b: true, x: 1.9, y: 3.2, edges: "" }] },
+    { h: 7, cells: [...["Sr. No.", "Evaluation Criteria", "Response", "Impact Assessment"].map((t, i): PaperCell => ({ w: DC_ANALYSIS[i], t, b: true, a: "c", vm: true })), DC_OUT] },
+    ...DC_QUESTIONS.map(
+      (q, i): PaperRow => ({
+        h: 14,
+        cells: [
+          { w: DC_ANALYSIS[0], t: String(i + 1), a: "c", vm: true },
+          { w: DC_ANALYSIS[1], t: q, x: 1.9, vm: true, lh: 4.3 },
+          { w: DC_ANALYSIS[2], box: `response${i + 1}`, a: "c", vm: true },
+          { w: DC_ANALYSIS[3], box: `impact${i + 1}`, x: 1.9, y: 0.8, lines: true, grow: true },
+          DC_OUT,
+        ],
+      })
+    ),
+    gap(5, DC_W),
+    ...headedBox("Product safety team leader’s comments if any", "pstlComments", 46),
+    gap(2, DC_W),
     {
-      h: 6.28,
+      h: 7,
       cells: [
-        { w: 103.53, t: "Change / Introduction / Removal request approved", x: 1.9, y: 1.27, edges: "" },
-        { w: 81.17, x: 0, y: 1.27, edges: "", pick: [ring("requestApproved", "Yes"), ring("requestApproved", "No")] },
+        { w: 84, t: "Change / Introduction / Removal request approved:", b: true, x: 1.9, y: 1.6, edges: "" },
+        { w: 100.7, x: 0, y: 1.6, edges: "", pick: [ring("requestApproved", "Yes"), ring("requestApproved", "No")] },
       ],
     },
-    gap(4.1, DC_W),
-    { h: 7.4, cells: [{ w: DC_W, t: "Date of approval & implementation:", b: true, x: 1.9, y: 2.7, edges: "", over: [{ box: "dateOfApproval", x: 65.42, y: 1.16, w: 38.11, h: 4.6, rule: 38.11 }] }] },
+    gap(4, DC_W),
+    signedRow("Approved by", "approvedBy", [26.9, 17.5, 36.3, 24.4, 25.6, 25.6, 25.6], 18),
+    gap(3, DC_W),
+    { h: 7.4, cells: [{ w: DC_W, t: "Date of implementation:", b: true, x: 1.9, y: 2.7, edges: "", over: [{ box: "dateOfApproval", x: 44, y: 1.16, w: 44, h: 4.6, rule: 44 }] }] },
   ],
   foot: [],
 };
