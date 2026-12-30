@@ -15537,3 +15537,10 @@ The owner, with a picture of the plan table's Auditors and Auditee columns: "Her
 The owner: "in auditee dropdown add two more names which is Shail Patel and Virat Rajgor".
 
 - The plan's Auditee cells offer their own list (INTERNAL_AUDITEES, datalist internal-auditees): the four auditors of §470/§471, then Shail Patel and Virat Rajgor. The Auditors cells and the name boxes above keep the four auditors only.
+
+## §473 F/SYS/05's departments on the Function boxes; an auditor's department filled from the name (30-Dec-2026)
+
+The owner, with a picture of F/SYS/05's six departments: "all six department will list in dropdown in function part in sys-10 ... when user select auditor name and his department will also come".
+
+- F/SYS/06's Function cells and F/SYS/10's Dept. / Area / Function box offer F/SYS/05's six departments (SENIOR MANAGEMENT COMMITMENT, HAZARD AND RISK MANAGEMENT, PRODUCT SAFETY & QUALITY MANAGEMENT SYSTEM, SITE STANDARDS, PRODUCT & PROCESS CONTROL, PERSONNEL); any other words can still be typed. The Function cells are one line now, growing to their words in print.
+- On F/SYS/06's auditors' table, a name picked or typed fills the Department beside it (AUDITOR_DEPARTMENTS): Kapila Barad - PSTL/Manager - Lab; Shashank Sheth - External Expert; Shail Patel - CEO; Akash Patel - Manager - Production; Vinay Bhojak - Human Resource (HR); Virat Rajgor - Director - Operations. The Department can still be typed over; any other name leaves it as it is. The Auditor's Name boxes offer all six names.

@@ -107,7 +107,7 @@ const planRows: PaperRow[] = [
       ...PLAN_COLS.map((col, i): PaperCell =>
         col === "auditDate"
           ? { w: PL[i + 1], col, ln, a: "c", y: 1.0 }
-          : col === "auditors" || col === "auditee"
+          : col === "auditors" || col === "auditee" || col === "function" // (the Function offers F/SYS/05's departments, §473)
             ? // (a name picked from the internal auditors or typed, §471: one line so it can offer the list; the row still
               //  grows to the words and prints them wrapped)
               { w: PL[i + 1], col, ln, x: 1.9, y: 1.0, lh: L, grow: true }

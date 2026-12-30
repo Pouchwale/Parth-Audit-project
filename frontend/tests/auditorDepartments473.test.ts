@@ -1,0 +1,34 @@
+// F/SYS/06: AN AUDITOR'S DEPARTMENT FROM THE NAME, F/SYS/05'S DEPARTMENTS ON THE FUNCTION BOXES (the owner, 30-Dec-2026,
+// REQUIREMENTS §473).
+// Run: npm run test:unit -- auditorDepartments473
+import test from "node:test";
+import assert from "node:assert/strict";
+import { AUDIT_DEPARTMENTS_LIST, auditorDepartmentFill, SYS_INTERNAL_AUDIT_LAYOUTS } from "../src/data/seed/sysInternalAuditLayouts";
+
+test("§473 each of the six names brings the owner's department", () => {
+  const want: Record<string, string> = {
+    "Kapila Barad": "PSTL/Manager - Lab",
+    "Shashank Sheth": "External Expert",
+    "Shail Patel": "CEO",
+    "Akash Patel": "Manager - Production",
+    "Vinay Bhojak": "Human Resource (HR)",
+    "Virat Rajgor": "Director - Operations",
+  };
+  for (const [name, dept] of Object.entries(want)) {
+    assert.deepEqual(auditorDepartmentFill("sys-audit-plan", "auditor1Name", name), { auditor1Department: dept });
+    assert.deepEqual(auditorDepartmentFill("sys-audit-plan", "auditor2Name", ` ${name.toLowerCase()} `), { auditor2Department: dept });
+  }
+});
+
+test("§473 another name, box or format fills nothing", () => {
+  assert.equal(auditorDepartmentFill("sys-audit-plan", "auditor1Name", "Some Other Name"), null);
+  assert.equal(auditorDepartmentFill("sys-audit-plan", "auditTeamLeader", "Kapila Barad"), null);
+  assert.equal(auditorDepartmentFill("sys-audit-nc", "auditorName", "Kapila Barad"), null);
+});
+
+test("§473 F/SYS/06's Function and F/SYS/10's Dept. / Area / Function offer the departments", () => {
+  const plan = SYS_INTERNAL_AUDIT_LAYOUTS["sys-audit-plan"];
+  const nc = SYS_INTERNAL_AUDIT_LAYOUTS["sys-audit-nc"];
+  assert.equal(plan.columns.find((c) => c.key === "function")?.list, AUDIT_DEPARTMENTS_LIST);
+  assert.equal(nc.headerFields.find((f) => f.key === "deptAreaFunction")?.list, AUDIT_DEPARTMENTS_LIST);
+});

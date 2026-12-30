@@ -183,8 +183,34 @@ export const INTERNAL_AUDITORS = ["Kapila Barad", "Akash Patel", "Shashank Sheth
 export const INTERNAL_AUDITORS_LIST = "internal-auditors";
 /** THE AUDITEES offered on the plan's Auditee cells: the auditors and two more (the owner, 30-Dec-2026, §472). */
 export const INTERNAL_AUDITEES = [...INTERNAL_AUDITORS, "Shail Patel", "Virat Rajgor"] as const;
-/** The id of the <datalist> that offers them. */
+/** The id of the <datalist> that offers them; F/SYS/06's Auditor's Name boxes offer them too (§473). */
 export const INTERNAL_AUDITEES_LIST = "internal-auditees";
+/**
+ * EACH AUDITOR'S DEPARTMENT, written in the Department box beside the Auditor's Name on F/SYS/06 when the name is
+ * picked or typed (the owner, 30-Dec-2026, REQUIREMENTS §473).
+ */
+export const AUDITOR_DEPARTMENTS: Readonly<Record<string, string>> = {
+  "Kapila Barad": "PSTL/Manager - Lab",
+  "Shashank Sheth": "External Expert",
+  "Shail Patel": "CEO",
+  "Akash Patel": "Manager - Production",
+  "Vinay Bhojak": "Human Resource (HR)",
+  "Virat Rajgor": "Director - Operations",
+};
+/** The Department box a name on F/SYS/06's auditors' table fills, and with what; null for any other box or name. */
+export function auditorDepartmentFill(documentId: string, key: string, name: string): Record<string, string> | null {
+  if (documentId !== "sys-audit-plan") return null;
+  const n = /^auditor(\d+)Name$/.exec(key)?.[1];
+  if (!n) return null;
+  const typed = name.trim().toLowerCase();
+  const found = Object.keys(AUDITOR_DEPARTMENTS).find((k) => k.toLowerCase() === typed);
+  return found ? { [`auditor${n}Department`]: AUDITOR_DEPARTMENTS[found] } : null;
+}
+/**
+ * The id of the <datalist> offering F/SYS/05's six departments (AUDIT_SCHEDULE_DEPARTMENTS) on F/SYS/06's Function
+ * cells and F/SYS/10's Dept. / Area / Function box (the owner, 30-Dec-2026, §473).
+ */
+export const AUDIT_DEPARTMENTS_LIST = "audit-departments";
 
 /** A supplied page, shown unaltered beside the form (REQUIREMENTS §71). */
 const page = (file: string, caption: string) => ({ src: `/source/${file}`, caption });
@@ -358,7 +384,7 @@ const AUDIT_PLAN: LogSheetLayout = {
     { key: "auditTeamLeader", label: "Audit Team Leader:", type: "text", list: INTERNAL_AUDITORS_LIST, autoFill: { carryForward: true } },
     // The auditors' table: "Sr. No." / "Auditor’s Name" / "Department", two lines.
     ...[1, 2].flatMap((n): LogHeaderField[] => [
-      { key: `auditor${n}Name`, label: `Auditor ${n} — Auditor’s Name`, type: "text", list: INTERNAL_AUDITORS_LIST, autoFill: { carryForward: true } },
+      { key: `auditor${n}Name`, label: `Auditor ${n} — Auditor’s Name`, type: "text", list: INTERNAL_AUDITEES_LIST, autoFill: { carryForward: true } },
       { key: `auditor${n}Department`, label: `Auditor ${n} — Department`, type: "text", autoFill: { carryForward: true } },
     ]),
   ],
@@ -367,7 +393,7 @@ const AUDIT_PLAN: LogSheetLayout = {
   // — repeats; the day, the time, the acknowledgement and everything the audit
   // found are written afresh.
   columns: [
-    { key: "function", label: "Function", type: "text", width: 230, autoFill: { carryForward: true } },
+    { key: "function", label: "Function", type: "text", width: 230, list: AUDIT_DEPARTMENTS_LIST, autoFill: { carryForward: true } },
     { key: "auditDate", label: "Audit Date", type: "date", width: 140, autoFill: { fresh: true } },
     { key: "auditTime", label: "Audit Time", type: "text", width: 150, autoFill: { fresh: true } },
     { key: "auditors", label: "Auditors", type: "text", width: 170, list: INTERNAL_AUDITORS_LIST, autoFill: { carryForward: true } },
@@ -811,7 +837,7 @@ const AUDIT_NC: LogSheetLayout = {
     { key: "reportNo", label: "Report No.", type: "text" },
     { key: "reportDate", label: "Report Date", type: "date", required: true, autoFill: { dueDate: true } },
     { key: "auditorName", label: "Auditor’s Name", type: "text", autoFill: { carryForward: true } },
-    { key: "deptAreaFunction", label: "Dept. / Area / Function", type: "text" },
+    { key: "deptAreaFunction", label: "Dept. / Area / Function", type: "text", list: AUDIT_DEPARTMENTS_LIST },
     { key: "ncType", label: "Non-Conformance / Observation", type: "select", options: NC_OR_OBSERVATION },
     { key: "ncFindingStatement", label: NC_FINDING, type: "paragraph" },
     { key: "referenceRecords", label: `${OBJECTIVE_EVIDENCE} — Reference Record(s)`, type: "text" },

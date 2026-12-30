@@ -82,7 +82,15 @@ import { formulaTimeOf } from "../../../../indexing/formulaRuntime";
 import { documentLayoutIn, documentTextIn, keepFormAsIssued, sheetLanguage } from "../../i18n/documentText";
 import { imageFileToDataUrl } from "../../utils/image";
 import { uploadPhotoLimit } from "../../engine/sheetPhotos";
-import { INTERNAL_AUDITEES, INTERNAL_AUDITEES_LIST, INTERNAL_AUDITORS, INTERNAL_AUDITORS_LIST } from "../../data/seed/sysInternalAuditLayouts";
+import {
+  AUDIT_DEPARTMENTS_LIST,
+  AUDIT_SCHEDULE_DEPARTMENTS,
+  auditorDepartmentFill,
+  INTERNAL_AUDITEES,
+  INTERNAL_AUDITEES_LIST,
+  INTERNAL_AUDITORS,
+  INTERNAL_AUDITORS_LIST,
+} from "../../data/seed/sysInternalAuditLayouts";
 import { useAppStore } from "../../store/AppStore";
 import { formatDisplayDate, todayISO } from "../../utils/date";
 import { generateId } from "../../utils/id";
@@ -436,7 +444,9 @@ export function LogSheetRecordView({
     if (hrNameLink?.where === "header") noteMasterEdit(null, key, value, data.header);
     // The person's name taken out of its box: what was fetched for them goes with it at once (REQUIREMENTS §268).
     const cleared = !String(value ?? "").trim() && hrNameLink?.where === "header" && hrNameLink.nameField === key ? withPersonNamed(hrNameLink, data.header, value, hrMasterRepository.all()) : null;
-    save({ ...data, header: (cleared ?? { ...data.header, [key]: value }) as LogSheetData["header"] });
+    // An auditor picked on F/SYS/06 brings their department (REQUIREMENTS §473).
+    const dept = cleared ? null : auditorDepartmentFill(doc.id, key, value);
+    save({ ...data, header: (cleared ?? { ...data.header, [key]: value, ...dept }) as LogSheetData["header"] });
   };
   /** F/QC/12: a date changed settles every week against its date - a week still to come loses its readings, one that has come is filled. */
   const saveDates = (next: LogSheetData) => {
@@ -1381,10 +1391,18 @@ export function LogSheetRecordView({
             ))}
           </datalist>
         )}
-        {/* ...and its auditees (§472). */}
-        {layout.columns.some((c) => c.list === INTERNAL_AUDITEES_LIST) && (
+        {/* ...and its auditees (§472, the Auditor's Name boxes too, §473). */}
+        {[...layout.headerFields, ...layout.columns].some((c) => c.list === INTERNAL_AUDITEES_LIST) && (
           <datalist id={INTERNAL_AUDITEES_LIST}>
             {INTERNAL_AUDITEES.map((n) => (
+              <option key={n} value={n} />
+            ))}
+          </datalist>
+        )}
+        {/* F/SYS/05's six departments, on F/SYS/06's Function and F/SYS/10's Dept. / Area / Function (§473). */}
+        {[...layout.headerFields, ...layout.columns].some((c) => c.list === AUDIT_DEPARTMENTS_LIST) && (
+          <datalist id={AUDIT_DEPARTMENTS_LIST}>
+            {AUDIT_SCHEDULE_DEPARTMENTS.map((n) => (
               <option key={n} value={n} />
             ))}
           </datalist>
