@@ -15612,3 +15612,7 @@ The owner, 1-Jan-2027: "in whole qc module(Every document) in that sign there ar
 ## §482 F/HR/17: the Checker offers the four names (1-Jan-2027)
 
 The owner, 1-Jan-2027: "in HR-17 also same four name is which i gave you that same names you have add". The Checker box of each day's Daily Pest Control Monitoring record offers Kapila Barad, Akash Patel, Shashank Sheth and Vinay Bhojak (the names of F/SYS/06's auditors, §470); any other name can still be typed, and the signer's name is still put in when the box is empty (engine/dailyPestFill.ts). Check: `tools/check481.py` (3).
+
+## §483 F/HR/17: its own Checker names (1-Jan-2027)
+
+The owner, 1-Jan-2027: "Remove Akash Patel, Shashank Sheth from only HR-17 and add Roshni Senma, Harsh Parmar, Meet Patel from dropdown for checker box". F/HR/17's Checker box now offers Kapila Barad, Vinay Bhojak, Roshni Senma, Harsh Parmar and Meet Patel. The list is F/HR/17's own: F/SYS/06's auditors (§470) are as they were. Any other name can still be typed. Check: `tools/check481.py` (3).
