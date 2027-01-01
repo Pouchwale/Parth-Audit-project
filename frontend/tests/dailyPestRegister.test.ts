@@ -26,7 +26,7 @@ const gridOf = (days: number[]): ExportBlock => ({
     [{ text: "" }, ...Array.from({ length: 10 }, (_, k) => ({ text: String(k + 1) })), { text: "" }, { text: "" }],
     ...days.map((d) =>
       d === 19
-        ? [{ text: `${d}.` }, { text: "HOLIDAY" }, ...Array.from({ length: 9 }, () => ({ text: "" })), { text: "" }, { text: "" }]
+        ? [{ text: `${d}.` }, { text: "HOLIDAY — Weekly off" }, ...Array.from({ length: 9 }, () => ({ text: "" })), { text: "" }, { text: "" }]
         : [{ text: `${d}.` }, ...Array.from({ length: 10 }, () => ({ text: "Yes" })), { text: "09:18" }, { text: "Meet" }]
     ),
   ],
@@ -35,7 +35,7 @@ const register: ExportBlock[] = [
   ...head(1),
   { kind: "text", text: "Please check the following points on a Daily basis ...", strong: false },
   { kind: "text", text: "Please mention the status as Yes / No against each check point except point no. 7", strong: true },
-  ...Array.from({ length: 10 }, (_, k): ExportBlock => ({ kind: "text", text: `Check point ${k + 1}`, strong: false })),
+  { kind: "table", headerRows: 1, rows: [[{ text: "Sr. No." }, { text: "Check Point" }], ...Array.from({ length: 10 }, (_, k) => [{ text: String(k + 1) }, { text: `Check point ${k + 1}` }])] },
   ...head(2),
   gridOf([18, 19]),
   ...head(3),
@@ -53,10 +53,10 @@ test("F/HR/17's register is laid as its three pages: a header box each, the poin
   const heads = out.filter((b) => b.rows[0]?.cells[0]?.text === "GUJARAT PRINT PACK PUBLICATIONS PVT LTD");
   assert.equal(heads.length, 3);
   assert.deepEqual(heads.map((h) => !!h.pageBreakBefore), [false, true, true]);
-  assert.equal(heads[0].rows[2].cells[0].text, "FORMAT NO.\nF/HR/17");
+  assert.equal(heads[0].rows[2].cells[0].text, "Format No. F/HR/17");
   // The ten check points numbered.
-  const words = out.flatMap((b) => b.rows.flatMap((r) => r.cells.map((c) => c.text)));
-  assert.ok(words.includes("1.  Check point 1") && words.includes("10.  Check point 10"));
+  const points = out.find((b) => b.rows[0].cells[0].text === "Sr. No.")!;
+  assert.deepEqual(points.rows.slice(1).map((r) => r.cells.map((c) => c.text)), Array.from({ length: 10 }, (_, k) => [String(k + 1), `Check point ${k + 1}`]));
   // The grid: DATE / TIME / CHECKER down both heading rows, CHECK POINTS across the ten, shaded.
   const grid = out.find((b) => b.widths.length === 13)!;
   const top = grid.rows[0].cells;
@@ -65,7 +65,7 @@ test("F/HR/17's register is laid as its three pages: a header box each, the poin
   assert.ok(top.every((c) => c.fill));
   // A closed day: H O L I D A Y across the ten.
   const holiday = grid.rows.find((r) => r.cells[0].text === "19.")!;
-  assert.equal(holiday.cells[1].text, "H O L I D A Y");
+  assert.equal(holiday.cells[1].text, "H O L I D A Y — Weekly off");
   assert.equal(holiday.cells[1].colSpan, 10);
   assert.equal(holiday.cells.length, 4);
   // The Summary on page 3, its heading shaded, its date kept.
@@ -75,8 +75,31 @@ test("F/HR/17's register is laid as its three pages: a header box each, the poin
   const sheet = paperAsSheet(out, "F-HR-17", "portrait");
   assert.equal(sheet.page, "portrait");
   assert.equal(sheet.breaks?.length, 2);
-  assert.ok(sheet.cells.some((c) => c.text === "H O L I D A Y" && c.colSpan >= 10));
+  assert.ok(sheet.cells.some((c) => c.text === "H O L I D A Y — Weekly off" && c.colSpan >= 10));
   assert.ok(sheet.cells.some((c) => c.style.fill));
+});
+
+test("each page is filled to its foot and never past it, and the tables share their edges (§492)", () => {
+  const out = dailyPestRegister(register) as Paper[];
+  const pages: number[] = [];
+  for (const b of out) {
+    if (b.pageBreakBefore || pages.length === 0) pages.push(0);
+    pages[pages.length - 1] += b.rows.reduce((n, r) => n + (r.height ?? 0), 0) + (b.spaceAfter ?? 0);
+  }
+  assert.equal(pages.length, 3);
+  for (const pt of pages) assert.ok(pt > 740 && pt <= 756, `a page of ${pt} pt`);
+  for (const b of out) assert.equal(b.widths.reduce((a, w) => a + w, 0), 527);
+  // (in Excel the 13 columns of the day grid and no sliver between them)
+  const sheet = paperAsSheet(out, "F-HR-17", "portrait");
+  assert.equal(sheet.widths.length, 13);
+  assert.ok(Math.min(...sheet.widths) > 3);
+});
+
+test("a closed day with a long reason takes its two lines from the other days, not from the foot of the page (§492)", () => {
+  const long = register.map((b) => (b.kind === "table" && b.headerRows === 2 ? { ...b, rows: [...b.rows.slice(0, 2), ...Array.from({ length: 19 }, (_, i) => [{ text: `${i + 1}.` }, { text: i % 7 === 6 ? `HOLIDAY — ${"Plant closed for stock taking ".repeat(6)}` : "" }, ...Array.from({ length: 11 }, () => ({ text: "" }))])] } : b));
+  const page2 = (dailyPestRegister(long) as Paper[]).filter((b) => b.widths.length === 13)[0].rows.map((r) => r.height ?? 0);
+  assert.ok(page2.reduce((a, h) => a + h, 0) + 88 + 11 <= 756);
+  assert.ok(page2[8] > page2[7]);
 });
 
 test("a single day's F/HR/17 record is not the register: it downloads as before", () => {

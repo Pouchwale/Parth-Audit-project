@@ -203,7 +203,7 @@ export function paperSheetBlocks(documentId: string, blocks: ExportBlock[]): Exp
     // F/HR/17's monthly register as Excel: its three portrait pages as the page draws them (utils/dailyPestRegister.ts).
     if (documentId === DAILY_PEST) {
       const page = dailyPestRegister(blocks);
-      return page ? [paperAsSheet(page, "F-HR-17", "portrait")] : null;
+      return page ? [{ ...paperAsSheet(page, "F-HR-17", "portrait", 1.19), centred: true }] : null;
     }
   } catch {
     /* a page that does not read as the original's is downloaded as the generic grid */
@@ -357,7 +357,8 @@ export function paperWordBlocks(documentId: string, blocks: ExportBlock[]): Expo
   try {
     if (documentId === "fly-catcher") return flyCatcherWord(blocks);
     if (documentId === GSM_PLATE) return gsmPlateWord(blocks);
-    if (documentId === DAILY_PEST) return dailyPestRegister(blocks);
+    // (Word stands a table's edge out by the room in its cells: set in by as much, every box begins at the margin)
+    if (documentId === DAILY_PEST) return dailyPestRegister(blocks)?.map((b) => (b.kind === "paper" ? { ...b, indent: (b.cellPad ?? 108) / 20 } : b)) ?? null;
   } catch {
     /* a page that does not read as the original's is downloaded as the generic document */
   }
@@ -372,7 +373,8 @@ export function paperWordBlocks(documentId: string, blocks: ExportBlock[]): Expo
 
 type Paper = Extract<ExportBlock, { kind: "paper" }>;
 
-export function paperAsSheet(blocks: ExportBlock[], name: string, page?: "portrait" | "landscape"): Extract<ExportBlock, { kind: "sheet" }> {
+/** `wide`: the columns set wider by so much, for a page that must fill its sheet: Excel prints them narrower than they are set. */
+export function paperAsSheet(blocks: ExportBlock[], name: string, page?: "portrait" | "landscape", wide = 1): Extract<ExportBlock, { kind: "sheet" }> {
   const papers = blocks.filter((b): b is Paper => b.kind === "paper");
   // The sheet's column edges (pt from the margin): every table's, merged where under a point apart.
   const xs = new Set<number>([0]);
@@ -445,6 +447,6 @@ export function paperAsSheet(blocks: ExportBlock[], name: string, page?: "portra
     if ((p.spaceAfter ?? 0) >= 3) heights[row++] = Math.round((p.spaceAfter ?? 0) * 4) / 4;
   }
   // Excel's width of a column in characters: its pixels (96 to the inch) less 5 px of padding, 7 px a character.
-  const widths = edges.slice(1).map((e, i) => Math.max(0.2, Math.round(((((e - edges[i]) * 96) / 72 - 5) / 7) * 100) / 100));
+  const widths = edges.slice(1).map((e, i) => Math.max(0.2, Math.round((((e - edges[i]) * wide * 96) / 72 - 5) / 7 * 100) / 100));
   return { kind: "sheet", name, widths, heights, rowCount: row, cells, breaks, ...(page ? { page } : {}) };
 }

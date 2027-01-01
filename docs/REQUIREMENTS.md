@@ -15704,3 +15704,12 @@ The owner, 1-Jan-2027: "tell me whether sys-05 will automatically fill's the pla
 - F/SYS/10 (§480) follows from the NC counts the auditor writes on F/SYS/06. The year checked is the audit's, not the plan's: a 6-January audit's plan is dated in December and was skipped before.
 - Findings, NC counts, root causes and signatures stay the auditor's and the auditee's. The system does not invent them, and the history of each record says what the system prepared.
 - Code: `engine/auditScheduleDates.ts` (halfMonths), `engine/internalAuditChain.ts`; checks: unit `auditSchedule491`, browser `tools/sys490.py` (10 checks, the browser clock set to 7-Jan-2027).
+
+## §492 F/HR/17: the Word and Excel files as the printed register (1-Jan-2027)
+
+The owner, 1-Jan-2027, with pictures of both files opened: "in HR-17 the word and excel has problem ... it is not proper so do fix it any how".
+
+- What was wrong: page 1 of both files had lost the ten check points (the page draws them as a table since §243, the file maker still looked for lines of words), so Word's page 1 was nearly empty; a closed day's "HOLIDAY — Weekly off" (its reason is written since §181) was squeezed into check point 1's small box; the tables filled part of the page, and Excel's narrower still, with sliver columns between the tables.
+- Now both files are the three printed pages: the header box on one line a cell, the instructions, the table of the ten check points, the days and the Summary of Actions, in the print's face and sizes, each page filled to its foot. A closed day is H O L I D A Y and its reason across the ten boxes. A long reason or a long action takes its room from the other lines of its page.
+- The cells an edited file is read back from are the same as before. A single day's record downloads as its form, as before.
+- Code: `utils/dailyPestRegister.ts`, `utils/paperSheets.ts` (`paperAsSheet` `wide`; the Word tables set in to the margin); checks: unit `dailyPestRegister`, and January, February and a full month opened in real Word and Excel (3 pages each).

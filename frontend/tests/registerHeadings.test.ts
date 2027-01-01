@@ -37,6 +37,6 @@ test("the register carries no notes line under page 3 and no asterisk in a cell 
 
 test("in Word and in Excel the CHECK POINTS heading is centred over the ten, as the other three", () => {
   const src = read("frontend", "src", "utils", "dailyPestRegister.ts");
-  assert.match(src, /cell\(\{ text: text\(head\[1\]\)\.toUpperCase\(\) \}, 14, true, "center", "center", \{ \.\.\.shaded, colSpan: 10 \}\)/);
-  assert.doesNotMatch(src, /text\(head\[\d+\]\)\.toUpperCase\(\) \}, 14, true, "left"/, "no heading of the grid at the left");
+  assert.match(src, /const heading = .*cell\(\{ text: text\(c\) \}, 20, true, "center"/);
+  assert.match(src, /heading\(head\[1\], \{ colSpan: 10 \}\)/);
 });
