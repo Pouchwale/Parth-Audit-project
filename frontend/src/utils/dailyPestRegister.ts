@@ -5,8 +5,8 @@ import { wrappedHeight } from "./calibrationExcel";
 // 31-Oct-2026, and 1-Jan-2027 of both files opened: "it is not proper so do fix it", REQUIREMENTS §492). The register on the
 // page (components/records/DailyRegisterSheet.tsx) is three A4 portrait pages, each under its header box (the company, the
 // title underlined, "Format No.: | Rev No: | Date: | Page No.:"): page 1 the two instructions and the table of the ten check
-// points; page 2 the days 1-19; page 3 the days from the 20th and the SUMMARY OF ACTIONS TAKEN. Each page is filled to its
-// foot, as it prints. DATE, TIME OF CHECKING and CHECKER stand down both heading rows and the CHECK POINTS heading across the
+// points, as close as the screen shows them (§495); page 2 the days 1-19; page 3 the days from the 20th and the SUMMARY OF
+// ACTIONS TAKEN, these two filled to their foot, as they print. DATE, TIME OF CHECKING and CHECKER stand down both heading rows and the CHECK POINTS heading across the
 // ten; a closed day is H O L I D A Y and its reason across the ten. The words and bound values are the page's, so a file
 // edited in Word or Excel reads back as every download does. A single day's record is not this page and downloads as before.
 
@@ -28,6 +28,7 @@ const POINTS = [65.5, 461.5];
 const HEADER = [36, 26, 26];
 const GAP = 10;
 const HEAD = 26; // a heading row
+const POINT = 28.5; // a check point's line: the screen's 38 px (§495)
 type Text = Extract<ExportBlock, { kind: "text" }>;
 type Table = Extract<ExportBlock, { kind: "table" }>;
 type Paper = Extract<ExportBlock, { kind: "paper" }>;
@@ -78,23 +79,27 @@ function words(lines: string[]): Paper {
   return {
     kind: "paper",
     widths: [WIDTH],
-    rows: lines.map((l) => ({ height: quarter(wrappedHeight(l, WIDTH - 11, 23, 0.5) + 10), cells: [cell({ text: l }, 23, true, "left", { borders: NONE })] })),
+    rows: lines.map((l) => ({ height: quarter(wrappedHeight(l, WIDTH - 11, 23, 0.5) + 5), cells: [cell({ text: l }, 23, true, "left", { borders: NONE })] })),
     spaceAfter: GAP,
   };
 }
 
-/** The ten check points: the shaded heading, then each point's number and words, sharing what the page has left. */
-function points(table: Table, room: number): Paper {
+/**
+ * The ten check points: the shaded heading, then each point's number and words, a line as tall as the screen's (the owner,
+ * 1-Jan-2027, §495: "there is so much space in between question"); they had shared all that the page had left.
+ */
+function points(table: Table): Paper {
   const lines = table.rows.slice(Math.max(1, table.headerRows));
-  const heights = shared(lines.map((r) => wrappedHeight(text(r[1]), POINTS[1] - 11, 22)), room - HEAD, 0);
+  // Every line alike, as on the screen: as tall as the one that needs the most (Calibri's letters are 0.46 of their size wide).
+  const each = Math.max(POINT, ...lines.map((r) => quarter(wrappedHeight(text(r[1]), POINTS[1] - 11, 22, 0.46))));
   return {
     kind: "paper",
     widths: POINTS,
     spaceAfter: 1,
     rows: [
       { height: HEAD, cells: POINTS.map((_, i) => cell({ text: text(table.rows[0]?.[i]) }, 20, true, "center", { fill: SHADE, borders: NONE })) },
-      ...lines.map((r, i) => ({
-        height: heights[i],
+      ...lines.map((r) => ({
+        height: each,
         cells: [cell(r[0], 22, true, "center", { borders: NONE }), cell(r[1], 22, false, "left", { borders: NONE })],
       })),
     ],
@@ -164,12 +169,12 @@ export function dailyPestRegister(blocks: ExportBlock[]): ExportBlock[] | null {
     const said = lines.length ? words(lines) : undefined;
     const actions = part.find(isSummary);
     const below = actions || heading ? summary(heading ?? "SUMMARY OF ACTIONS TAKEN IF PEST OBSERVED", actions) : undefined;
-    // What the page's days, or its check points, have to share: all that its other tables leave.
+    // What the page's days have to share: all that its other tables leave.
     const room = PAGE - tall(top.rows) - GAP - (said ? tall(said.rows) + GAP : 0) - (below ? tall(below.rows) + GAP : 0);
     out.push(top);
     if (said) out.push(said);
     for (const b of part) {
-      if (isPoints(b)) out.push(points(b, room));
+      if (isPoints(b)) out.push(points(b));
       else if (isGrid(b)) out.push(grid(b, room, below ? GAP : 1));
     }
     if (below) out.push(below);

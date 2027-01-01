@@ -79,7 +79,7 @@ test("F/HR/17's register is laid as its three pages: a header box each, the poin
   assert.ok(sheet.cells.some((c) => c.style.fill));
 });
 
-test("each page is filled to its foot and never past it, and the tables share their edges (§492)", () => {
+test("the days' pages are filled to their foot and never past it, the check points stand as close as on the screen (§492, §495)", () => {
   const out = dailyPestRegister(register) as Paper[];
   const pages: number[] = [];
   for (const b of out) {
@@ -87,7 +87,15 @@ test("each page is filled to its foot and never past it, and the tables share th
     pages[pages.length - 1] += b.rows.reduce((n, r) => n + (r.height ?? 0), 0) + (b.spaceAfter ?? 0);
   }
   assert.equal(pages.length, 3);
-  for (const pt of pages) assert.ok(pt > 740 && pt <= 756, `a page of ${pt} pt`);
+  for (const pt of pages.slice(1)) assert.ok(pt > 740 && pt <= 756, `a page of ${pt} pt`);
+  const points = out.find((b) => b.rows[0].cells[0].text === "Sr. No.")!;
+  assert.deepEqual(points.rows.slice(1).map((r) => r.height), Array.from({ length: 10 }, () => 28.5));
+  // (a point of two lines: every line as tall as it, none taller than the others)
+  const wrapping = register.map((b) => (b.kind === "table" && b.rows[0][0].text === "Sr. No." ? { ...b, rows: b.rows.map((r, i) => (i === 2 ? [r[0], { text: "Any gaps in Doors, shutters, Cable entry or other areas, which pose threat for entry of pests inside the plant?" }] : r)) } : b));
+  const tall = (dailyPestRegister(wrapping) as Paper[]).find((b) => b.rows[0].cells[0].text === "Sr. No.")!.rows.slice(1).map((r) => r.height!);
+  assert.equal(new Set(tall).size, 1);
+  assert.ok(tall[0] >= 28.5 && tall[0] < 36, `${tall[0]} pt`);
+  assert.ok(pages[0] < 520, `page 1 is ${pages[0]} pt`);
   for (const b of out) assert.equal(b.widths.reduce((a, w) => a + w, 0), 527);
   // (in Excel the 13 columns of the day grid and no sliver between them)
   const sheet = paperAsSheet(out, "F-HR-17", "portrait");

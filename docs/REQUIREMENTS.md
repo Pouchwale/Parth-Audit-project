@@ -15733,3 +15733,14 @@ align like date and other column in center aligned so it look perfect".
   it. The Excel's layout is §493's.
 - Code: `utils/paperSheets.ts` (`flyCatcherWord`). Checks: unit `hr18Excel`; January's files made into PDF by real Word and Excel, two
   pages each.
+
+## §495 F/HR/17's Word and Excel: the ten check points as close as on the screen (1-Jan-2027)
+
+The owner, 1-Jan-2027, with both files open beside the screen: "there is so much space in first in between question so fix it look
+first image i want like that".
+
+- Page 1's ten check points had shared all the room the page had left (§492), about 54 pt a line. Each is now about 28.5 pt, the
+  screen's 38 px, all ten alike (a point of two lines sets them all a little taller), and the two instructions above them stand closer. The foot of page 1 is left
+  empty, as on the screen. Pages 2 and 3 are filled to their foot as before, and the print is not changed.
+- Code: `utils/dailyPestRegister.ts` (`points`, `words`). Checks: unit `dailyPestRegister`; the files made into PDF by real Word and
+  Excel, three pages each.
