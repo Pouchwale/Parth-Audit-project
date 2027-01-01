@@ -13,6 +13,7 @@ import { DailyRegisterSheet, FHR17_INSTRUCTION_1, FHR17_INSTRUCTION_2 } from "./
 import { MONTH_NAMES, fromISODate } from "../../utils/date";
 import { generateId } from "../../utils/id";
 import { bindProps, dailyPestBind } from "../../engine/roundTrip/bindingsFor";
+import { INTERNAL_AUDITORS } from "../../data/seed/sysInternalAuditLayouts";
 import { recordHeaderDefaults } from "../../engine/recordLifecycle";
 
 // The choice that says the person writes the place in their own words.
@@ -384,7 +385,15 @@ export function DailyPestMonitoringRecordView({
                 value={data.checker}
                 onChange={(e) => setField("checker", e.target.value)}
                 placeholder="Name of checker"
+                // The four names to pick (the owner, 1-Jan-2027, REQUIREMENTS §482): the same as F/SYS/06's auditors; any
+                // other name can still be typed.
+                list="fhr17-checkers"
               />
+              <datalist id="fhr17-checkers">
+                {INTERNAL_AUDITORS.map((n) => (
+                  <option key={n} value={n} />
+                ))}
+              </datalist>
             </div>
           </div>
         </div>

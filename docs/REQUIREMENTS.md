@@ -15609,3 +15609,6 @@ The owner, 1-Jan-2027: "in whole qc module(Every document) in that sign there ar
 - It is only what is offered: names already on records stay as written, any other name can still be typed, and no box is filled by itself (§288).
 - An operator's box (Operator sign, Operator Name) is a production person's and keeps its own list.
 - Kept in the company item "referenceEdits" under "qc-sign-names", so the server needed no change. Code: `engine/qcSignNames.ts`, `components/records/QcSignNames.tsx`; checks: unit `qcSignNames481`.
+## §482 F/HR/17: the Checker offers the four names (1-Jan-2027)
+
+The owner, 1-Jan-2027: "in HR-17 also same four name is which i gave you that same names you have add". The Checker box of each day's Daily Pest Control Monitoring record offers Kapila Barad, Akash Patel, Shashank Sheth and Vinay Bhojak (the names of F/SYS/06's auditors, §470); any other name can still be typed, and the signer's name is still put in when the box is empty (engine/dailyPestFill.ts). Check: `tools/check481.py` (3).
