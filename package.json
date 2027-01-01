@@ -28,6 +28,7 @@
     "db:dictionary": "node --no-warnings=ExperimentalWarning scripts/database/data-dictionary.ts",
     "db:backup": "node --no-warnings=ExperimentalWarning scripts/database/backup.ts",
     "db:restore-test": "node --no-warnings=ExperimentalWarning scripts/database/restore-test.ts",
+    "scores-api": "node --no-warnings=ExperimentalWarning scripts/scores-api.ts",
     "phone:check": "node --no-warnings=ExperimentalWarning scripts/phone-check.ts",
     "mitra:setup": "npm --prefix \"Audit project chatbot-mobile\" run setup",
     "plant:start": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/start-plant-servers.ps1"

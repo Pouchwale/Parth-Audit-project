@@ -100,6 +100,7 @@ import { dayInfo, isCompanyHoliday, nextWeeklyOff, upcomingHolidays, weeklyOffDa
 import { buildAccess, levelNeeded, type Access, type AccessAccount, type DocumentAction } from "../engine/accessRules";
 import { refusalSentence, type AccessLanguage } from "../engine/accessWords";
 import { planNotifications, type PlanPerson, type PlanRecord } from "../engine/notificationPlan";
+import { closedDays, periodFor, scorecards, shownScore, type PeriodKey, type PeriodRange, type Person } from "../engine/performance";
 import { nextYearPlan, plannedTrainings, TRAINING_CALENDAR_ID } from "../engine/trainingCalendar";
 import { hrFeedbackSheetsOnFile } from "../data/hrSuppliedOnFile";
 import { qcPapersOnFile } from "../data/qcSuppliedOnFile";
@@ -495,6 +496,8 @@ function runOp(op: string, args: Obj, who: Who): Outcome | Promise<Outcome> {
       return sampleFillOp(args, who);
     case "prepare":
       return prepareOp();
+    case "scores":
+      return scoresOp(args);
     case "notifications":
       return notificationsOp(args);
     default:
@@ -1162,6 +1165,49 @@ function prepareOp(): Outcome {
     modules: [...byModule.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map(([module, count]) => ({ module: module || null, count })),
     records: prepared.map((r) => ({ recordId: r.id, documentId: r.documentId, dueDate: r.dueDate, status: r.status })),
   });
+}
+
+// THE SCORES FOR ANOTHER SYSTEM (backend/scoresApi.ts, REQUIREMENTS §488): each person's score for a period, by the same
+// call and the same inputs as the dashboard's list (components/common/TeamScoreCard.tsx periodScorecards), so the two
+// always agree. Every account is scored, as there, so what two people share is shared as there; the super admins and the
+// accounts switched off are then left out. No sign-in address, no document and no record leaves here.
+function scoresOp(args: Obj): Outcome {
+  if (!asTheSystem()) return systemOnly();
+  const access = accessNow();
+  const accounts = (Array.isArray(args.accounts) ? args.accounts.filter(isObj) : []).filter((a) => str(a.id));
+  const departmentsOf = (a: Obj): string[] => (Array.isArray(a.departments) ? a.departments.map((d) => str(d)).filter(Boolean) : []);
+  const people = accounts.map((a) => ({ id: str(a.id), name: str(a.name), email: str(a.email), role: str(a.role) || "staff", departments: departmentsOf(a) })) as Person[];
+  const byId = new Map(accounts.map((a) => [str(a.id), a] as const));
+  const today = todayISO();
+  const asked: PeriodKey | PeriodRange = str(args.from) && str(args.to) ? { from: str(args.from), to: str(args.to) } : (str(args.period) as PeriodKey);
+  const period = periodFor(asked, today);
+  const cards = scorecards(recordRepository.query({ isDemo: false, fromDate: period.from, toDate: period.to }), documentRepository.getAll(), people, asked, today, {
+    isClosedDay: closedDays(masterRepository.get()),
+    countedFrom: settingsRepository.get().liveStartDate,
+  });
+  const scores = cards.byPerson.flatMap((p) => {
+    const account = byId.get(p.person.id);
+    const isSuperAdmin = p.person.role === "admin" || access.isBoss({ email: p.person.email ?? "", role: p.person.role, departments: p.person.departments });
+    if (!account || account.active === false || isSuperAdmin) return [];
+    const counted = p.answers && p.due > 0;
+    return [
+      {
+        gp3No: str(account.gp3No) || null,
+        name: p.person.name,
+        departments: p.departments.map((code) => ({ code, name: departmentName(code) })),
+        score: counted ? p.minus : null,
+        scoreText: counted ? shownScore(p) : "—",
+        due: p.due,
+        done: p.due - p.overdue,
+        onTime: p.onTime,
+        late: p.late,
+        neverDone: p.overdue,
+        pending: p.pending,
+      },
+    ];
+  });
+  scores.sort((a, b) => Number(a.score === null) - Number(b.score === null) || (a.score ?? 0) - (b.score ?? 0) || a.name.localeCompare(b.name));
+  return done({ today, period: { key: period.key, from: period.from, to: period.to }, people: scores });
 }
 
 // THE NOTIFICATION PLAN (backend/notificationJobs.ts "notify"): for every active account the server hands in, in one
