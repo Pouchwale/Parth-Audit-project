@@ -15655,3 +15655,31 @@ The owner, 1-Jan-2027: "So now i want to make api for scores in project except s
 - It cannot change anything: its connections to the database are read only. The key is made at the first start, kept outside GitHub, and compared without giving away how much of it was right. 120 calls a minute; an answer is kept for a minute.
 - It starts by itself with Windows, and whichever of the program and its tunnel stops is started again (the owner, 1-Jan-2027: "Yes, set it up"): the task "DCRS scores API", `scripts/windows/start-scores-api.ps1`.
 - Code: `backend/scoresApi.ts`, `scripts/scores-api.ts`, `engineHost/entry.ts` (scoresOp); guide `docs/scores-api.md`; check: unit `scoresApi` (9).
+
+## §489 My documents: folders by module on each person's dashboard (1-Jan-2027)
+
+The owner, 1-Jan-2027: "every user whatever edit access they have that only document's will be show to him on his dashboard like folder wise each folder named as module like if user open qc module then user will click on him and whatever edit access he has that will list out to him", and after the first pictures: "ui is not good change ui and ux both like very smooth transitions and user fill happy even if don't want to use then also they need to use them". Approved from pictures and put live the same day.
+
+Each person's dashboard (not the super admin's) has a My documents card under My score. It shows:
+
+- **Folders:** one folder per module, named as on Users & Access. A folder holds only the documents the person has Edit on, the same ones §487 scores.
+- **The ring:** each folder has a ring of this month's records handed in, out of those due. A record still open today counts from the morning. Marks show "n today" (amber) and "n missed" (red). When everything due is in, the ring turns green with a tick and the folder shows "All in".
+- **The top line:** "n documents need a record today →" opens the folder with the most due today, on To do. With nothing left for today, it reads "Everything due today is in".
+- **An open folder:**
+  - Documents that need the person come first: due today, then missed, with **Fill now**. Those due later this month come next.
+  - Documents with nothing due this month wait behind one "Show n documents" line.
+  - All / To do / Done tabs and a month progress bar sit at the top.
+- **Search:** one box searches across all of the person's folders.
+- **Remembered:** the folder last opened stays open on the next visit (localStorage `dcrs.myDocuments.open`).
+
+The figures come from the person's own scorecard for this month, the same as My score.
+
+Motion is short and never loops:
+
+- folders rise in one after another, and lift slightly on hover;
+- a folder slides open and its rows rise in turn;
+- the ring fills smoothly.
+
+Nothing moves when the system asks for reduced motion. On a phone the card stacks, and the format number sits under the name.
+
+Code: `components/common/MyEditFolders.tsx`, `engine/editFolders.ts` (editFolders, docStatus, folderProgress), the `.ef-*` styles. Checks: unit `myEditFolders489` (5), `tools/steps488.py` on the dev copy (10 checks, 10 pictures).
