@@ -409,6 +409,8 @@ const MODULE_LINKS: Record<ModuleName, NavEntry[]> = {
   // definitions), so a format added to the module is reached from there.
   "Quality Control — Inspection Records": [
     { to: "/qc", labelKey: "nav.qcOverview", icon: FiHome },
+    // QC FMS: the tasks Kapila Barad gives the QC team, each on its date and time (REQUIREMENTS §496).
+    { to: "/qc/fms", labelKey: "nav.qcFms", icon: FiCheckSquare },
     { to: "/library/quality-control-inspection-records", labelKey: "nav.inspectionRecordDocs", icon: FiBookOpen },
   ],
   "Quality — Compliance": [{ to: "/soc", labelKey: "nav.statementsOfCompliance", icon: FiShield }],

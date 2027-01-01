@@ -15752,3 +15752,35 @@ The owner, 2-Jan-2027, with a picture of the panel under a record: "Record histo
 - The "Record history" panel under a record (every change, who made it and when) is drawn for the super admin and for nobody else, on every document of every module: the ordinary records, the gap inspection, the customer complaint checklist and the training record all use the one panel.
 - Every change is still written down as before. Only who sees the panel changed.
 - Code: `components/records/RecordHistoryPanel.tsx`; check: `tests/e2e_editing.py` (a normal user has no panel, and the history is still kept).
+
+## §496 QC FMS: tasks Kapila Barad gives the QC team, on their date and time, in the score (1-Jan-2027)
+
+The owner, 1-Jan-2027: "create FMS inside QC module in which Kapila Barad will assign tasks with a filter date, time, day, dailly,
+weekly, monthly, 6 monthly, yearly to Roshni Senma, Harsh Parmar, Meet Patel and she has also an option to add and remove any user
+there and every name inside it will receive tasks which they have to complete on that assign date and time so on that also score
+will affect".
+
+- A new page, QC FMS — tasks (`/qc/fms`), in the Quality Control menu. Kapila Barad and the super admin see:
+  - **Team**: Roshni Senma, Harsh Parmar and Meet Patel offered with one click each, when their accounts exist; any other account can be
+    added from the list, and anyone removed (a removed person comes off their tasks from then on; what they did or missed stays).
+  - **Give a task**: the task, details, who (ticks, or Everyone), how often (once on a date, daily, weekly on a chosen day, monthly,
+    every 6 months, yearly), the date (or the first date) and the time it must be done by.
+  - **Tasks given**: each task's schedule and people, filtered by frequency or person; Stop (no more days from tomorrow) or Delete
+    (off everybody's score, past days too).
+  - **Task board**: every person's copy of every day's task from a date to a date, filtered by person, frequency and status (done on
+    time, done late, not done, due today, upcoming), with the time each was marked done.
+- Every person on the team sees **My tasks** on the page (to do now, coming up, done) with a Done button, and a **My QC FMS tasks**
+  card on their dashboard with what is due and past its time. A Done can be taken back on the same day.
+- The days a task falls on: daily skips the days the plant is closed; monthly, 6-monthly and yearly fall on the start date's day of the
+  month (the last day in a shorter month). A day whose time had already passed when the task was given is not counted.
+- **The score**: each person's copy of each day's task is one more record due for them. Done by the time is on time, Done after it is
+  late, not Done once the time has passed is never done, exactly as a record is judged. It is a line of its own, "QC FMS — Tasks given
+  by Kapila Barad", in Quality Control on the scorecard, the person's documents (§464, with the dates missed, Open goes to `/qc/fms`)
+  and the Scores API (§488).
+- The server keeps it: one company item, `qcFms`. Only Kapila Barad (by her sign-in or her name), the super admin and a test run's
+  accounts may change the team or the tasks; anybody else's write keeps them as stored and adds or takes back only their own Done on a
+  task given to them. Not the other Master Data person (Vinay Bhojak) either.
+- Code: `engine/qcFms.ts` (schedule, judging, the write guard), `data/repositories/qcFmsRepository.ts`, `pages/QcFmsPage.tsx`,
+  `components/common/MyFmsCard.tsx`, `engine/performance.ts` (`fmsForScores`, `FMS_DOCUMENT`), `backend/storageRoutes.ts`; the key
+  in `serverSync.ts`, `engineHost/entry.ts`, `backend/engineHost.ts`. Checks: unit `qcFms496`; the score, storage and engine-host
+  suites; clicked through locally as Kapila, a member and the super admin; a member's forged write refused on the local server.

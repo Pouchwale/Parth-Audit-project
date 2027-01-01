@@ -10,6 +10,8 @@ import { hrPageForDocument } from "../data/seed/hrModule";
 // format opens its HR page (/hr/{slug}) and every other log sheet its document
 // page (/document/{id}): its records on file, the latest shown in full, and New.
 export function documentOpenRoute(doc: Pick<DocumentDefinition, "id" | "kind">): string {
+  // The QC FMS's line on the scorecard (REQUIREMENTS §496) opens the FMS itself.
+  if (doc.id === "qc-fms") return "/qc/fms";
   switch (doc.kind) {
     case "chemical-master":
       return "/chemical-master";

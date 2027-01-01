@@ -6,6 +6,38 @@ import { isCompanyHoliday } from "./holidays";
 import { ALWAYS_OPEN, addDaysISO, attribute, judge as judgeRecord, keptTo, scoreOf, type Judgement, type Outcome, type PlantCalendar } from "./latenessCore";
 import { daysInMonth, formatDisplayDate, fromISODate, pad2, toISODate } from "../utils/date";
 import { scoreAnswerRule } from "./departmentScope";
+import { isMember, taskDaysFor, type QcFms } from "./qcFms";
+import { qcFmsRepository } from "../data/repositories/qcFmsRepository";
+
+/** THE QC FMS IN THE SCORE (REQUIREMENTS §496): the tasks Kapila Barad gives, and the moment they are judged at. */
+export interface FmsScoreInput {
+  fms: QcFms;
+  /** Now, in milliseconds: a day's task not Done once its time has passed is never done. */
+  now: number;
+}
+
+/** The QC FMS as this browser (or the server's engine) holds it; null when no task has been given. */
+export function fmsForScores(): FmsScoreInput | null {
+  const fms = qcFmsRepository.get();
+  return fms.tasks.length > 0 ? { fms, now: Date.now() } : null;
+}
+
+/** The QC FMS as one line of the scorecard — a "document" of its own, opened at /qc/fms (engine/documentRoutes.ts). */
+export const FMS_DOCUMENT = {
+  id: "qc-fms",
+  kind: "log-sheet",
+  name: "Tasks given by Kapila Barad",
+  formatNo: "QC FMS",
+  revisionNo: "00",
+  revisionDate: null,
+  department: "Quality Control",
+  module: "Quality Control — Inspection Records",
+  frequency: "As assigned",
+  status: "Configured",
+  description: "The tasks Kapila Barad gives her QC team, each on its date and time (REQUIREMENTS §496).",
+  sourceFile: "",
+  schedule: { type: "as-required" },
+} as unknown as DocumentDefinition;
 
 // THE PERFORMANCE SCORECARD (REQUIREMENTS §64).
 //
@@ -472,7 +504,9 @@ export function scorecards(
   periodKey: PeriodKey | PeriodRange,
   today: string,
   calendar: PlantCalendar = ALWAYS_OPEN,
-  answers: AnswerRule | null = scoreAnswerRule()
+  answers: AnswerRule | null = scoreAnswerRule(),
+  // §496: the QC FMS tasks, scored like records; left out in Demo Mode (the records given are the demo's).
+  fms: FmsScoreInput | null = records.length > 0 && records.every((r) => r.isDemo) ? null : fmsForScores()
 ): Scorecards {
   const period = periodFor(periodKey, today);
   // WHO ANSWERS FOR A DOCUMENT, BY THE ACCESS RULES (REQUIREMENTS §96): the people it names, once per document; a
@@ -560,6 +594,55 @@ export function scorecards(
       : undefined
   );
 
+  // THE QC FMS (REQUIREMENTS §496): each person's copy of each day a task falls on is one more record due for them,
+  // judged on its date and time, on a line of its own ("QC FMS") in Quality Control.
+  const fmsPeople = new Set<string>();
+  if (fms && fms.fms.tasks.length > 0) {
+    const days = taskDaysFor(fms.fms, period.from, period.to, fms.now, calendar.isClosedDay);
+    if (days.length > 0 || fms.fms.tasks.some((t) => t.assignees.length > 0)) {
+      docsById.set(FMS_DOCUMENT.id, FMS_DOCUMENT);
+      departmentOf.set(FMS_DOCUMENT.id, "QC");
+    }
+    const personOf = new Map<string, Person | undefined>();
+    const who = (id: string, name: string): Person | undefined => {
+      if (!personOf.has(id)) personOf.set(id, people.find((p) => isMember({ id, name }, p)));
+      return personOf.get(id);
+    };
+    for (const t of fms.fms.tasks) {
+      for (const a of t.assignees) {
+        const member = fms.fms.members.find((m) => m.id === a);
+        const p = who(a, member?.name ?? "");
+        if (!p) continue;
+        fmsPeople.add(p.id);
+        let given = givenTo.get(p.id);
+        if (!given) givenTo.set(p.id, (given = new Set()));
+        given.add(FMS_DOCUMENT.id);
+        let set = answeredModules.get(p.id);
+        if (!set) answeredModules.set(p.id, (set = new Set()));
+        set.add("QC");
+      }
+    }
+    const tomorrowStart = fromISODate(tomorrow).getTime();
+    for (const d of days) {
+      const p = who(d.person.id, d.person.name);
+      const j = { outcome: d.judgement.outcome, daysLate: d.judgement.daysLate } as Judgement;
+      const what = `QC FMS "${d.task.title}"`;
+      const endsToday = j.outcome === "pending" && d.date === today && d.deadline < tomorrowStart;
+      count(tallyIn(perDocument, FMS_DOCUMENT.id), j, what, d.date, endsToday);
+      if (!p) continue;
+      let mine = perPerson.get(p.id);
+      if (!mine) perPerson.set(p.id, (mine = new Map()));
+      count(tallyIn(mine, FMS_DOCUMENT.id), j, what, d.date, endsToday);
+      if (j.outcome === "overdue") {
+        let theirs = missedBy.get(p.id);
+        if (!theirs) missedBy.set(p.id, (theirs = new Map()));
+        const dates = theirs.get(FMS_DOCUMENT.id);
+        if (dates) dates.push(d.date);
+        else theirs.set(FMS_DOCUMENT.id, [d.date]);
+      }
+    }
+  }
+
   const documentScore = (doc: DocumentDefinition, t: Tally): DocumentScore => ({ ...line(t, today), doc, department: departmentOf.get(doc.id) ?? NO_DEPARTMENT });
 
   const byDocument: DocumentScore[] = [];
@@ -594,7 +677,7 @@ export function scorecards(
 
   const byPerson: PersonScore[] = people
     .map((person): PersonScore => {
-      const kept = answers ? Array.from(answeredModules.get(person.id) ?? []).sort() : keptTo(person);
+      const kept = answers ? Array.from(answeredModules.get(person.id) ?? []).sort() : fmsPeople.has(person.id) ? Array.from(new Set([...keptTo(person), "QC"])).sort() : keptTo(person);
       const total = emptyTally();
       const theirs: DocumentScore[] = [];
       for (const [docId, t] of perPerson.get(person.id) ?? []) {
@@ -607,7 +690,7 @@ export function scorecards(
       const given = new Set<string>(perPerson.get(person.id)?.keys() ?? []);
       if (kept.length > 0) {
         if (answers) for (const id of givenTo.get(person.id) ?? []) given.add(id);
-        else for (const [id, code] of departmentOf) if (kept.includes(code)) given.add(id);
+        else for (const [id, code] of departmentOf) if (kept.includes(code) && (id !== FMS_DOCUMENT.id || fmsPeople.has(person.id))) given.add(id);
       }
       const documents: PersonDocument[] = [];
       for (const id of given) {

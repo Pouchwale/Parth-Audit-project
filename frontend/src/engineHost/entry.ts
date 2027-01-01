@@ -191,7 +191,7 @@ function useClock(now: unknown): void {
 
 /** The company items DCRS's browser holds (backend/index.ts COMPANY_KEYS). */
 // "access": the super admin's access rules (engine/accessRules.ts AccessRules, REQUIREMENTS §96), read by today and the notification plan.
-export const ITEM_KEYS = ["records", "documents", "master", "hrMasterData", "referenceEdits", "formatEdits", "deletions", "live-start", "access", "indexing"] as const;
+export const ITEM_KEYS = ["records", "documents", "master", "hrMasterData", "referenceEdits", "formatEdits", "deletions", "live-start", "access", "indexing", "qcFms"] as const;
 export type ItemKey = (typeof ITEM_KEYS)[number];
 
 /** One stored item: its seq and version, and its value when it changed since the last load (absent: as before). */

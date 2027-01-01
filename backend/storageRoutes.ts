@@ -19,7 +19,8 @@ import {
 } from "./accessLevels.ts";
 import { accessAccountOf, catalogueLoader, databaseItemSource } from "./accessStore.ts";
 import type { AccessCatalogue } from "./accessLevels.ts";
-import { mayOpenMasterData } from "../frontend/src/engine/masterDataAccess.ts";
+import { isTestAccount, mayOpenMasterData } from "../frontend/src/engine/masterDataAccess.ts";
+import { composeFmsWrite, managesFms } from "../frontend/src/engine/qcFms.ts";
 
 // THE APP'S DATA, IN POSTGRESQL (REQUIREMENTS §55). The browser keeps a
 // working copy of each stored item (frontend/src/data/serverSync.ts): it
@@ -48,7 +49,7 @@ import { mayOpenMasterData } from "../frontend/src/engine/masterDataAccess.ts";
 // over a stand-in for the database (backend/tests/storageRoutes.test.ts).
 
 // "indexing": the index of every format and document (indexing/), read by everybody, written by the super admin alone (below).
-export const COMPANY_KEYS = new Set(["records", "documents", "master", "hrMasterData", "purchaseMasterData", "referenceEdits", "formatEdits", "deletions", "live-start", ACCESS_KEY, "indexing"]);
+export const COMPANY_KEYS = new Set(["records", "documents", "master", "hrMasterData", "purchaseMasterData", "referenceEdits", "formatEdits", "deletions", "live-start", ACCESS_KEY, "indexing", "qcFms"]);
 export const USER_SCOPED_KEYS = new Set(["settings", "assistant-conversations", "sidebar-open-modules", "sidebar-visible"]);
 const STORAGE_MAX_BYTES = "25mb";
 const MAX_VERSION = 2147483647;
@@ -348,6 +349,11 @@ export function registerStorageRoutes(app: Express, deps: StorageDeps): void {
           checkFormatChange(view, key, stored, posted);
           return posted;
         };
+      } else if (key === "qcFms") {
+        // THE QC FMS (REQUIREMENTS §496): Kapila Barad and the super admin set the team and the tasks; everybody else
+        // presses Done (or takes it back) on their own tasks only.
+        const manager = managesFms(user, isTestAccount);
+        compose = (stored) => composeFmsWrite(stored, parsed, user, manager);
       } else if (key === "master" && user.role !== "admin") {
         // THE PLANT'S HOURS ARE THE SUPER ADMIN'S TO CHANGE (REQUIREMENTS §84): the
         // Master Data page offers them to nobody else, and a write of the master data

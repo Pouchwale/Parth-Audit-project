@@ -24,6 +24,7 @@ import { DashboardInsights } from "../components/insights/DashboardInsights";
 import { MyDayCard } from "../components/common/MyDayCard";
 // REQUIREMENTS §464: the person's own score, and a click shows their documents — filled and not filled.
 import { MyScoreCard } from "../components/common/MyScoreCard";
+import { MyFmsCard } from "../components/common/MyFmsCard";
 import { MyEditFolders } from "../components/common/MyEditFolders";
 // REQUIREMENTS §85: the guided tour of the whole software — by itself once a day, and "Take the tour" any time.
 import { GuidedTour, startTour } from "../components/tour/GuidedTour";
@@ -159,6 +160,8 @@ export function DashboardPage() {
 
       {/* The person's own day — done, streak, the next thing to do and why it matters (REQUIREMENTS §81). */}
       {!isDemo && <MyDayCard />}
+      {/* The QC FMS tasks given to this person (REQUIREMENTS §496). */}
+      {!isDemo && <MyFmsCard />}
 
       <MyScoreCard />
 

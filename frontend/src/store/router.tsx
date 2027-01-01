@@ -287,6 +287,9 @@ export function isValidAppRoute(path: string): boolean {
       // /hr (HR Records overview), /hr/{slug} (one HR format's page — data/seed/hrModule.ts),
       // /hr/master-data (HR Master Data, the employee master sheet — REQUIREMENTS §53)
       return rest.length === 0 || (rest.length === 1 && (rest[0] === HR_MASTER_SLUG || HR_PAGE_SLUGS.has(rest[0])));
+    case "qc":
+      // /qc, and /qc/fms — the QC FMS, tasks Kapila Barad gives the QC team (REQUIREMENTS §496).
+      return rest.length === 0 || (rest.length === 1 && rest[0] === "fms");
     case "production":
       // /production/sharp-master, the Sharp Objects Master Data (REQUIREMENTS §254)
       return rest.length === 1 && rest[0] === "sharp-master";

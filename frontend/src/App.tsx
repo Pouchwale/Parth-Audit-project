@@ -43,6 +43,7 @@ import { PurchaseDrivePage } from "./pages/PurchaseDrivePage";
 import { PurchaseMasterDataPage } from "./pages/PurchaseMasterDataPage";
 import { SharpToolMasterPage } from "./pages/SharpToolMasterPage";
 import { QcOverviewPage } from "./pages/QcPages";
+import { QcFmsPage } from "./pages/QcFmsPage";
 import { UsersPage } from "./pages/UsersPage";
 import { FrequencyPage } from "./pages/FrequencyPage";
 import { NotificationsPage } from "./pages/NotificationsPage";
@@ -228,6 +229,8 @@ function RouteSwitch() {
       // their seven sections, and of its three log sheets kept with the
       // lamination line's paperwork (REQUIREMENTS §58). Each row opens the
       // format's own page, which is where "Open Document" lands too.
+      // QC FMS — the tasks Kapila Barad gives the QC team (REQUIREMENTS §496).
+      if (rest[0] === "fms") return <QcFmsPage />;
       return <QcOverviewPage />;
     case "production":
       // The Sharp Objects Master Data - name, department, shift - the four Sharp Objects & Blades sheets fill from (§254).
