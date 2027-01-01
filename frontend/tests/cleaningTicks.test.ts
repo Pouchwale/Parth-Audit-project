@@ -5,7 +5,7 @@ import type { RecordInstance } from "../src/types";
 import { getLogSheetLayout } from "../src/data/seed/logSheetLayouts";
 import { fhr15PaperFor, FHR15_WIDTH } from "../src/data/seed/hrPapers357";
 import { paperTableFits } from "../src/data/seed/qcPaperTables";
-import { daysOfSheet, monthNamed, tickCell } from "../src/engine/cleaningMonth";
+import { cleaningDayTicked, daysOfSheet, monthNamed, tickCell } from "../src/engine/cleaningMonth";
 import { cleaningTicked } from "../src/data/cleaningTicksMigration";
 
 const width = (cells: { w: number }[]) => cells.reduce((a, c) => a + c.w, 0);
@@ -41,8 +41,23 @@ test("an area's box ticks; the signature and date lines stay written", () => {
   assert.equal(tickCell(d1, { no: "1", parameter: "Canteen" }), true);
   assert.equal(tickCell(d1, { no: "", parameter: "Cleaning done by" }), false);
   assert.equal(tickCell(jan, { no: "", parameter: "Date" }), false);
-  assert.equal(tickCell(jan, { no: "3", parameter: "RM Warehouse - New" }), true);
+  assert.equal(tickCell(jan, { no: "3", parameter: "RM Warehouse - New" }), false, "F/HR/16 takes names (§484)");
   assert.equal(tickCell(f15.columns.find((c) => c.key === "parameter")!, { no: "1" }), false);
+});
+
+test("§484 F/HR/15: the Canteen's tick ticks the day's areas, and off takes them off; names and the sign lines stay", () => {
+  const d1 = getLogSheetLayout("hr-daily-cleaning")!.columns.find((c) => c.key === "d1")!;
+  const rows = [
+    { id: "a", no: "1", d1: "", d2: "" }, { id: "b", no: "2", d1: "", d2: "" }, { id: "c", no: "3", d1: "Ramesh", d2: "" },
+    { id: "d", no: "17", d1: "✓", d2: "" }, { id: "e", no: "", parameter: "Cleaning done by", d1: "", d2: "" },
+  ] as never[];
+  const of = (rs: Record<string, unknown>[], k = "d1") => rs.map((r) => r[k]);
+  const on = cleaningDayTicked("hr-daily-cleaning", d1, rows, "a", "✓");
+  assert.deepEqual(of(on), ["", "✓", "Ramesh", "✓", ""], "the clicked box is written by the page itself");
+  assert.deepEqual(of(on, "d2"), ["", "", "", "", ""], "the other days stay");
+  assert.deepEqual(of(cleaningDayTicked("hr-daily-cleaning", d1, on, "a", "")), ["", "", "Ramesh", "", ""]);
+  assert.equal(cleaningDayTicked("hr-daily-cleaning", d1, rows, "b", "✓"), rows, "another area ticks itself alone");
+  assert.equal(cleaningDayTicked("hr-monthly-cleaning", d1, rows, "a", "✓"), rows);
 });
 
 test("an open sheet's done words read as the tick; names and the signature lines stay", () => {

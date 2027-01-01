@@ -1,6 +1,6 @@
 import type { LogColumn, LogSheetRow } from "../types";
 
-// F/HR/15 AND F/HR/16: A TICK IN A DAY'S OR A MONTH'S BOX, AND THE DAYS THE SHEET'S MONTH HAS (REQUIREMENTS §378; the owner,
+// F/HR/15: A TICK IN A DAY'S BOX (F/HR/16's too until §484, which writes names), AND THE DAYS THE SHEET'S MONTH HAS (REQUIREMENTS §378; the owner,
 // 25-Nov-2026: "give tick mark and the days should come according to the month of the days like November has 30 days").
 //
 // * An area's box takes a tick, one click to put it and one to take it off (the column's tickOnLinesWith: the numbered area
@@ -14,6 +14,23 @@ export const TICK = "✓";
 /** A box of this line is a tick box: its column ticks, and the line is one of the paper's numbered area lines. */
 export const tickCell = (col: LogColumn, row: LogSheetRow | Record<string, unknown> | undefined): boolean =>
   !!col.tickOnLinesWith && !!row && String(row[col.tickOnLinesWith] ?? "").trim() !== "";
+
+/**
+ * F/HR/15: THE CANTEEN'S TICK IS THE DAY'S (the owner, 1-Jan-2027, REQUIREMENTS §484: "if user click on 1 row which is of canteen
+ * then all other cell in same date show fill automatically till 17"). Ticking area 1 ticks every area's box of that day that is
+ * empty; taking it off takes that day's ticks off. Any other area's box is its own, and a name written in one is never touched.
+ */
+export function cleaningDayTicked(documentId: string, col: LogColumn | undefined, rows: LogSheetRow[], rowId: string, value: unknown): LogSheetRow[] {
+  const clicked = rows.find((r) => r.id === rowId);
+  if (documentId !== "hr-daily-cleaning" || !col || !clicked || !tickCell(col, clicked) || String(clicked.no).trim() !== "1") return rows;
+  const on = value === TICK;
+  if (!on && String(value ?? "").trim() !== "") return rows;
+  return rows.map((r) => {
+    if (r.id === rowId || !tickCell(col, r)) return r;
+    const now = String(r[col.key] ?? "").trim();
+    return now === (on ? "" : TICK) ? { ...r, [col.key]: on ? TICK : "" } : r;
+  });
+}
 
 /** A word a person wrote for "done" in a day's box before the tick: read as the tick. */
 export const TICK_WORDS = /^(?:✓|✔|☑|√|✅|x|tick|ok|okay|done|yes|y|1|true)$/i;

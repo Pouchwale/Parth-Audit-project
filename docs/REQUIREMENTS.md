@@ -15616,3 +15616,11 @@ The owner, 1-Jan-2027: "in HR-17 also same four name is which i gave you that sa
 ## §483 F/HR/17: its own Checker names (1-Jan-2027)
 
 The owner, 1-Jan-2027: "Remove Akash Patel, Shashank Sheth from only HR-17 and add Roshni Senma, Harsh Parmar, Meet Patel from dropdown for checker box". F/HR/17's Checker box now offers Kapila Barad, Vinay Bhojak, Roshni Senma, Harsh Parmar and Meet Patel. The list is F/HR/17's own: F/SYS/06's auditors (§470) are as they were. Any other name can still be typed. Check: `tools/check481.py` (3).
+
+## §484 F/HR/15: the Canteen's tick fills the day; F/HR/16: names in place of ticks (1-Jan-2027)
+
+The owner, 1-Jan-2027: "in HR-15 if user click on 1 row which is of canteen then all other cell in same date show fill automatically till 17 Drinking Water area & Toilet area row ... in HR-16 remove tick mark and so user can add names".
+
+- F/HR/15: a click on row 1 (Canteen) ticks every empty area box of that day, rows 1 to 17. A second click takes that day's ticks off. Rows 2 to 17 still tick one by one, so an area that was not cleaned is cleared alone. A word written in a box is not touched, nor are "Cleaning done by" and "Cleaning verified by".
+- F/HR/16 (changes §378): a month's box is a written box again, for the name; a long name goes over two lines. A tick already on a sheet stays until a person types over it.
+- Code: `engine/cleaningMonth.ts` cleaningDayTicked, `hrLayouts.ts` nameEntry, `hrPapers357.ts`; checks: unit `cleaningTicks`.

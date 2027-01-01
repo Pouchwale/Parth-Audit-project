@@ -11,7 +11,7 @@ import { setShownPaperTable } from "../../data/seed/qcPaperTables";
 import { fhr15PaperFor } from "../../data/seed/hrPapers357";
 import { pageDesignFor } from "../../../../indexing/pageLayout";
 import { objectivesHalfOf, objectivesPaperFor, SYS_PAPERS_354 } from "../../data/seed/sysPapers354";
-import { daysOfSheet, TICK, tickCell } from "../../engine/cleaningMonth";
+import { cleaningDayTicked, daysOfSheet, TICK, tickCell } from "../../engine/cleaningMonth";
 import { unitized } from "../../engine/calibration";
 import { FiAlertTriangle, FiPlus, FiRotateCcw, FiTrash2, FiUpload } from "react-icons/fi";
 import type { DocumentDefinition, LogColumn, LogHeaderField, LogSheetData, LogSheetLayout, LogSheetRow, RecordInstance, ReferenceTable, SheetPhoto } from "../../types";
@@ -484,7 +484,8 @@ export function LogSheetRecordView({
       ...data,
       // A name typed in a sign box stays as typed through Submit and Verify (F/QC/11, 12, 17, §278).
       ...typedNameMark(doc.id, data, rowId, key, value),
-      rows: data.rows.map((r) => {
+      // (F/HR/15's Canteen ticks the whole day, §484)
+      rows: cleaningDayTicked(doc.id, layout.columns.find((c) => c.key === key), data.rows, rowId, value).map((r) => {
         if (r.id !== rowId) return r;
         // The person's name taken out of a line: what was fetched for them goes with it at once (REQUIREMENTS §268).
         const cleared = !String(value ?? "").trim() && hrNameLink?.where === "rows" && hrNameLink.nameField === key ? (withPersonNamed(hrNameLink, r, "", hrMasterRepository.all()) as LogSheetRow | null) : null;

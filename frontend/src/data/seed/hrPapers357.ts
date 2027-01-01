@@ -139,7 +139,8 @@ const D16 = { no: 6.5, area: 48.0, what: 20.5, by: 18.0, month: 14.6 };
 export const FHR16_WIDTH = D16.no + D16.area + D16.what + D16.by + 12 * D16.month;
 const FHR16_AREA_W = D16.area + D16.what + D16.by;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const monthCells = (ln: number): PaperCell[] => MONTHS.map((m): PaperCell => ({ w: D16.month, col: m.toLowerCase(), ln, a: "c", vm: true }));
+// (a name of two words stands on two lines, §484)
+const monthCells = (ln: number): PaperCell[] => MONTHS.map((m): PaperCell => ({ w: D16.month, col: m.toLowerCase(), ln, a: "c", vm: true, lines: true, lh: 3.1 }));
 const FHR16_AREAS = 18;
 
 const fhr16Head: PaperRow[] = [

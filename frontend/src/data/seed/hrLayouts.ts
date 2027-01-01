@@ -1000,6 +1000,9 @@ const CLEANING_NOTE =
  */
 const entry = (key: string, label: string, width: number): LogColumn => ({ key, label, type: "text", width, autoFill: { fresh: true }, tickOnLinesWith: "no" });
 
+/** F/HR/16's month's box: a name as typed, over two lines where it is long (the owner, 1-Jan-2027, §484: "remove tick mark and so user can add names"). */
+const nameEntry = (key: string, label: string, width: number): LogColumn => ({ key, label, type: "text", width, multiline: true, autoFill: { fresh: true } });
+
 const dailyCleaning: LogSheetLayout = {
   documentId: "hr-daily-cleaning",
   // A landscape page, as the original is (REQUIREMENTS §117): the print, the PDF, the Word and Excel files follow it.
@@ -1043,7 +1046,7 @@ const monthlyCleaning: LogSheetLayout = {
     fixedText("no", "#", 34),
     fixedText("parameter", "Area", 220),
     { key: "cleaning", label: "Cleaning", type: "text", fixed: true, width: 170, multiline: true },
-    ...["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((m) => entry(m.toLowerCase(), m, 80)),
+    ...["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((m) => nameEntry(m.toLowerCase(), m, 80)),
   ],
   rowMode: {
     kind: "fixedRows",

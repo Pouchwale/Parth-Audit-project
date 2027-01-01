@@ -338,9 +338,9 @@ function spacedWords(td: HTMLTableCellElement, said: Cell): Cell {
 
 /**
  * Papers whose letters Excel sets a little smaller than the print, where Excel's wider Calibri broke a word in a narrow column:
- * F/SYS/13's "Start Time", "Total time" and "F/SYS/13(00/01.12.2021)" (§403).
+ * F/SYS/13's "Start Time", "Total time" and "F/SYS/13(00/01.12.2021)" (§403); the names in F/HR/16's months (§484).
  */
-const EXCEL_LETTERS: Record<string, number> = { "sys-mock-recall": 0.88, "sys-document-change": 0.84 };
+const EXCEL_LETTERS: Record<string, number> = { "sys-mock-recall": 0.88, "hr-monthly-cleaning": 0.94, "sys-document-change": 0.84 };
 
 /**
  * The share of its printed height a row of such a paper takes in Word: each ruled line adds its own thickness there, and
@@ -648,7 +648,8 @@ export function paperDrawnBlocks(documentId: string, kind: "xlsx" | "docx", root
     // (Excel prints its columns a tenth narrower than they are set: F/PRD/21's are set wider, so its sheet fills the page, §415)
     // (F/SYS/03 too, and its rows a little lower, or its page 1 ran over onto a page of its own, §479)
     const note = documentId === "sys-document-change";
-    const wide = perPage || note ? 1.11 : 1;
+    // (F/HR/16 too: a name of two words keeps to its two lines, §484)
+    const wide = perPage || note || documentId === "hr-monthly-cleaning" ? 1.11 : 1;
     const widths = widthsMm.map((mm) => Math.max(0.5, Math.round((((mm * scale * wide * 96) / 25.4 - 5) / 7) * 100) / 100));
     const heights = heightsMm.map((h) => round(Math.min(409, h * scale * MM_PT * (note ? 0.97 : 1)), 0.25));
     return [{ kind: "sheet", name: sheetName, widths, heights, rowCount: heightsMm.length, cells, breaks: starts.slice(1), page, ...(form.flows || manyPages ? {} : { onePage: true }), ...(AS_PRINTED.has(documentId) ? { centred: true } : {}) }];

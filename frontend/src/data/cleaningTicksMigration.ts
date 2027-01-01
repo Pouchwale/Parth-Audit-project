@@ -5,13 +5,13 @@ import { mayWriteRecordsOf } from "../engine/departmentScope";
 import { getLogSheetLayout } from "./seed/logSheetLayouts";
 import { TICK, TICK_WORDS, tickCell } from "../engine/cleaningMonth";
 
-// F/HR/15 AND F/HR/16: AN AREA'S BOX IS A TICK (REQUIREMENTS §378). On the sheets still open, a word written for "done" in an
-// area's day or month box before the tick ("ok", "done", "yes", "x", a tick typed) reads as the tick, with a line in the sheet's
+// F/HR/15: AN AREA'S BOX IS A TICK (REQUIREMENTS §378; F/HR/16 writes names, §484). On the sheets still open, a word written for "done" in an
+// area's day box before the tick ("ok", "done", "yes", "x", a tick typed) reads as the tick, with a line in the sheet's
 // history. A name or anything else written stays as written; submitted and verified sheets are not touched. Run again it
 // changes nothing.
 
 export const CLEANING_TICK_NOTE = "An area's box is a tick now: what was written for done reads as the tick (REQUIREMENTS §378)";
-const DOCS = ["hr-daily-cleaning", "hr-monthly-cleaning"];
+const DOCS = ["hr-daily-cleaning"];
 const OPEN = ["Scheduled", "Due", "In Progress", "Rejected"];
 
 /** The sheet with its area boxes' "done" words as ticks; null where there is none. */
@@ -35,7 +35,7 @@ export function cleaningTicked(r: RecordInstance): LogSheetData | null {
   return changed ? { ...d, rows } : null;
 }
 
-/** Every open F/HR/15 and F/HR/16 sheet, once; returns how many changed. */
+/** Every open F/HR/15 sheet, once; returns how many changed. */
 export function cleaningBoxesTicked(): number {
   if (!DOCS.some((id) => mayWriteRecordsOf(id))) return 0;
   const updates: RecordInstance[] = [];
