@@ -89,19 +89,7 @@ test("F/QC/11 and F/QC/12 stand 10 mm clear of the A4 page's left and right edge
 });
 import { describe, it, expect } from "vitest";
 
-import { qcPeopleNames, qcNameLists, qcFirstNames, QC_PEOPLE_LIST, QC_FIRST_NAMES_LIST } from "../src/engine/calibrationSigner";
-
-test("§432 offers the Lab department and the quality sections, once each, in order", () => {
-  const names = qcPeopleNames([
-    { fullName: "Roshni Maheshbhai Senma", department: "Lab", subDepartment: "Quality Assurance" },
-    { fullName: "A QC Person", department: "Pouching", subDepartment: "Quality Control" },
-    { fullName: "A Printer", department: "Label", subDepartment: "Printing" },
-    { fullName: "Lab Quality One", department: "Label", subDepartment: "Lab Quality" },
-    { fullName: "A QC Person", department: "Pouching", subDepartment: "Quality Control" },
-    { fullName: "Label Man", department: "Label", subDepartment: "Supervision" },
-  ]);
-  assert.deepEqual(names, ["A QC Person", "Lab Quality One", "Roshni Maheshbhai Senma"]);
-});
+import { qcNameLists, qcFirstNames, QC_PEOPLE_LIST, QC_FIRST_NAMES_LIST } from "../src/engine/calibrationSigner";
 
 test("§432 lists the names on F/QC/11's Sign. line and F/QC/12's Tested By and Sign only", () => {
   assert.ok(Object.values(qcNameLists("qc-gsm-plate-calibration", { id: "r", parameter: "Sign." } as never, undefined)!).includes(QC_PEOPLE_LIST));

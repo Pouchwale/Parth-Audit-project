@@ -15599,3 +15599,13 @@ The owner, 30-Dec-2026: "SYS 06, 03 and 010 is interconnected, and 05 also inter
 - F/SYS/10 → F/SYS/03: "Document change needed: make F/SYS/03 from this NC" (screen only) makes the change request with Existing Document Change and Audit Observation ticked, the reason the NC (report no., date, department, clause, finding, corrective action) and the auditor as requester, and opens it; pressed again it opens the same one. The document to change is picked there (§479).
 - The chain runs when any of the four formats or its list is opened, and when a person leaves one. What it made is marked on the source out of sight, so a plan or report a person deletes is not made again. It starts with 2027 (the owner, 1-Jan-2027: "Live, from 2027 on"): 2024-2026 get no plans or reports from it.
 - Code: `engine/internalAuditChain.ts`; checks: unit `internalAuditChain480` (4), browser `tools/check480.py` (16).
+
+## §481 The QC documents' sign boxes offer four names, and the list is changed in the app (1-Jan-2027)
+
+The owner, 1-Jan-2027: "in whole qc module(Every document) in that sign there are too many name so you have to keep just 4 names which is Kapila Barad, Roshni Senma, Harsh Parmar, Meet Patel in all documents and make sure if user want to edit that dropdown like add new name or delete any name then he can do it."
+
+- Every sign and QC name box of every QC document (Inspected By, Approved By, Checked By, Verified by, Tested By, QA Sign, Inspector 1-6, F/QC/11's Sign. line, F/QC/42's CHECKED BY and VERIFIED BY lines) offers the same list: those four names. It replaces HR Master Data's QC people (§432) and the general staff list. F/QC/12's Tested By still shows first names only (§433), of the same people.
+- "Edit sign names" above a QC record that is open for writing adds a name or deletes one. The list is one for every QC document, every user and every computer.
+- It is only what is offered: names already on records stay as written, any other name can still be typed, and no box is filled by itself (§288).
+- An operator's box (Operator sign, Operator Name) is a production person's and keeps its own list.
+- Kept in the company item "referenceEdits" under "qc-sign-names", so the server needed no change. Code: `engine/qcSignNames.ts`, `components/records/QcSignNames.tsx`; checks: unit `qcSignNames481`.

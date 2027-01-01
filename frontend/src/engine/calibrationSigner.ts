@@ -1,6 +1,7 @@
 import type { LogSheetData, LogSheetRow, RecordInstance } from "../types";
 import { GSM_PLATES } from "../data/seed/qcCalibrationLayouts";
 import { RULER_300_ID, RULER_600_ID } from "../data/seed/qcRulerVerificationLayouts";
+import { isSignLine } from "./qcSignNames";
 import { NOMINAL_FILL_NOTE, SCALE_DAY_NOTE, SCALE_WEEKS_NOTE } from "./nominalFill";
 
 // THE SIGN BOXES OF F/QC/11, F/QC/12 AND F/QC/17 ARE THE PERSON'S (REQUIREMENTS §288; the owner, 22-Nov-2026: "in qc module make
@@ -24,17 +25,8 @@ export function signKeys(documentId: string | undefined, row: LogSheetRow): stri
   return [];
 }
 
-/**
- * THE QC PEOPLE'S NAMES (the owner, 5-Dec-2026, §432; asked): F/QC/11's Sign. line and F/QC/12's Tested By and Sign offer the
- * QC department's names from HR Master Data to pick from - its "Lab" department and every section named for quality, QC or
- * the lab - and any other name can still be typed. The boxes still start empty (§288).
- */
+/** The list the QC documents' sign boxes offer (engine/qcSignNames.ts, §481; HR Master Data's QC people until then, §432). The boxes still start empty (§288). */
 export const QC_PEOPLE_LIST = "qc-people";
-const QC_WORDS = /quality|\bqc\b|\blab\b/i;
-export function qcPeopleNames(people: readonly { fullName: string; department: string; subDepartment?: string }[]): string[] {
-  const names = people.filter((p) => p.fullName.trim() && (QC_WORDS.test(p.department) || QC_WORDS.test(p.subDepartment ?? ""))).map((p) => p.fullName.trim());
-  return [...new Set(names)].sort((a, b) => a.localeCompare(b));
-}
 
 /**
  * F/QC/12'S TESTED BY OFFERS FIRST NAMES ONLY (the owner, 7-Dec-2026, §433: "in qc12 ... tested by section the dropbox should
@@ -53,8 +45,8 @@ export function qcFirstNames(fullNames: readonly string[]): string[] {
 
 /** The name boxes of this line that offer the QC people's names (§432): by column key, for a cell's list. */
 export function qcNameLists(documentId: string | undefined, row: LogSheetRow, lists: Record<string, string> | undefined): Record<string, string> | undefined {
-  const keys = signKeys(documentId, row);
-  if (keys.length === 0 || documentId === RULER_600_ID || documentId === RULER_300_ID) return lists;
+  const keys = isSignLine(documentId, row) ? Object.keys(row).filter((k) => /^m\d\d$/.test(k)) : signKeys(documentId, row);
+  if (keys.length === 0) return lists;
   return { ...lists, ...Object.fromEntries(keys.map((k) => [k, documentId === SCALE && k === "testedBy" ? QC_FIRST_NAMES_LIST : QC_PEOPLE_LIST])) };
 }
 

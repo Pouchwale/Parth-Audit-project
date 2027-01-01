@@ -110,7 +110,9 @@ import { GSM_DOC, gsmLineInserted, gsmLinesInOrder, isGsmTestLine } from "../../
 import { followHeader } from "../../engine/headerFollowers";
 import { registerFills } from "../../engine/hrMasterRegisters";
 import { READINGS_TO_CONFIRM, nominalFillAdded, settleScaleLines } from "../../engine/nominalFill";
-import { QC_FIRST_NAMES_LIST, QC_PEOPLE_LIST, qcFirstNames, qcNameLists, qcPeopleNames, typedNameMark } from "../../engine/calibrationSigner";
+import { QC_PEOPLE_LIST, qcNameLists, typedNameMark } from "../../engine/calibrationSigner";
+import { QC_SIGN_LINES_ID, qcSignBoxes } from "../../engine/qcSignNames";
+import { QcPeopleList, QcSignNamesBar } from "./QcSignNames";
 import { useProgressiveCount } from "../../utils/useProgressive";
 import { SheetChart } from "../charts/SheetChart";
 import { BIND_APPEND_ATTR, BIND_SECOND_LINE_ATTR, BIND_TABLE_ATTR, bindColAttrs } from "../../engine/roundTrip/bindPath";
@@ -190,7 +192,14 @@ export function LogSheetRecordView({
   const { lang: chosenLang, version, currentUser } = useAppStore();
   // The customer boxes offer the GP3 portal's names (engine/customerNameDocs.ts).
   const customerLists = React.useMemo(() => customerNameLists(doc.id), [doc.id]);
-  const lists = React.useMemo(() => (customerLists ? { ...customerLists, ...pageLists } : pageLists), [customerLists, pageLists]);
+  // A QC document's sign and name boxes offer the QC list (§481, engine/qcSignNames.ts).
+  const qcBoxes = React.useMemo(() => qcSignBoxes(doc.id, getLogSheetLayoutForRecord(doc.id, record)), [doc.id, record.id, version]);
+  const qcSigns = qcBoxes.length > 0 || doc.id === QC_SIGN_LINES_ID || doc.id === "qc-gsm-plate-calibration";
+  const lists = React.useMemo(
+    () => (customerLists || qcBoxes.length > 0 ? { ...customerLists, ...Object.fromEntries(qcBoxes.map((k) => [k, QC_PEOPLE_LIST])), ...pageLists } : pageLists),
+    [customerLists, qcBoxes, pageLists]
+  );
+  const qcNamesBar = editable && qcSigns && !asPlainTwin ? <QcSignNamesBar /> : null;
   const customerNames = editable && customerLists && !asPlainTwin ? <CustomerNameList /> : null;
   const lang = sheetLanguage(doc.id, chosenLang);
   // The layout THIS RECORD was filled on: the format as it stands, or — for a
@@ -1118,7 +1127,7 @@ export function LogSheetRecordView({
             editable={editable && writable(col)}
             onChange={(v) => onCell(row.id, key, v)}
             employees={employeeNames}
-            list={personCol ? "hr-master-people" : machineCol ? "equipment-machines" : supplierCol ? SUPPLIER_NAMES_LIST : (lists?.[key] ?? c.list)}
+            list={personCol ? "hr-master-people" : machineCol ? "equipment-machines" : supplierCol ? SUPPLIER_NAMES_LIST : (qcNameLists(doc.id, row, lists)?.[key] ?? c.list)}
             onBlur={personCol ? (v) => onPersonBlur(row.id, v) : machineCol ? (v) => onMachineBlur(row.id, v) : supplierCol ? (v) => onSupplierBlur(row.id, v) : trainerCol ? (v) => onTrainerLeft(row.id, v) : undefined}
           />
         </div>
@@ -1279,6 +1288,7 @@ export function LogSheetRecordView({
             </div>
           </div>
         )}
+        {qcNamesBar}
         {doc.id === DOCUMENT_CHANGE_ID && editable && <DocumentChangeFill key={`change-${record.id}`} layout={layout} data={data} onChange={save} />}
         {doc.id === AUDIT_NC_ID && !record.isDemo && <NcDocumentChangeButton recordId={record.id} />}
         {doc.id === DOCUMENT_CHANGE_ID && editable && <ControlledDocumentsList />}
@@ -1496,6 +1506,7 @@ export function LogSheetRecordView({
               : undefined
       }
     >
+      {qcNamesBar}
       {/* DCRS's own word on keeping the sheet (REQUIREMENTS §183): on the screen only, never on the paper or in a download. */}
       {(layout.screenNotes?.length ?? 0) > 0 && (
         <div className="no-print text-xs text-muted mb-2" data-section="screen-notes">
@@ -3172,7 +3183,7 @@ function HeaderFieldInput({
   // A Gujarati paper's label is read by its English (F/QC/13's "ઓપરેટર", "QA પર્સન", REQUIREMENTS §111).
   const readLabel = `${issuedLabel} ${documentTextIn(issuedLabel, "en")}`;
   const isName =
-    /operator|name|inspected|person|\bsign/i.test(readLabel) && field.type === "text" && !/job name|customer name|machine|equipment|equipoment/i.test(readLabel);
+    /operator|name|inspected|person|\bsign/i.test(readLabel) && field.type === "text" && !/job name|customer name|product name|reason|machine|equipment|equipoment/i.test(readLabel);
   // Where the box's value lives in the record — header and footer boxes alike
   // live in data.header — for an edited Excel file read back (REQUIREMENTS §81).
   // A box the sheet works out is not bound.
@@ -3356,27 +3367,6 @@ function withOrdinals(text: string): React.ReactNode {
 
 /** A line of a printed cell that the paper sets in bold: capitals ending in a colon ("PVC BLOWN:", "PET:"). */
 const PAPER_HEADING_LINE = /^[A-Z][A-Z .&/+-]*:$/;
-
-/** The QC department's names from HR Master Data, for F/QC/11's and F/QC/12's name boxes (§432). */
-function QcPeopleList() {
-  const names = React.useMemo(() => qcPeopleNames(hrMasterRepository.all()), []);
-  const firsts = React.useMemo(() => qcFirstNames(names), [names]);
-  return (
-    <>
-      <datalist id={QC_PEOPLE_LIST}>
-        {names.map((n) => (
-          <option key={n} value={n} />
-        ))}
-      </datalist>
-      {/* F/QC/12's Tested By: first names only (§433) */}
-      <datalist id={QC_FIRST_NAMES_LIST}>
-        {firsts.map((n) => (
-          <option key={n} value={n} />
-        ))}
-      </datalist>
-    </>
-  );
-}
 
 function CellInput({
   col,
