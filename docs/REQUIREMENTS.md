@@ -15713,3 +15713,11 @@ The owner, 1-Jan-2027, with pictures of both files opened: "in HR-17 the word an
 - Now both files are the three printed pages: the header box on one line a cell, the instructions, the table of the ten check points, the days and the Summary of Actions, in the print's face and sizes, each page filled to its foot. A closed day is H O L I D A Y and its reason across the ten boxes. A long reason or a long action takes its room from the other lines of its page.
 - The cells an edited file is read back from are the same as before. A single day's record downloads as its form, as before.
 - Code: `utils/dailyPestRegister.ts`, `utils/paperSheets.ts` (`paperAsSheet` `wide`; the Word tables set in to the margin); checks: unit `dailyPestRegister`, and January, February and a full month opened in real Word and Excel (3 pages each).
+
+## §493 F/HR/18: the Excel file on its two pages (1-Jan-2027)
+
+The owner, 1-Jan-2027: "Yes, fix HR-18" (found while F/HR/17's files were put right, §492).
+
+- What was wrong: Excel's page has less room than Word's, page 1's rows were 4 pt too tall for it, and PC-08's second line went onto a page of its own: three pages for two. The tables' edges did not meet, which left sliver columns and a narrow print.
+- Now the Excel prints on two pages, across the whole page, every table starting at the margin. In both files the PC's number stands in the middle of its two lines and the flies' count in the middle of its column, as the print has had them since §201. Word's page is otherwise as before.
+- Code: `utils/paperSheets.ts` (`flyCatcherWord` `excel`); check: unit `hr18Excel`.

@@ -188,8 +188,8 @@ export function paperSheetBlocks(documentId: string, blocks: ExportBlock[]): Exp
     if (documentId === "hr-monthly-cleaning") return monthlyCleaningSheet(blocks);
     // F/HR/18 as Excel: the same page its Word download draws (flyCatcherWord), laid on a sheet.
     if (documentId === "fly-catcher") {
-      const page = flyCatcherWord(blocks);
-      return page ? [paperAsSheet(page, "F-HR-18")] : null;
+      const page = flyCatcherWord(blocks, true);
+      return page ? [{ ...paperAsSheet(page, "F-HR-18", "portrait", 1.17), centred: true }] : null;
     }
     // F/QC/11 and F/QC/12 as Excel: the page as the preview draws it (utils/calibrationExcel.ts).
     if (documentId === GSM_PLATE) {
@@ -243,7 +243,11 @@ const pc = (cell: Cell | undefined, size: number, bold: boolean, align: PaperCel
   ...more,
 });
 
-function flyCatcherWord(blocks: ExportBlock[]): ExportBlock[] | null {
+/**
+ * `excel`: the same page for an Excel sheet (§493). Its margins leave less height than Word's, so the units' lines are a little
+ * lower, and every table begins at the margin with its edges on the grid's own, so no sliver columns stand between them.
+ */
+function flyCatcherWord(blocks: ExportBlock[], excel = false): ExportBlock[] | null {
   type Page = { company: string; title: string; band: Cell[]; month?: Cell; legend?: Cell[][]; grid?: Cell[][] };
   const pages: Page[] = [];
   let lastTexts: string[] = [];
@@ -273,8 +277,8 @@ function flyCatcherWord(blocks: ExportBlock[]): ExportBlock[] | null {
   // EVERY PAGE WHOLE ON ITS A4 (the owner, 31-Oct-2026: a unit's second line ran onto a page of its own before page 2):
   // what a page holds above its units, from the heights below; Word's cell edges add a little to every row (SAFETY). The
   // units' lines are drawn at the paper's 28.9 pt where they fit, else a little lower, every page alike.
-  const PAGE_BODY = 841.9 - 18 - 18;
-  const SAFETY = 30;
+  const PAGE_BODY = 841.9 - (excel ? 72 : 36);
+  const SAFETY = excel ? 12 : 30;
   const unitHeight = Math.min(
     28.9,
     ...pages.map((page, pi) => {
@@ -288,7 +292,7 @@ function flyCatcherWord(blocks: ExportBlock[]): ExportBlock[] | null {
     // The band: the company's name, the title, then the four cells (label and value to a cell, as the paper writes them).
     const cells4: Cell[] = [];
     for (let i = 0; i + 1 < page.band.length; i += 2) cells4.push({ text: `${text(page.band[i])} ${text(page.band[i + 1])}`.trim() });
-    const w4 = [160, 121, 126, 131];
+    const w4 = excel ? [135.6, 161.5, 126.9, 111.6] : [160, 121, 126, 131];
     out.push({
       kind: "paper",
       widths: w4,
@@ -307,15 +311,15 @@ function flyCatcherWord(blocks: ExportBlock[]): ExportBlock[] | null {
     const month: Cell = page.month ?? { text: "" };
     out.push({
       kind: "paper",
-      widths: [532.1],
-      indent: 9.6,
+      widths: [excel ? 535.6 : 532.1],
+      indent: excel ? 0 : 9.6,
       spaceAfter: 0,
       rows: [{ height: 17.2, cells: [pc({ ...month, text: `Month & Year  ${month.text}`.trimEnd(), parts: month.parts ? [{ text: "Month & Year  " }, ...month.parts] : undefined }, 22, true, "left", "center", E(HAIR, HAIR, HAIR, HAIR))] }],
     });
     out.push({
       kind: "paper",
-      widths: [78, 188, 133.1, 133],
-      indent: 9.6,
+      widths: excel ? [63.7, 233.4, 88.9, 149.6] : [78, 188, 133.1, 133],
+      indent: excel ? 0 : 9.6,
       spaceAfter: 14.3,
       rows: (page.legend ?? []).map((r) => ({ height: 16.7, cells: [0, 1, 2, 3].map((i) => pc(r[i], 20, false, "left", "center", E(HAIR, HAIR, HAIR, HAIR))) })),
     });
@@ -325,7 +329,7 @@ function flyCatcherWord(blocks: ExportBlock[]): ExportBlock[] | null {
     out.push({
       kind: "paper",
       widths,
-      indent: 7.9,
+      indent: excel ? 0 : 7.9,
       spaceAfter: pi === 0 && grid.length > 13 ? 26.6 : 12.8,
       rows: [{ height: 41.1, cells: grid[0].map((c) => pc(c, 20, true, "left", "top", E(HAIR, HAIR, HAIR, HAIR))) }],
     });
@@ -333,7 +337,7 @@ function flyCatcherWord(blocks: ExportBlock[]): ExportBlock[] | null {
     out.push({
       kind: "paper",
       widths,
-      indent: 7.9,
+      indent: excel ? 0 : 7.9,
       spaceAfter: 1,
       rows: units.map((r, ri) => ({
         height: unitHeight,
@@ -344,7 +348,8 @@ function flyCatcherWord(blocks: ExportBlock[]): ExportBlock[] | null {
           const merged = i === 0 || i === 6;
           const starts = merged && text(r[0]) !== "";
           const continues = merged && text(r[0]) === "";
-          return pc(c, 20, i === 0, "left", i === 6 ? "center" : "top", E(HAIR, HAIR, HAIR, HAIR), starts ? { vMerge: "restart" as const } : continues ? { vMerge: "continue" as const } : {});
+          // (the PC's number in the middle of its two lines, its count in the middle of its column, as printed: §201)
+          return pc(c, 20, i === 0, i === 0 || i === 2 ? "center" : "left", merged ? "center" : "top", E(HAIR, HAIR, HAIR, HAIR), starts ? { vMerge: "restart" as const } : continues ? { vMerge: "continue" as const } : {});
         }),
       })),
     });

@@ -52,3 +52,17 @@ test("the Excel sheet is the Word page: the header band, Month & Year, the legen
   const page2 = find("GUJARAT PRINT PACK PUBLICATIONS PVT LTD")[1].row;
   assert.equal(s.breaks![0], page2, "page 2 starts at its header");
 });
+
+test("each Excel page fits its A4 sheet, its columns without slivers, the PC's number in the middle of its lines (§493)", () => {
+  // The plant's own pages: the legend's seven lines, PC-01 to PC-08 and PC-09 to PC-13.
+  const legend = (b: ExportBlock): ExportBlock => (b.kind === "table" && !b.band && !b.headerRows ? { ...b, rows: Array.from({ length: 7 }, () => ["PC-01", "Near Wash room (GF)", "PC-05", "Pouching area (GF)"].map(t)) } : b);
+  const s = paperSheetBlocks("fly-catcher", [...page([1, 2, 3, 4, 5, 6, 7, 8], 1), ...page([9, 10, 11, 12, 13], 2)].map(legend))![0] as Extract<ExportBlock, { kind: "sheet" }>;
+  const tall = (from: number, to: number) => s.heights.slice(from, to).reduce<number>((a, h) => a + (h ?? 0), 0);
+  // (Excel's page: A4 less half an inch above and below, 769.9 pt)
+  assert.ok(tall(0, s.breaks![0]) <= 765, `page 1 is ${tall(0, s.breaks![0])} pt`);
+  assert.ok(tall(s.breaks![0], s.rowCount) <= 765);
+  assert.equal(s.widths.length, 8);
+  assert.ok(Math.min(...s.widths) > 4);
+  const pc1 = s.cells.find((c) => c.text === "PC-01" && c.rowSpan === 2)!;
+  assert.deepEqual([pc1.style.align, pc1.style.valign], ["center", "center"]);
+});
