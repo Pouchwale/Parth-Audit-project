@@ -3,7 +3,7 @@
 // each printed page starting a new page.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { paperSheetBlocks } from "../src/utils/paperSheets";
+import { paperSheetBlocks, paperWordBlocks } from "../src/utils/paperSheets";
 import { documentFileKind, documentFileKinds, type Cell, type ExportBlock } from "../src/utils/documentExport";
 import { documentRepository, ensureSeeded } from "../src/data/repositories/documentRepository";
 
@@ -65,4 +65,18 @@ test("each Excel page fits its A4 sheet, its columns without slivers, the PC's n
   assert.ok(Math.min(...s.widths) > 4);
   const pc1 = s.cells.find((c) => c.text === "PC-01" && c.rowSpan === 2)!;
   assert.deepEqual([pc1.style.align, pc1.style.valign], ["center", "center"]);
+});
+
+test("every column in the middle of its box in both files, every box on one left and one right edge (§494)", () => {
+  const word = paperWordBlocks("fly-catcher", blocks) as Extract<ExportBlock, { kind: "paper" }>[];
+  assert.ok(word.length >= 10);
+  for (const b of word) {
+    assert.equal(b.indent ?? 0, 0, "no box stands in from the header box");
+    assert.ok(Math.abs(b.widths.reduce((a, w) => a + w, 0) - 538) < 0.05, b.widths.join(" + "));
+    for (const r of b.rows) for (const c of r.cells) if (!c.text.startsWith("Month & Year")) assert.deepEqual([c.align, c.valign], ["center", "center"], c.text);
+  }
+  const s = paperSheetBlocks("fly-catcher", blocks)![0] as Extract<ExportBlock, { kind: "sheet" }>;
+  for (const c of s.cells) if (!c.text.startsWith("Month & Year")) assert.deepEqual([c.style.align, c.style.valign], ["center", "center"], c.text);
+  const right = Math.max(...s.cells.map((c) => c.col + (c.colSpan ?? 1)));
+  for (const c of s.cells.filter((x) => /^(GUJARAT|Month & Year)/.test(x.text))) assert.deepEqual([c.col, c.col + (c.colSpan ?? 1)], [0, right], c.text);
 });

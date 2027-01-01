@@ -293,6 +293,16 @@ function flyCatcherWord(blocks: ExportBlock[], excel = false): ExportBlock[] | n
     const cells4: Cell[] = [];
     for (let i = 0; i + 1 < page.band.length; i += 2) cells4.push({ text: `${text(page.band[i])} ${text(page.band[i + 1])}`.trim() });
     const w4 = excel ? [135.6, 161.5, 126.9, 111.6] : [160, 121, 126, 131];
+    // ONE PAIR OF EDGES, EVERY COLUMN IN THE MIDDLE (the owner, 1-Jan-2027, REQUIREMENTS §494: "make it every align like date and other
+    // column in center aligned"): Word's boxes stood 7.9 and 9.6 pt in from the header box; now each runs its width, 538 pt, the
+    // columns in the paper's proportions.
+    const FULL = 538;
+    const across = (ws: number[]): number[] => {
+      const k = FULL / ws.reduce((a, b) => a + b, 0);
+      const out = ws.map((w) => Math.round(w * k * 10) / 10);
+      out[out.length - 1] = Math.round((FULL - out.slice(0, -1).reduce((a, b) => a + b, 0)) * 10) / 10;
+      return out;
+    };
     out.push({
       kind: "paper",
       widths: w4,
@@ -311,33 +321,30 @@ function flyCatcherWord(blocks: ExportBlock[], excel = false): ExportBlock[] | n
     const month: Cell = page.month ?? { text: "" };
     out.push({
       kind: "paper",
-      widths: [excel ? 535.6 : 532.1],
-      indent: excel ? 0 : 9.6,
+      widths: [excel ? 535.6 : FULL],
       spaceAfter: 0,
       rows: [{ height: 17.2, cells: [pc({ ...month, text: `Month & Year  ${month.text}`.trimEnd(), parts: month.parts ? [{ text: "Month & Year  " }, ...month.parts] : undefined }, 22, true, "left", "center", E(HAIR, HAIR, HAIR, HAIR))] }],
     });
     out.push({
       kind: "paper",
-      widths: excel ? [63.7, 233.4, 88.9, 149.6] : [78, 188, 133.1, 133],
-      indent: excel ? 0 : 9.6,
+      widths: excel ? [63.7, 233.4, 88.9, 149.6] : across([78, 188, 133.1, 133]),
       spaceAfter: 14.3,
-      rows: (page.legend ?? []).map((r) => ({ height: 16.7, cells: [0, 1, 2, 3].map((i) => pc(r[i], 20, false, "left", "center", E(HAIR, HAIR, HAIR, HAIR))) })),
+      rows: (page.legend ?? []).map((r) => ({ height: 16.7, cells: [0, 1, 2, 3].map((i) => pc(r[i], 20, false, "center", "center", E(HAIR, HAIR, HAIR, HAIR))) })),
     });
     // The heading box, then the units: PC ID NO. merged down each unit's lines.
     const grid = page.grid ?? [];
-    const widths = [63.7, 71.9, 73.6, 87.9, 88.9, 75.9, 73.7];
+    const drawn = [63.7, 71.9, 73.6, 87.9, 88.9, 75.9, 73.7];
+    const widths = excel ? drawn : across(drawn);
     out.push({
       kind: "paper",
       widths,
-      indent: excel ? 0 : 7.9,
       spaceAfter: pi === 0 && grid.length > 13 ? 26.6 : 12.8,
-      rows: [{ height: 41.1, cells: grid[0].map((c) => pc(c, 20, true, "left", "top", E(HAIR, HAIR, HAIR, HAIR))) }],
+      rows: [{ height: 41.1, cells: grid[0].map((c) => pc(c, 20, true, "center", "center", E(HAIR, HAIR, HAIR, HAIR))) }],
     });
     const units = grid.slice(1).filter((r) => r.some((c) => text(c) !== "") || true);
     out.push({
       kind: "paper",
       widths,
-      indent: excel ? 0 : 7.9,
       spaceAfter: 1,
       rows: units.map((r, ri) => ({
         height: unitHeight,
@@ -348,8 +355,8 @@ function flyCatcherWord(blocks: ExportBlock[], excel = false): ExportBlock[] | n
           const merged = i === 0 || i === 6;
           const starts = merged && text(r[0]) !== "";
           const continues = merged && text(r[0]) === "";
-          // (the PC's number in the middle of its two lines, its count in the middle of its column, as printed: §201)
-          return pc(c, 20, i === 0, i === 0 || i === 2 ? "center" : "left", merged ? "center" : "top", E(HAIR, HAIR, HAIR, HAIR), starts ? { vMerge: "restart" as const } : continues ? { vMerge: "continue" as const } : {});
+          // (every value in the middle of its box, the PC's number and VERIFIED BY in the middle of the unit's two lines, §494)
+          return pc(c, 20, i === 0, "center", "center", E(HAIR, HAIR, HAIR, HAIR), starts ? { vMerge: "restart" as const } : continues ? { vMerge: "continue" as const } : {});
         }),
       })),
     });

@@ -15721,3 +15721,15 @@ The owner, 1-Jan-2027: "Yes, fix HR-18" (found while F/HR/17's files were put ri
 - What was wrong: Excel's page has less room than Word's, page 1's rows were 4 pt too tall for it, and PC-08's second line went onto a page of its own: three pages for two. The tables' edges did not meet, which left sliver columns and a narrow print.
 - Now the Excel prints on two pages, across the whole page, every table starting at the margin. In both files the PC's number stands in the middle of its two lines and the flies' count in the middle of its column, as the print has had them since §201. Word's page is otherwise as before.
 - Code: `utils/paperSheets.ts` (`flyCatcherWord` `excel`); check: unit `hr18Excel`.
+
+## §494 F/HR/18's Word and Excel: every column in the middle, every box on one pair of edges (1-Jan-2027)
+
+The owner, 1-Jan-2027, with the download open in Word: "work on HR-18 in which when i was downloading excel and word ... make it every
+align like date and other column in center aligned so it look perfect".
+
+- In both files every column stands in the middle of its box, across and down: the dates, the counts, the names, the headings and the
+  legend, as §493 had done for the PC's number and its count. Only the Month & Year line stays at the left.
+- In Word the Month & Year box, the legend, the headings and the units run the header box's width; they stood 7.9 and 9.6 pt in from
+  it. The Excel's layout is §493's.
+- Code: `utils/paperSheets.ts` (`flyCatcherWord`). Checks: unit `hr18Excel`; January's files made into PDF by real Word and Excel, two
+  pages each.
