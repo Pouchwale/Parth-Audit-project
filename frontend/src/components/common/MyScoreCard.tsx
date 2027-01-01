@@ -18,24 +18,24 @@
 // COST (REQUIREMENTS §65): the list is asked for once; the period's records are
 // scored after the dashboard has drawn (a timeout), and again only when the
 // records or the period change.
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { FiAward } from "react-icons/fi";
 import { ApiError, usersApi, type DirectoryPerson } from "../../api/client";
-import { PERIODS, documentGroups, formatMinus, type PeriodKey, type PersonScore, type Scorecards } from "../../engine/performance";
+import { documentGroups, formatMinus, type PersonScore, type Scorecards } from "../../engine/performance";
+import { coversMonth, filterRange, monthsShown, thisMonthFilter, type ScoreFilter } from "../../engine/scoreFilter";
 import { useAppStore } from "../../store/AppStore";
 import { useAuth } from "../../store/AuthContext";
-import { formatDisplayDate, todayISO } from "../../utils/date";
+import { todayISO } from "../../utils/date";
 import { PersonDocumentsDialog } from "./PersonDocumentsDialog";
-import { periodScorecards } from "./TeamScoreCard";
-
-const isPeriodKey = (v: string): v is PeriodKey => PERIODS.some((p) => p.key === v);
+import { ScoreFilterBar, ScoreMonths } from "./ScoreFilterBar";
+import { monthScorecards, periodScorecards, scoreYears } from "./TeamScoreCard";
 
 export function MyScoreCard() {
   const { mode, version } = useAppStore();
   const { user } = useAuth();
   const isDemo = mode === "demo";
   const today = todayISO();
-  const [periodKey, setPeriodKey] = useState<PeriodKey>("this-month");
+  const [filter, setFilter] = useState<ScoreFilter>(() => thisMonthFilter(today));
   const [people, setPeople] = useState<DirectoryPerson[] | null>(null);
   const [why, setWhy] = useState<string | null>(null);
   const [cards, setCards] = useState<Scorecards | null>(null);
@@ -57,40 +57,50 @@ export function MyScoreCard() {
     };
   }, []);
 
+  // The person themself is on the list; added in the odd case they are not.
+  const list = useMemo(
+    () => (!people || !user ? null : people.some((p) => p.id === user.id) ? people : [...people, { id: user.id, name: user.name, role: user.role, departments: user.departments, email: user.email }]),
+    [people, user]
+  );
   useEffect(() => {
-    if (!people || !user) return;
-    // The person themself is on the list; added in the odd case they are not.
-    const list = people.some((p) => p.id === user.id) ? people : [...people, { id: user.id, name: user.name, role: user.role, departments: user.departments, email: user.email }];
-    const id = window.setTimeout(() => setCards(periodScorecards(list, periodKey, today, isDemo)), 0);
+    if (!list) return;
+    const id = window.setTimeout(() => setCards(periodScorecards(list, filterRange(filter), today, isDemo)), 0);
     return () => window.clearTimeout(id);
-  }, [people, user, periodKey, today, isDemo, version]);
+  }, [list, filter, today, isDemo, version]);
+
+  // THE TWELVE MONTHS (§486): worked out after the score itself, and again only when the records or the twelve change.
+  const months = useMemo(() => monthsShown(filter, today), [filter, today]);
+  const monthsKey = `${months[0].year}-${months[0].month}`;
+  const [monthCards, setMonthCards] = useState<{ key: string; cards: Scorecards[] } | null>(null);
+  useEffect(() => {
+    if (!list) return;
+    const id = window.setTimeout(() => setMonthCards({ key: monthsKey, cards: monthScorecards(list, months, today, isDemo) }), 30);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [list, monthsKey, today, isDemo, version]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const years = useMemo(() => scoreYears(isDemo, today), [isDemo, today, version]);
 
   if (!user || user.role === "admin") return null;
   const me: PersonScore | undefined = cards?.byPerson.find((p) => p.person.id === user.id);
   const groups = me ? documentGroups(me.documents) : null;
-  const range = cards ? `${formatDisplayDate(cards.period.from)} to ${formatDisplayDate(cards.period.to)}` : "";
+  const range = filterRange(filter).label;
+  const monthFigures =
+    monthCards?.key === monthsKey
+      ? monthCards.cards.map((c) => {
+          const mine = c.byPerson.find((p) => p.person.id === user.id);
+          return mine ? { due: mine.due, done: mine.due - mine.overdue, minus: mine.minus } : null;
+        })
+      : null;
 
   return (
-    <section className="card mb-4 my-score no-print" data-section="my-score" data-period={periodKey} aria-labelledby="my-score-title">
+    <section className="card mb-4 my-score no-print" data-section="my-score" data-period={filter.kind} aria-labelledby="my-score-title">
       <div className="card-pad">
         <div className="team-minus-head">
           <h2 id="my-score-title" className="text-lg">
             <FiAward size={18} aria-hidden="true" /> My score
           </h2>
-          <select
-            className="input input-sm"
-            style={{ width: 170 }}
-            value={periodKey}
-            onChange={(e) => isPeriodKey(e.target.value) && setPeriodKey(e.target.value)}
-            data-field="my-score-period"
-            aria-label="Period"
-          >
-            {PERIODS.map((p) => (
-              <option key={p.key} value={p.key}>
-                {p.label}
-              </option>
-            ))}
-          </select>
+          <ScoreFilterBar value={filter} onChange={setFilter} years={years} today={today} />
         </div>
         {why !== null ? (
           <p className="text-sm mt-3" data-state="my-score-unreadable">
@@ -117,7 +127,7 @@ export function MyScoreCard() {
                       {me.onTime + me.late} of {me.due} records filled{me.overdue > 0 && <strong className="text-danger"> · {me.overdue} not filled</strong>}
                     </>
                   ) : (
-                    "Nothing fell due yet in this period"
+                    me.pending > 0 ? `${me.pending} still to fill, none of them late` : "No record fell due"
                   )}
                 </span>
                 <span className="text-xs text-muted notranslate" translate="no">
@@ -125,6 +135,13 @@ export function MyScoreCard() {
                 </span>
               </span>
             </button>
+            {me.due > 0 && (
+              <span className="team-minus-bar my-score-bar" aria-hidden="true">
+                <span style={{ width: `${Math.floor(((me.due - me.overdue) / me.due) * 100)}%` }} />
+              </span>
+            )}
+            <h3 className="my-score-months-title">Every month</h3>
+            <ScoreMonths months={months} figures={monthFigures} chosen={(m) => coversMonth(filter, m)} today={today} onPick={(i) => setFilter({ kind: "month", ...months[i] })} />
             <div className="pdoc-tiles mt-3">
               <button type="button" className="pdoc-tile" data-tile="not-filled" onClick={() => setOpen(true)}>
                 <span className="pdoc-tile-value">{groups.notFilled.length}</span>

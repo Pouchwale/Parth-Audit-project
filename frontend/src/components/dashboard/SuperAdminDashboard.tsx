@@ -7,7 +7,7 @@
 // So the super admin's dashboard shows no record to fill, no "due today" list,
 // no personal day card, no briefing and no modules card. It shows four things:
 //   1. three counts: filled today, waiting for verification, overdue this month;
-//   2. every person's score (the TeamScoreCard of §92, unchanged);
+//   2. every person's score (the TeamScoreCard of §92, with the day/month/year filter and the twelve months of §486);
 //   3. the latest documents people have filled (newest first), each opening the record;
 //   4. the latest activity from the Activity Log (newest first).
 // Every other account keeps its own dashboard (pages/DashboardPage.tsx).
@@ -99,11 +99,10 @@ export function SuperAdminDashboard() {
         <Count id="overdue" icon={FiAlertTriangle} value={overdue} label="Overdue this month" tone="var(--color-danger)" onClick={() => navigate("/performance")} />
       </div>
 
-      <div className="sa-grid">
-        <div className="sa-col">
-          <TeamScoreCard />
-        </div>
+      {/* The whole width (§486): every person's twelve months are beside their score. */}
+      <TeamScoreCard />
 
+      <div className="sa-grid">
         <div className="sa-col">
           <section className="card mb-4" data-section="filled-documents">
             <div className="card-header">
@@ -135,7 +134,9 @@ export function SuperAdminDashboard() {
               </ul>
             )}
           </section>
+        </div>
 
+        <div className="sa-col">
           <section className="card mb-4" data-section="activity">
             <div className="card-header">
               <h2 className="text-lg">Activity</h2>

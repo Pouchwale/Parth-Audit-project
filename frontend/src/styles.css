@@ -3103,15 +3103,16 @@ html.assistant-docked .app-main { margin-right: var(--assistant-dock-width); }
    one row each, the share done as a bar beside the counts, so -20% is never read as 20% done. Stacked on a phone. */
 .team-minus-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
 .team-minus-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
-.team-minus-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who figure" "bar bar" "done done"; align-items: baseline; gap: 2px 12px; padding: 8px 10px; border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--surface); }
+.team-minus-item { display: grid; gap: 4px; padding: 4px; border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--surface); }
+.team-minus-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who figure" "bar bar" "done done"; align-items: baseline; gap: 2px 12px; width: 100%; padding: 4px 6px; border: 1px solid transparent; border-radius: var(--radius-sm); background: none; font: inherit; color: inherit; text-align: left; }
 .team-minus-plant { background: var(--neutral-soft); }
 .team-minus-who { grid-area: who; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; overflow-wrap: anywhere; color: var(--ink); }
 .team-minus-depts { font-size: 12px; color: var(--ink-2); }
 .team-minus-figure { grid-area: figure; font-size: 20px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .team-minus-row[data-tone="minus"] .team-minus-figure { color: var(--danger); }
 .team-minus-row[data-tone="zero"] .team-minus-figure { color: var(--success); }
-.team-minus-bar { grid-area: bar; display: block; height: 4px; margin-top: 4px; border-radius: 999px; background: var(--danger-soft); overflow: hidden; }
-.team-minus-bar > span { display: block; height: 100%; background: var(--success); }
+.team-minus-bar { grid-area: bar; display: block; height: 8px; margin-top: 4px; border-radius: 999px; background: var(--danger-soft); overflow: hidden; }
+.team-minus-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--success); }
 .team-minus-done { grid-area: done; font-size: 12px; color: var(--ink-2); }
 @media (min-width: 720px) { .team-minus-row { grid-template-columns: minmax(0, 1.4fr) minmax(80px, 1fr) auto 64px; grid-template-areas: "who bar done figure"; align-items: center; } .team-minus-bar { margin-top: 0; } .team-minus-figure { text-align: right; } }
 .score-minus-label strong { color: var(--ink); }
@@ -4967,7 +4968,6 @@ html.print-measure .paper-sheet table.log-sheet td[data-one-line] .print-box-tex
 .sa-count-label { grid-area: label; font-size: 13px; color: var(--ink-2); }
 .sa-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .sa-col { min-width: 0; }
-.sa-dash .team-minus-list { max-height: 560px; overflow-y: auto; padding-right: 4px; }
 .sa-list { list-style: none; margin: 0; padding: 0 8px 8px; }
 .sa-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 9px 8px; border: 0; border-bottom: 1px solid var(--hairline); background: none; text-align: left; font: inherit; color: var(--ink); }
 .sa-list li:last-child .sa-row, .sa-list li.sa-row:last-child { border-bottom: 0; }
@@ -5030,6 +5030,38 @@ button.pdoc-tile { cursor: pointer; }
   .pdoc-tiles { grid-template-columns: 1fr; }
   .pdoc-row { flex-direction: column; align-items: stretch; }
   .pdoc-head { flex-direction: column; }
+}
+
+/* REQUIREMENTS §486: the days a score is shown for (ScoreFilterBar) and its twelve months (ScoreMonths). The bars fill
+   from the left as far as the records were done. Twelve across beside the name on a wide screen, six across below. */
+.score-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+.score-filter-kinds .pill-tab { border: 0; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.score-filter-kinds .pill-tab:not(.active) { background: transparent; }
+.score-filter-value { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.score-filter-value .input { width: auto; }
+.score-months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; min-width: 0; }
+.score-month { display: grid; gap: 2px; min-width: 0; padding: 4px 3px; border: 1px solid transparent; border-radius: var(--radius-sm); background: none; font: inherit; color: var(--ink); text-align: center; cursor: pointer; }
+.score-month:not(:disabled):hover { border-color: var(--color-primary); }
+.score-month:focus-visible, .team-minus-clickable:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.score-month:disabled { cursor: default; }
+.score-month.is-chosen { border-color: var(--hairline-strong); background: var(--surface-sunken); }
+.score-month-name { font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.score-month-figure { font-size: 14px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.score-month[data-tone="minus"] .score-month-figure { color: var(--danger); }
+.score-month[data-tone="zero"] .score-month-figure { color: var(--success); }
+.score-month-bar { display: block; height: 6px; border-radius: 999px; background: var(--neutral-soft); overflow: hidden; }
+.score-month[data-tone="minus"] .score-month-bar { background: var(--danger-soft); }
+.score-month-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--success); }
+.team-minus-plant .score-month-bar { background: var(--surface); }
+@keyframes score-fill { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: no-preference) { .team-minus-bar > span, .score-month-bar > span { animation: score-fill .5s ease-out; transform-origin: left; } }
+.my-score-bar { margin-top: 10px; }
+.my-score-months-title { margin: 14px 0 4px; font-size: 13px; color: var(--ink-2); }
+@media (min-width: 900px) { .score-months { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+@media (min-width: 1280px) {
+  .team-minus-item { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: 12px; }
+  .team-minus-row { grid-template-columns: minmax(0, 1fr) auto 48px; grid-template-areas: "who who figure" "bar done figure"; }
+  .team-minus-row[data-tone="none"] { grid-template-areas: "who who figure" "done done figure"; }
 }
 
 /* ONE SEARCH FOR FG CODE OR PO NUMBER (REQUIREMENTS §467): F/QC/13, 34, 35, 36 and 37. */

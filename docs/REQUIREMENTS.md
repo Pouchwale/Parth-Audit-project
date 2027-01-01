@@ -15627,3 +15627,16 @@ The owner, 1-Jan-2027: "in HR-15 if user click on 1 row which is of canteen then
 ## §485 Every user who hands records in has a score (1-Jan-2027)
 
 The owner, 1-Jan-2027: "So why Roshni Senma and Harsh Parmar score is not coming as she is filling records of qc so make sure i want to see score of all user". The scores counted a record only for the people the owner's table (or Users & Access) names Responsible for its document (§96): a person given Write on Users & Access but named Responsible for nothing filled records and was listed "Answers for no document in view, so there is no score". Now a person (not the super admin) who answers for no document by the rules is scored on the records they handed in themselves, on time or late, and their departments are those documents' departments. A record nobody handed in still counts only against the Responsible people, so nobody else's score moves (counting every Write or Edit grant was tried and left out: Kapila Barad has Edit on HR, QC, SYS and MNT, and every missed record there would have become hers). Code: `engine/performance.ts` scorecards; checks: unit `scoreAllUsers485`, `tools/check485.py` (4).
+
+
+## §486 The dashboard's scores: a day, a month, a year or from – to, and every month beside them (1-Jan-2027)
+
+The owner, 1-Jan-2027: "in Scoring System on Dashboard has make sure every month scoring show be visible and in that give filter like particular day, date, month, year and make that part ui and ux good and like how score fills to watch likewise So score is only based that if assigned document to the user".
+
+- The filter (the super admin's score list and a person's own "My score"): Day, Month, Year or From – to, with the day, month or year before and after, and "This month" to go back. It opens on this month. Nothing after today can be picked. It takes the place of the four periods; the Performance dashboard keeps its own picker.
+- Every month: twelve months beside each person's score, and the whole plant's, each with its minus score and a bar filled as far as the records were done. They are the twelve months to this one (January does not open on an empty year); a year chosen shows its January to December. "—" is a month in which no record fell due.
+- A click on a person, or on one of their months, lists that time's documents, filled and not filled (§464). A click on the plant's month, or on a month of one's own card, shows that month.
+- A day still open says how many records are still to fill, rather than that nothing fell due.
+- Only assigned documents count, as before (§96): the documents a person is named to fill on Users & Access. A document they may only open is never counted; an account Users & Access has never described is scored on its departments' documents. Somebody named Responsible for no document is scored as §485 says, on the records they handed in themselves. The whole plant's line counts every document.
+- The super admin's score card is the full width of the dashboard; the filled documents and the activity are side by side under it.
+- Code: `engine/scoreFilter.ts`, `components/common/ScoreFilterBar.tsx`, `TeamScoreCard.tsx` (monthScorecards), `MyScoreCard.tsx`; check: unit `scoreFilter486` (5).

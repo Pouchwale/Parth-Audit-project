@@ -96,7 +96,7 @@ test("every person's line is the Performance Scorecard's, worst first, with the 
   assert.equal(line("Super Admin").scored, false, "the administrator answers for no document: no score");
 
   // The plant: 23 of 30 done is −23% (round(76.7) − 100), not −20 + −25 added up.
-  assert.deepEqual(team.plant, { due: 30, done: 23, overdue: 7, minus: -23 });
+  assert.deepEqual(team.plant, { due: 30, done: 23, overdue: 7, pending: 0, minus: -23 });
 });
 
 test("the card itself: shown while the people are read, the minus score's words held for Gujarati", async () => {
