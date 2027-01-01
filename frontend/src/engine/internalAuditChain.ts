@@ -15,7 +15,7 @@
 // 3. F/SYS/10 -> F/SYS/03. A button on the report makes a Document Change Request from it (requestFromNc), its reason the NC.
 //
 // What was made is marked on the source (out of sight), so a plan or report a person deletes is never made again. Records
-// already verified are not written on. Years before 2026 are the paper's own and are left alone.
+// already verified are not written on. Years before 2027 are left alone (the owner, 1-Jan-2027).
 
 import type { LogSheetData, LogSheetRow, RecordInstance } from "../types";
 import { documentRepository } from "../data/repositories/documentRepository";
@@ -46,8 +46,8 @@ export const DOCUMENT_CHANGE_ID = "sys-document-change";
 /** The four formats whose opening runs the chain. */
 export const INTERNAL_AUDIT_CHAIN_DOCS: ReadonlySet<string> = new Set([AUDIT_SCHEDULE_ID, AUDIT_PLAN_ID, AUDIT_NC_ID, DOCUMENT_CHANGE_ID]);
 
-/** The first year the chain makes plans for: 2024 and 2025 are on file from paper. */
-export const CHAIN_FROM_YEAR = 2026;
+/** The first year the chain makes plans for (the owner, 1-Jan-2027: "from 2027 on"); 2024-2026 are left as they are. */
+export const CHAIN_FROM_YEAR = 2027;
 /** A plan is made this many days before its audit. */
 export const PLAN_DAYS_AHEAD = 7;
 /** An NC report's planned closing date: this many days after the report. */
