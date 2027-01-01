@@ -3,7 +3,7 @@ import type { Escalation } from "../api/client";
 import type { DocumentDefinition, MasterData, RecordInstance } from "../types";
 import { departmentName, departmentOfDocument } from "../data/seed/departments";
 import { isCompanyHoliday } from "./holidays";
-import { ALWAYS_OPEN, addDaysISO, attribute, judge as judgeRecord, keptTo, scoreOf, type Judgement, type Outcome, type PlantCalendar } from "./latenessCore";
+import { ALWAYS_OPEN, addDaysISO, attribute, judge as judgeRecord, keptTo, sameName, scoreOf, type Judgement, type Outcome, type PlantCalendar } from "./latenessCore";
 import { daysInMonth, formatDisplayDate, fromISODate, pad2, toISODate } from "../utils/date";
 import { scoreAnswerRule } from "./departmentScope";
 
@@ -502,6 +502,9 @@ export function scorecards(
   // as of tomorrow, so an as-required record's two days and the days the plant
   // is closed stay latenessCore's own, and nothing here can drift from them.
   const tomorrow = addDaysISO(today, 1);
+  // §485: the people (not the super admin) who may hand records in, by the name a record is handed in under.
+  const idleByName = new Map<string, Person>();
+  for (const p of people) if (p.role !== "admin" && !idleByName.has(sameName(p.name))) idleByName.set(sameName(p.name), p);
 
   const { docsById, departmentOf, accountsOf } = attribute(
     records,
@@ -522,7 +525,18 @@ export function scorecards(
       // cost some 800 judgements at every switch to This year early in October).
       const endsToday = j.outcome === "pending" && r.dueDate <= today && judgeRecord(r, doc, tomorrow, calendar).outcome === "overdue";
       count(tallyIn(perDocument, doc.id), j, what, r.dueDate, endsToday);
-      for (const a of answering) {
+      // SCORED ON WHAT THEY HANDED IN (REQUIREMENTS §485; the owner, 1-Jan-2027: "i want to see score of all user"): a
+      // person the access rules give no document of their own (not the super admin) is counted on the records they
+      // handed in themselves — on time or late — never on what nobody did, which stays the answering people's.
+      const filer = answers && j.by ? idleByName.get(sameName(j.by)) : undefined;
+      const credited = filer && !answering.includes(filer) && !givenTo.has(filer.id) ? [filer] : [];
+      for (const f of credited) {
+        let set = answeredModules.get(f.id);
+        if (!set) answeredModules.set(f.id, (set = new Set()));
+        const code = departmentOfDocument(doc.id, doc.formatNo);
+        if (code) set.add(code);
+      }
+      for (const a of [...answering, ...credited]) {
         let mine = perPerson.get(a.id);
         if (!mine) {
           mine = new Map();
