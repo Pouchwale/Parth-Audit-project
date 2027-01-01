@@ -2,6 +2,7 @@ import type { HistoryEntry, LogSheetData, LogSheetRow, RecordInstance } from "..
 import { recordRepository } from "./repositories/recordRepository";
 import { getLogSheetLayout } from "./seed/logSheetLayouts";
 import { QC_PAPERS_ON_FILE, type QcPaperOnFile } from "./seed/qcPapersOnFile";
+import { SYS_PAPERS_ON_FILE } from "./seed/sysMonthlyRegisters490";
 import { readJSON } from "./storageAdapter";
 import { mayWriteRecordsOf } from "../engine/departmentScope";
 
@@ -25,7 +26,7 @@ export function qcPaperRecord(p: QcPaperOnFile): RecordInstance<LogSheetData> {
     at: SUPPLIED_AT,
     by: "System",
     action: "imported",
-    note: `Entered from the company's filled paper ${p.file}, for QC to check and sign. ${p.note} (REQUIREMENTS §465)`,
+    note: `Entered from the company's filled paper ${p.file}, for ${p.forWhom ?? "QC"} to check and sign. ${p.note} (REQUIREMENTS ${p.requirement ?? "§465"})`,
   };
   return {
     id: qcPaperRecordId(p.key),
@@ -47,7 +48,8 @@ export function qcPaperRecord(p: QcPaperOnFile): RecordInstance<LogSheetData> {
 
 /** The papers not on file yet are added, one deleted stays deleted. Returns those added. */
 export function qcPapersOnFile(): RecordInstance[] {
-  const wanted = QC_PAPERS_ON_FILE.filter((p) => mayWriteRecordsOf(p.documentId));
+  // (and the PSTL's F/SYS/18 and F/SYS/19, §490)
+  const wanted = [...QC_PAPERS_ON_FILE, ...SYS_PAPERS_ON_FILE].filter((p) => mayWriteRecordsOf(p.documentId));
   if (wanted.length === 0) return [];
   const have = new Set(recordRepository.getAll().map((r) => r.id));
   const deleted = new Set(readJSON<{ recordId?: string; id?: string; periodKey?: string }[]>("deletions", []).flatMap((d) => [d.recordId, d.id, d.periodKey]));

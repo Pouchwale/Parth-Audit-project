@@ -15683,3 +15683,13 @@ Motion is short and never loops:
 Nothing moves when the system asks for reduced motion. On a phone the card stacks, and the format number sits under the name.
 
 Code: `components/common/MyEditFolders.tsx`, `engine/editFolders.ts` (editFolders, docStatus, folderProgress), the `.ef-*` styles. Checks: unit `myEditFolders489` (5), `tools/steps488.py` on the dev copy (10 checks, 10 pictures).
+
+## §490 F/SYS/18 and F/SYS/19 added: the legal requirements and the BRCGS Participate review (1-Jan-2027)
+
+The owner, 1-Jan-2027, with two workbooks: "So add this two in sys module and tell me is this is present in our system or not if not then add it fast". Neither was in DCRS.
+
+- F/SYS/18 List of Applicable Product Safety Legal Requirements and F/SYS/19 Monthly Review of BRCGS Participate (Rev 00, 01.04.2025) stand in System / Management, under Management Review. They are drawn as his sheets: A4 landscape, his headings, columns and title, twelve lines to a page; more lines go on to a second page under the same headings.
+- His eleven lines of each, April 2025 to February 2026, are on file as one record each, In Progress, for the PSTL to check, go on with and submit. Nothing after February 2026 is filled, and a box empty on his sheet stays empty.
+- A line is added by a person each month (Add Row). Both are As Required: no sheet is made by itself and no score falls due. The two other dates of a line are written boxes, because his sheets say "NA" in them.
+- Neither number is on the Master List of Formats & Records (F/SYS/02) yet; that is the owner's to add.
+- Code: `data/seed/sysMonthlyRegisters490.ts`, `data/qcSuppliedOnFile.ts`; check: unit `sysMonthlyRegisters490`.

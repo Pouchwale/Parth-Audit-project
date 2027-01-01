@@ -15,6 +15,9 @@ export interface QcPaperOnFile {
   lines: Record<string, string | number>[];
   /** What is left for the person, and what could not be read for certain. */
   note: string;
+  /** Who checks and signs it, and the requirement it came with, where they are not QC and §465 (F/SYS/18 and 19, §490). */
+  forWhom?: string;
+  requirement?: string;
 }
 
 type Instrument = readonly [

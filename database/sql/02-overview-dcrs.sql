@@ -107,7 +107,7 @@ AS $$
       'sys-document-list', 'sys-format-list', 'sys-document-change', 'sys-mrm-record', 'sys-mrm-agenda',
       'sys-audit-schedule', 'sys-audit-plan', 'sys-audit-risk', 'sys-audit-findings', 'sys-audit-nc', 'sys-nc-car',
       'sys-hara-monthly', 'sys-mock-recall', 'sys-backward-trace', 'sys-forward-trace', 'sys-objectives',
-      'sys-site-security', 'sys-hara-annual'
+      'sys-site-security', 'sys-hara-annual', 'sys-legal-requirements', 'sys-brcgs-participate'
     ) THEN 'SYS'
     WHEN document_id IN (
       'capa-customer-complaint', 'capa-complaint-ack', 'mkt-customer-feedback', 'mkt-feedback-analysis',

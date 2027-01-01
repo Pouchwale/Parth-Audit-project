@@ -212,6 +212,8 @@ const EXPECTED: Record<string, string> = {
   "sys-site-security":                "Kapila",  // F/SYS/17
   "sys-format-list":                  "Kapila",  // F/SYS/02
   "sys-hara-annual":                  "Kapila",  // F/SYS/20
+  "sys-legal-requirements":           "Kapila",  // F/SYS/18 (§490)
+  "sys-brcgs-participate":            "Kapila",  // F/SYS/19 (§490)
   "sys-document-change":              "Kapila",  // F/SYS/03
   "sys-mrm-record":                   "Kapila",  // F/SYS/04
   "sys-mrm-agenda":                   "Kapila",  // F/SYS/04-A

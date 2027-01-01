@@ -222,6 +222,8 @@ export const DOCUMENT_DEPARTMENTS: Record<string, string> = {
   "sys-forward-trace": "SYS", // F/SYS/15
   "sys-objectives": "SYS", // F/SYS/16
   "sys-site-security": "SYS", // F/SYS/17
+  "sys-legal-requirements": "SYS", // F/SYS/18 (REQUIREMENTS §490)
+  "sys-brcgs-participate": "SYS", // F/SYS/19 (REQUIREMENTS §490)
   "sys-hara-annual": "SYS", // F/SYS/20
 };
 

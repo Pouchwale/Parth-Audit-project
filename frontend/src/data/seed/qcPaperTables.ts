@@ -42,6 +42,7 @@ const DRIVE_PAPERS: Record<string, PaperTable> = {
 };
 import { QC_PORTABLE_ITEMS_ID, QC_PORTABLE_ITEMS_PAPER } from "./qcPortableItems341";
 import { QC_CURING_TIME_ID, QC_CURING_TIME_PAPER } from "./qcCuringTime410";
+import { SYS_PAPERS_490 } from "./sysMonthlyRegisters490";
 import { formatEditFor } from "../formatEdits";
 import { SYS_PAPER_TABLES } from "./sysPaperTables";
 import { AUDIT_PLAN_PAPER } from "./sysAuditPlanPaper";
@@ -1725,7 +1726,7 @@ export function paperTableFits(
 // (and a format made from a Word file, whose paper is kept with the format: REQUIREMENTS §324)
 // (the page as issued; paperTableFor is the one in force, as designed in Indexing: §412)
 export const issuedPaperFor = (documentId: string): PaperTable | undefined =>
-  QC_PAPER_TABLES[documentId] ?? HR_PAPER_TABLES[documentId] ?? MNT_PAPER_TABLES[documentId] ?? MKT_PAPER_TABLES[documentId] ?? SYS_PAPER_TABLES[documentId] ?? (documentId === "sys-audit-plan" ? AUDIT_PLAN_PAPER : undefined) ?? PRD_SLEEVE_PAPERS[documentId] ?? DRIVE_PAPERS[documentId] ?? (documentId === QC_PORTABLE_ITEMS_ID ? QC_PORTABLE_ITEMS_PAPER : undefined) ?? (documentId === QC_CURING_TIME_ID ? QC_CURING_TIME_PAPER : undefined) ?? PRD_PAPERS_350[documentId] ?? LAMINATION_QC_PAPERS_350[documentId] ?? SYS_PAPERS_352[documentId] ?? PUR_PAPERS_353[documentId] ?? STR_PAPERS_353[documentId] ?? QC_PAPERS_370[documentId] ?? SYS_PAPERS_354[documentId] ?? DISP_PAPERS_355[documentId] ?? MKT_PAPERS_355[documentId] ?? HR_PAPERS_357[documentId] ?? formatEditFor(documentId)?.paper;
+  QC_PAPER_TABLES[documentId] ?? HR_PAPER_TABLES[documentId] ?? MNT_PAPER_TABLES[documentId] ?? MKT_PAPER_TABLES[documentId] ?? SYS_PAPER_TABLES[documentId] ?? (documentId === "sys-audit-plan" ? AUDIT_PLAN_PAPER : undefined) ?? PRD_SLEEVE_PAPERS[documentId] ?? DRIVE_PAPERS[documentId] ?? (documentId === QC_PORTABLE_ITEMS_ID ? QC_PORTABLE_ITEMS_PAPER : undefined) ?? (documentId === QC_CURING_TIME_ID ? QC_CURING_TIME_PAPER : undefined) ?? PRD_PAPERS_350[documentId] ?? LAMINATION_QC_PAPERS_350[documentId] ?? SYS_PAPERS_352[documentId] ?? PUR_PAPERS_353[documentId] ?? STR_PAPERS_353[documentId] ?? QC_PAPERS_370[documentId] ?? SYS_PAPERS_354[documentId] ?? SYS_PAPERS_490[documentId] ?? DISP_PAPERS_355[documentId] ?? MKT_PAPERS_355[documentId] ?? HR_PAPERS_357[documentId] ?? formatEditFor(documentId)?.paper;
 /** The page in force at `asOf` (now when not given): the one designed in Indexing, or the issued one. */
 export const paperTableFor = (documentId: string, asOf?: string): PaperTable | undefined => pageDesignFor(documentId, asOf)?.paper ?? issuedPaperFor(documentId);
 

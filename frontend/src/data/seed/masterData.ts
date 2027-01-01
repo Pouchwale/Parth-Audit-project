@@ -427,6 +427,8 @@ export const SEED_MASTER_DATA: MasterData = {
     "sys-objectives": "PSTL",
     "sys-site-security": "PSTL",
     "sys-hara-annual": "PSTL",
+    "sys-legal-requirements": "PSTL",
+    "sys-brcgs-participate": "PSTL",
   },
 
   // "Gujarat Print Pack Leave Calendar 2026" (WhatsApp Image 2026-08-11 at

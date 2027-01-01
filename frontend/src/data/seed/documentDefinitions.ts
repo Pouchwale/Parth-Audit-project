@@ -2768,6 +2768,42 @@ export const SEED_DOCUMENTS: DocumentDefinition[] = [
     schedule: { type: "as-required" },
   },
   {
+    id: "sys-legal-requirements",
+    kind: "log-sheet",
+    name: "List of Applicable Product Safety Legal Requirements",
+    formatNo: "F/SYS/18",
+    revisionNo: "00",
+    revisionDate: "2025-04-01",
+    department: "System / Management",
+    module: "System / Management",
+    section: "Management Review",
+    frequency: "As Required",
+    status: "Configured",
+    description:
+      "The legal requirements for product safety that apply to the plant's packaging, reviewed every month: a line a month with the requirement, the authority that issued it, when it was published, the country it applies to, where it was found (FSSAI, USFDA, EUROPA), what has to be done, whether it applies, who is responsible, when it was implemented, the document it is kept in and who updated the list. A month with nothing new says NA. On file: April 2025 to February 2026. The master list does not list this format yet.",
+    sourceFile: "F-SYS-18-List of applicable Product safety Legal requirements_01.02.2026.xls (the company's own workbook, filled)",
+    // One running sheet, a line added each month: never a sheet a month.
+    schedule: { type: "as-required" },
+  },
+  {
+    id: "sys-brcgs-participate",
+    kind: "log-sheet",
+    name: "Monthly Review of BRCGS Participate",
+    formatNo: "F/SYS/19",
+    revisionNo: "00",
+    revisionDate: "2025-04-01",
+    department: "System / Management",
+    module: "System / Management",
+    section: "Management Review",
+    frequency: "As Required",
+    status: "Configured",
+    description:
+      "The monthly look at BRCGS Participate for a new protocol or position statement about packaging: a line a month with the date of the review, the protocol or statement, what has to be done, whether it applies, who is responsible, when it was implemented, the document it is kept in and who updated the sheet. A month with nothing new says so. On file: April 2025 to February 2026. The master list does not list this format yet.",
+    sourceFile: "F-SYS-19-Monthly Review of BRCGS Participate Protocol_01.02.2026.xls (the company's own workbook, filled)",
+    // One running sheet, a line added each month: never a sheet a month.
+    schedule: { type: "as-required" },
+  },
+  {
     id: "sys-audit-schedule",
     kind: "log-sheet",
     name: "Yearly Internal Audit Schedule (BRCGS Packaging – Issue 07)",

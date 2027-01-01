@@ -826,6 +826,15 @@ export const DOC_KEYWORDS: { id: string; aliases: string[] }[] = [
     id: "sys-site-security",
     aliases: ["site security risk assessment", "site security", "security risk assessment", "product defence", "product defense", "food defence", "food defense", "f/sys/17"],
   },
+  // F/SYS/18 and F/SYS/19 (REQUIREMENTS §490).
+  {
+    id: "sys-legal-requirements",
+    aliases: ["list of applicable product safety legal requirements", "applicable product safety legal requirements", "product safety legal requirements", "legal requirements", "legal requirement", "f/sys/18"],
+  },
+  {
+    id: "sys-brcgs-participate",
+    aliases: ["monthly review of brcgs participate", "brcgs participate protocol", "brcgs participate", "participate review", "brcgs position statement", "f/sys/19"],
+  },
   { id: "sys-mock-recall", aliases: ["mock product withdrawal", "mock withdrawal", "mock recall", "product withdrawal", "recall test", "f/sys/13"] },
   { id: "sys-backward-trace", aliases: ["backward traceability", "backward trace", "customer to supplier", "traceability", "f/sys/14"] },
   { id: "sys-forward-trace", aliases: ["forward traceability", "forward trace", "supplier to customer", "traceability", "f/sys/15"] },

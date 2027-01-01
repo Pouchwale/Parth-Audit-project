@@ -65,6 +65,8 @@ SYS_DOCS = {
     "sys-forward-trace": "F/SYS/15",
     "sys-objectives": "F/SYS/16",
     "sys-site-security": "F/SYS/17",
+    "sys-legal-requirements": "F/SYS/18",
+    "sys-brcgs-participate": "F/SYS/19",
     "sys-hara-annual": "F/SYS/20",
 }
 
@@ -87,6 +89,8 @@ SUPPLIED_PAGES = {
     "sys-forward-trace": 1,
     "sys-objectives": 8,
     "sys-site-security": 4,
+    "sys-legal-requirements": 1,
+    "sys-brcgs-participate": 1,
     "sys-hara-annual": 4,
 }
 

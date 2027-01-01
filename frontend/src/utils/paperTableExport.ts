@@ -307,7 +307,7 @@ const DRAWN_COLUMN_SHIFT: Record<string, number[]> = {
  */
 // F/MKT/02 too (the owner, 26-Nov-2026: "give the exact format of in word and also in the excel the format is getting ruined").
 // F/PRD/21 too (§415): its Word's lines stood at less than half their height, the page's foot empty.
-const AS_PRINTED: ReadonlySet<string> = new Set(["mnt-lux-level", "mkt-feedback-analysis", "qc-curing-time", "prd-pouching-line-clearance", "sys-document-change"]);
+const AS_PRINTED: ReadonlySet<string> = new Set(["mnt-lux-level", "mkt-feedback-analysis", "qc-curing-time", "prd-pouching-line-clearance", "sys-document-change", "sys-legal-requirements", "sys-brcgs-participate"]);
 
 /**
  * Papers whose printed words keep every space in their files, the box in a run of spaces written in the middle of it:
@@ -338,9 +338,10 @@ function spacedWords(td: HTMLTableCellElement, said: Cell): Cell {
 
 /**
  * Papers whose letters Excel sets a little smaller than the print, where Excel's wider Calibri broke a word in a narrow column:
- * F/SYS/13's "Start Time", "Total time" and "F/SYS/13(00/01.12.2021)" (§403); the names in F/HR/16's months (§484).
+ * F/SYS/13's "Start Time", "Total time" and "F/SYS/13(00/01.12.2021)" (§403); the names in F/HR/16's months (§484);
+ * F/SYS/18's "Documented" and "Implementation" (§490).
  */
-const EXCEL_LETTERS: Record<string, number> = { "sys-mock-recall": 0.88, "hr-monthly-cleaning": 0.94, "sys-document-change": 0.84 };
+const EXCEL_LETTERS: Record<string, number> = { "sys-mock-recall": 0.88, "hr-monthly-cleaning": 0.94, "sys-document-change": 0.84, "sys-legal-requirements": 0.86 };
 
 /**
  * The share of its printed height a row of such a paper takes in Word: each ruled line adds its own thickness there, and

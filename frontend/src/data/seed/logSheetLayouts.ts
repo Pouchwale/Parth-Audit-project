@@ -30,6 +30,7 @@ import { DRIVE_LAYOUTS_332 } from "./driveLayouts332";
 import { POUCH_10AB_LAYOUTS } from "./prdPouch10ab";
 import { QC_PORTABLE_ITEMS_LAYOUT } from "./qcPortableItems341";
 import { QC_CURING_TIME_LAYOUT } from "./qcCuringTime410";
+import { SYS_LAYOUTS_490 } from "./sysMonthlyRegisters490";
 import { formatEditFor } from "../formatEdits";
 import { withoutLineNumber } from "../../engine/lineNumbers";
 
@@ -634,6 +635,8 @@ Object.assign(LOG_SHEET_LAYOUTS, POUCH_10AB_LAYOUTS);
 LOG_SHEET_LAYOUTS[QC_PORTABLE_ITEMS_LAYOUT.documentId] = QC_PORTABLE_ITEMS_LAYOUT;
 // F-QC-41, drawn from the owner's Drive workbook (REQUIREMENTS §410).
 LOG_SHEET_LAYOUTS[QC_CURING_TIME_LAYOUT.documentId] = QC_CURING_TIME_LAYOUT;
+// F/SYS/18 and F/SYS/19, drawn from the owner's workbooks (REQUIREMENTS §490).
+Object.assign(LOG_SHEET_LAYOUTS, SYS_LAYOUTS_490);
 
 // EVERY FORM THAT PRINTS ITS LINES TAKES ADD ROW (REQUIREMENTS §207; the owner, 15-Nov-2026, with F/MKT/02's attributes:
 // "add add row button in those documents which have row like this"): §158 opened the HR forms' printed lines; now every

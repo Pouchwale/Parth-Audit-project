@@ -28,7 +28,7 @@ const of = (key: string) => recordRepository.getById(qcPaperRecordId(key)) as Re
 const column = (key: string, col: string) => of(key).data.rows.map((r) => r[col]);
 
 test("each paper is a Live record of its own date, In Progress, nobody's submission or approval written", () => {
-  assert.equal(added.length, 7);
+  assert.equal(added.length, 9, "QC's seven, and F/SYS/18 and F/SYS/19 (§490)");
   assert.equal(qcPapersOnFile().length, 0, "run again it adds nothing");
   for (const p of QC_PAPERS_ON_FILE) {
     const r = of(p.key);

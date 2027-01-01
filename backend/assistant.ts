@@ -282,7 +282,7 @@ Valid navigation targets (use EXACTLY this shape, "path/param" meaning substitut
   disp-safe-transporter-agreement, disp-container-stuffing, disp-vehicle-cleaning, mnt-equipment-list, mnt-new-equipment, mnt-pm-record,
   mnt-yearly-pm-schedule, mnt-daily-health, mnt-breakdown-memo, mnt-breakdown-clearance, mnt-breakdown-record,
   mnt-temporary-engineering, mnt-glass-breakage, mnt-lux-level, mnt-wooden-articles,
-  sys-document-list, sys-format-list, sys-document-change, sys-mrm-agenda, sys-mrm-record, sys-objectives,
+  sys-document-list, sys-format-list, sys-document-change, sys-mrm-agenda, sys-mrm-record, sys-objectives, sys-legal-requirements, sys-brcgs-participate,
   sys-audit-schedule, sys-audit-plan, sys-audit-risk, sys-audit-findings, sys-audit-nc, sys-nc-car,
   sys-hara-monthly, sys-hara-annual, sys-site-security, sys-backward-trace, sys-forward-trace, sys-mock-recall).
   Use it whenever the user asks for the documents / records /
@@ -331,6 +331,8 @@ Valid navigation targets (use EXACTLY this shape, "path/param" meaning substitut
   sys-audit-findings (F/SYS/08 Internal Audit Findings / Observation Report — the audit checklist), sys-audit-nc
   (F/SYS/10 Internal Audit NC Report), sys-nc-car (F/SYS/11 Non-Conformance & Corrective Action Report),
   sys-hara-monthly (F/SYS/12 Monthly Review & HARA Verification), sys-hara-annual (F/SYS/20 Annual HARA Review),
+  sys-legal-requirements (F/SYS/18 List of Applicable Product Safety Legal Requirements), sys-brcgs-participate (F/SYS/19
+  Monthly Review of BRCGS Participate),
   sys-site-security (F/SYS/17 Site Security Risk Assessment), sys-backward-trace (F/SYS/14 Backward Traceability),
   sys-forward-trace (F/SYS/15 Forward Traceability) and sys-mock-recall (F/SYS/13 Mock Product Withdrawal Record);
   for "the system documents" as a whole use /library/system-management. The Marketing formats open here as well:

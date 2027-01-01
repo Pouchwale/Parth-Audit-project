@@ -409,6 +409,8 @@ DCRS holds 26 documents whose format is not on the PDF list. Why each one is in 
 | `qc-minutes-of-meetings` | "Minutes of Meetings" | F/QC/30, Rev 01 | QC | Supplied on 18-Sep-2026 (§57). The list gives F-QC-30 to the Lamination Adhesive Viscosity Record, which DCRS also holds. |
 | `sys-mrm-agenda` | "Agenda for BRCGS Packaging (Issue 7) Management Review Meeting Record" | F/SYS/04-A, Rev 01 | SYS | The management review's notice, supplied filled (July 2025). Its number is printed on the paper but is not on the list (§76, TBC 24). |
 | `sys-hara-annual` | "Annual HARA Review & Verification Record" | F/SYS/20, Rev 00 | SYS | Supplied filled (January 2026). Its number is printed on the paper but is not on the list (§76, TBC 24). |
+| `sys-legal-requirements` | "List of Applicable Product Safety Legal Requirements" | F/SYS/18, Rev 00 | SYS | Supplied filled, April 2025 to February 2026 (§490). Not on the list. |
+| `sys-brcgs-participate` | "Monthly Review of BRCGS Participate" | F/SYS/19, Rev 00 | SYS | Supplied filled, April 2025 to February 2026 (§490). Not on the list. |
 
 Most of the Quality Control ones are the carton and Nivea papers (duplex board, kraft paper, starch and sheet
 pasting powder, the corrugated box certificate, the tolerance card). Five of their numbers are printed on two
