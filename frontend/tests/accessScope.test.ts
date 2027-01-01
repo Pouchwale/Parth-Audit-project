@@ -261,12 +261,12 @@ test("the scorecard counts a record against the people who answer for its docume
     { id: "a", name: "Super Admin", role: "admin", departments: [] },
   ];
   const range = { from: addDays(today, -10), to: today };
-  // By the rules: F/QC/13 is Ajay Zala's, F/QC/01 Kapila Barad's.
+  // By Edit access (§487): F/QC/13 is Ajay Zala's to edit; Kapila Barad edits everything by default, so both are hers.
   const byRules = as(BOSS, null, () => scorecards(records, docs, people, range, today, undefined, scoreAnswerRule()));
   const card = (id: string) => byRules.byPerson.find((p) => p.person.id === id)!;
-  assert.equal(card("z").overdue, 1, "Ajay Zala answers for F/QC/13");
+  assert.equal(card("z").overdue, 1, "Ajay Zala has Edit on F/QC/13 only");
   assert.deepEqual(card("z").departments, ["QC"]);
-  assert.equal(card("k").overdue, 1, "Kapila Barad answers for F/QC/01 only");
+  assert.equal(card("k").overdue, 2, "Kapila Barad has Edit on F/QC/01 and F/QC/13");
   assert.equal(card("a").answers, false, "the super admin answers for none");
   // With nobody signed in, the department rule, as before: both QC records count against Kapila Barad's account.
   const byDepartment = scorecards(records, docs, people, range, today, undefined, null);

@@ -313,9 +313,9 @@ export function setAccountDirectory(people: readonly { email?: string; name: str
 }
 
 /**
- * WHO ANSWERS FOR A DOCUMENT, FOR THE SCORES (REQUIREMENTS §96): a record counts against the people who answer for its
- * document and may fill it (engine/accessRules.ts). A person is known by the email the list gives, else by the
- * owner's twelve names; an account the rules never name is scored by its departments, as before. The super admin
+ * WHO ANSWERS FOR A DOCUMENT, FOR THE SCORES (REQUIREMENTS §96, §487): a record counts for and against the people whose
+ * level on its document is Edit (engine/accessRules.ts). A person is known by the email the list gives, else by the
+ * owner's twelve names; a person known by neither is scored by their departments, as before. The super admin
  * answers for none. Null with nobody held to levels (the engine host, the tests): engine/performance.ts then scores by
  * department, as it always has.
  */
@@ -347,8 +347,14 @@ export function scoreAnswerRule(): AnswerRule | null {
     let answers = false;
     if (p.role !== "admin") {
       const email = emailOf(p);
-      if (email && describedEmails.has(email)) {
-        answers = access.responsible(doc.id).includes(email) && access.may({ email, role: p.role, departments: p.departments }, doc.id, "fill");
+      if (email) {
+        // EDIT ACCESS DECIDES THE SCORE (REQUIREMENTS §487; the owner, 1-Jan-2027: "from now onwards score will be decided
+        // on Edit access only so if any id has edit access on any document then only that basis only he score will be
+        // calculated"): a person answers for exactly the documents their level is Edit on — set on Users & Access for the
+        // document or its module, or the default the rules give (the owner's table names them, an account nobody has
+        // described yet) — never for one at Read or Write. Replaces "Responsible and may fill" (§96) and §485's count of
+        // what a person with nothing of their own handed in.
+        answers = access.level({ email, role: p.role, departments: p.departments }, doc.id) === "edit";
       } else {
         const code = departmentOfDocument(doc.id, doc.formatNo);
         answers = !!code && keptTo(p).includes(code);

@@ -61,7 +61,8 @@ test("Kapila Barad, known by name, answers for the documents the plant's rules g
   try {
     const rule = scoreAnswerRule()!;
     for (const id of ids.slice(0, 3)) assert.ok(rule(people[0], documentRepository.getByIdUnscoped(id)!), `Kapila answers for ${id}`);
-    assert.ok(!rule(people[0], documentRepository.getByIdUnscoped("hr-hygiene-report")!), "not for Vinay's");
+    // §487: the score follows Edit access, and the plant gives her Edit on all of HR, so Vinay's report is hers too.
+    assert.ok(rule(people[0], documentRepository.getByIdUnscoped("hr-hygiene-report")!), "and Vinay's: she has Edit on HR");
     assert.ok(rule(people[1], documentRepository.getByIdUnscoped("hr-hygiene-report")!), "Vinay Bhojak by vinaybhojak@gpp.local too");
     const cards = scorecards(records, docs, people, { from: addDays(today, -10), to: today }, today, undefined, rule);
     const kapila = cards.byPerson.find((p) => p.person.id === "k")!;

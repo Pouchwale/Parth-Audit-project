@@ -666,12 +666,13 @@ export function composeDefinitions(view: AccessView, storedValue: string | null,
  */
 export function answerRule(catalogue: AccessCatalogue): (person: AccessAccount, documentId: string) => boolean {
   const access = catalogue.access;
-  const described = new Set<string>([...DEFAULT_PEOPLE.map((p) => p.email), ...Object.keys(catalogue.rules.people)]);
-  for (const d of catalogue.docs) for (const e of access.responsible(d.id)) described.add(e);
   return (person, documentId) => {
     if (person.role === "admin") return false;
     const email = canonicalEmail(person.email);
-    if (described.has(email)) return access.responsible(documentId).includes(email) && access.may({ ...person, email }, documentId, "fill");
+    // EDIT ACCESS DECIDES WHO ANSWERS (REQUIREMENTS §487; the owner, 1-Jan-2027: "score will be decided on Edit access
+    // only"): the same rule as the scorecard (frontend engine/departmentScope.ts scoreAnswerRule), so the escalation and
+    // the digest name the people the scores are drawn for.
+    if (email) return access.level({ ...person, email }, documentId) === "edit";
     const code = catalogue.byId.get(documentId)?.department ?? departmentOfDocument(documentId, undefined);
     const kept = (person.departments ?? []).map((c) => c.trim().toUpperCase()).filter(Boolean);
     return !!code && kept.includes(code);

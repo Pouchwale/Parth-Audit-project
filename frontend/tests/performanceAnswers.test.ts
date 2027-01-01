@@ -52,7 +52,9 @@ test("a person shares a module only where somebody else answers for the same doc
     { id: "s", name: "Sandeep Parekh", role: "staff", departments: ["HR"], email: "sandeep.parekh@gpp.local" },
     { id: "z", name: "Ajay Zala", role: "staff", departments: ["QC", "MNT"], email: "ajay.zala@gpp.local" },
   ];
-  setAccessScope(BOSS, null);
+  // §487: the score follows Edit access, and Kapila Barad edits everything by default; here the super admin has set her
+  // Maintenance and HR to Read, so F/MNT/03 is Raghunath Mane's alone to edit.
+  setAccessScope(BOSS, { version: 1, people: { "kapila.barad@gpp.local": { modules: { MNT: "read", HR: "read" } } }, responsibility: {} });
   try {
     const cards = scorecards(records, docs, people, { from: addDays(today, -10), to: today }, today, undefined, scoreAnswerRule());
     const card = (id: string) => cards.byPerson.find((p) => p.person.id === id)!;
