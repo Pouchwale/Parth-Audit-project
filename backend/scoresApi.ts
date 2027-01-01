@@ -10,8 +10,9 @@
 // A DOOR OF ITS OWN. This is not a route of DCRS's server: it is a small server by itself (scripts/scores-api.ts) that
 // answers these addresses and nothing else, so what is opened to the internet can show scores and no more. It only reads.
 //
-// THE KEY. Every call but /health carries the secret key, as "Authorization: Bearer <key>" or "X-API-Key: <key>"; never in
-// the address, where it would be written into logs. It is never in an answer, an error or a log line.
+// THE KEY. Every call but /health carries the secret key, as "Authorization: Bearer <key>", "X-API-Key: <key>" or, so that
+// one link is all another system needs (the owner, 1-Jan-2027: "give me final link"), in the address as ?key=<key>. It is
+// never in an answer, an error or a log line of this program.
 //
 // THE FIGURES are the dashboard's: DCRS's own engine works them out (engineHost/entry.ts scoresOp). An answer is kept for
 // a minute, so a busy page on the other system asks the plant's PC for little.
@@ -117,7 +118,8 @@ export function createScoresApi(deps: ScoresApiDeps): Express {
 
   app.get("/api/v1/scores", async (req: Request, res: Response): Promise<void> => {
     const bearer = /^Bearer\s+(\S+)$/i.exec(req.get("authorization") ?? "")?.[1];
-    const given = bearer ?? req.get("x-api-key")?.trim() ?? "";
+    const inLink = typeof req.query.key === "string" ? req.query.key.trim() : "";
+    const given = bearer ?? req.get("x-api-key")?.trim() ?? inLink;
     if (!given || !crypto.timingSafeEqual(digest(given), keyDigest)) {
       res.set("WWW-Authenticate", "Bearer");
       return refuse(res, 401, "bad-key", "The key is missing or wrong.");

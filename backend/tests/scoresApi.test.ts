@@ -36,14 +36,18 @@ describe("the scores door", () => {
     assert.throws(() => createScoresApi({ key: "short", accounts: async () => [], read: async () => ({}) as never }), /at least 32/);
   });
 
-  it("answers nothing without the right key, and takes it in either header but not in the address", async () => {
+  it("answers nothing without the right key, and takes it in either header or in the link", async () => {
     let asked = 0;
     const s = await serve({ read: async () => ((asked += 1), { status: 200, body: { people: [] } }) as never });
     try {
       assert.equal((await fetch(`${s.url}/api/v1/scores`)).status, 401);
       assert.equal((await fetch(`${s.url}/api/v1/scores`, { headers: { Authorization: `Bearer ${KEY}x` } })).status, 401);
-      assert.equal((await fetch(`${s.url}/api/v1/scores?key=${KEY}`)).status, 401);
+      assert.equal((await fetch(`${s.url}/api/v1/scores?key=${KEY}x`)).status, 401);
+      assert.equal((await fetch(`${s.url}/api/v1/scores?key=`)).status, 401);
+      assert.equal((await fetch(`${s.url}/api/v1/scores?key=${KEY}&key=${KEY}`)).status, 401);
       assert.equal(asked, 0);
+      assert.equal((await fetch(`${s.url}/api/v1/scores?key=${KEY}`)).status, 200);
+      assert.equal((await fetch(`${s.url}/api/v1/scores?month=2026-12&key=${KEY}`)).status, 200);
       assert.equal((await fetch(`${s.url}/api/v1/scores`, withKey)).status, 200);
       assert.equal((await fetch(`${s.url}/api/v1/scores`, { headers: { "X-API-Key": KEY } })).status, 200);
     } finally {

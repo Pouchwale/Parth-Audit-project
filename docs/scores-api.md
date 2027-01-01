@@ -17,7 +17,7 @@ GET https://<the tunnel's address>/api/v1/scores
 Authorization: Bearer <the secret key>
 ```
 
-`X-API-Key: <the secret key>` works too. The key is never accepted in the address.
+`X-API-Key: <the secret key>` works too. So does one link with the key in it, `https://<the tunnel's address>/api/v1/scores?key=<the secret key>`, for a system that can only be given a link; add `&month=2026-12` and the like after it. Treat that link as a password: whoever has it can read the scores. The header is safer, since addresses are often written into logs.
 
 | Ask for | Address |
 |---|---|

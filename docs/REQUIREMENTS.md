@@ -15654,6 +15654,7 @@ The owner, 1-Jan-2027: "So now i want to make api for scores in project except s
 - The figures are the dashboard's (§92, §486, §487): the same call over the same accounts, records, calendar and go-live date, run by DCRS's own engine.
 - It cannot change anything: its connections to the database are read only. The key is made at the first start, kept outside GitHub, and compared without giving away how much of it was right. 120 calls a minute; an answer is kept for a minute.
 - It starts by itself with Windows, and whichever of the program and its tunnel stops is started again (the owner, 1-Jan-2027: "Yes, set it up"): the task "DCRS scores API", `scripts/windows/start-scores-api.ps1`.
+- The key may also be in the link itself, `?key=` (the owner, 1-Jan-2027: "So give me final link"), so that one link is all another system needs.
 - Code: `backend/scoresApi.ts`, `scripts/scores-api.ts`, `engineHost/entry.ts` (scoresOp); guide `docs/scores-api.md`; check: unit `scoresApi` (9).
 
 ## §489 My documents: folders by module on each person's dashboard (1-Jan-2027)
