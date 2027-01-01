@@ -73,6 +73,62 @@ export function auditMonth(department: string, year: number, half: number): numb
   return months[hashOf(`${department.toUpperCase()}|${year}|H${half}|month`) % months.length];
 }
 
+/** The first year whose departments each get a month of their own in each half (§491); 2024-2026 keep their months. */
+export const OWN_MONTH_FROM_YEAR = 2027;
+
+/** A seeded order of a half's months for a year: the months handed out to departments, in turn. */
+function shuffledMonths(year: number, half: number): number[] {
+  return [...HALVES[half]].sort((a, b) => hashOf(`${year}|H${half}|${a}|order`) - hashOf(`${year}|H${half}|${b}|order`) || a - b);
+}
+
+/**
+ * EACH DEPARTMENT ITS OWN MONTH (REQUIREMENTS §491; the owner, 1-Jan-2027: "make sure every department has unique date
+ * and month"). For one half of a year, the month each row's department is planned in, by row index. Six departments and
+ * six months: no two share one, so no two share a date either. A month a person planned (an X with its Actual written, or
+ * an X the system would not have put) stays where it is and is nobody else's. An X the system put earlier and whose audit
+ * is not done yet (no Actual in the half) keeps its month when no one else holds it, and moves to a free month when two
+ * departments share one. A line of a seventh department, when there is one, takes the month the system gives it alone.
+ * Rows left out of the map (a person's two X's, or an Actual with no X) are a person's plan and are not written on.
+ */
+export function halfMonths(rows: readonly Cells[], year: number, half: number): Map<number, { month: number; moveFrom?: number }> {
+  const months = HALVES[half];
+  const out = new Map<number, { month: number; moveFrom?: number }>();
+  const taken = new Set<number>();
+  const waiting: { index: number; department: string; current?: number }[] = [];
+  rows.forEach((row, index) => {
+    const department = str(row.department);
+    if (!department) return;
+    const planned = months.filter((m) => str(row[auditScheduleKey(AUDIT_SCHEDULE_MONTH_KEYS[m], "Plan")]));
+    const done = months.filter((m) => str(row[auditScheduleKey(AUDIT_SCHEDULE_MONTH_KEYS[m], "Actual")]));
+    if (planned.length > 1 || (planned.length === 0 && done.length > 0)) return;
+    if (planned.length === 0) {
+      waiting.push({ index, department });
+      return;
+    }
+    const month = planned[0];
+    const mark = str(row[auditScheduleKey(AUDIT_SCHEDULE_MONTH_KEYS[month], "Plan")]);
+    const systems = /^x$/i.test(mark) && done.length === 0 && (month === auditMonth(department, year, half) || month === auditMonth(department, year - 1, half));
+    if (!systems) {
+      out.set(index, { month });
+      taken.add(month);
+    } else waiting.push({ index, department, current: month });
+  });
+  // The system's own X's keep their month when it is free, first come first kept.
+  const moving: typeof waiting = [];
+  for (const w of waiting) {
+    if (w.current !== undefined && !taken.has(w.current)) {
+      out.set(w.index, { month: w.current });
+      taken.add(w.current);
+    } else moving.push(w);
+  }
+  const free = shuffledMonths(year, half).filter((m) => !taken.has(m));
+  for (const w of moving) {
+    const month = free.shift() ?? auditMonth(w.department, year, half);
+    out.set(w.index, w.current !== undefined && w.current !== month ? { month, moveFrom: w.current } : { month });
+  }
+  return out;
+}
+
 /** The mark the paper puts under Plan in the month planned. */
 export const PLAN_MARK = "X";
 
@@ -89,12 +145,37 @@ export function auditDay(department: string, year: number, month: number, isClos
  */
 export function auditScheduleDue<T extends Cells>(rows: readonly T[], year: number, today: string, isClosedDay: ClosedDay): T[] | null {
   let changed = false;
-  const next = rows.map((row) => {
+  const own = year >= OWN_MONTH_FROM_YEAR ? HALVES.map((_, half) => halfMonths(rows, year, half)) : null;
+  const next = rows.map((row, rowIndex) => {
     const department = str(row.department);
     if (!department) return row;
     const cells: Cells = { ...row };
     for (let half = 0; half < HALVES.length; half++) {
       const months = HALVES[half];
+      if (own) {
+        const pick = own[half].get(rowIndex);
+        if (!pick) continue;
+        const day = auditDay(department, year, pick.month, isClosedDay);
+        if (!day) continue;
+        const planKey = auditScheduleKey(AUDIT_SCHEDULE_MONTH_KEYS[pick.month], "Plan");
+        const actualKey = auditScheduleKey(AUDIT_SCHEDULE_MONTH_KEYS[pick.month], "Actual");
+        if (pick.moveFrom !== undefined) {
+          cells[auditScheduleKey(AUDIT_SCHEDULE_MONTH_KEYS[pick.moveFrom], "Plan")] = "";
+          changed = true;
+        }
+        const plan = str(cells[planKey]);
+        if (plan && !/^x$/i.test(plan)) continue;
+        if (str(cells[actualKey])) continue;
+        if (!plan) {
+          cells[planKey] = PLAN_MARK;
+          changed = true;
+        }
+        if (day <= today) {
+          cells[actualKey] = paperDay(day);
+          changed = true;
+        }
+        continue;
+      }
       const planned = months.filter((m) => str(row[auditScheduleKey(AUDIT_SCHEDULE_MONTH_KEYS[m], "Plan")]));
       const done = months.filter((m) => str(row[auditScheduleKey(AUDIT_SCHEDULE_MONTH_KEYS[m], "Actual")]));
       let month: number;

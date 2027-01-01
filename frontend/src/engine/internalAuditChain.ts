@@ -274,8 +274,16 @@ function plansFromSchedules(today: string, out: AuditChainOutcome): void {
     if (!Array.isArray(rows)) continue;
     const year = scheduleYear(schedule);
     if (year < CHAIN_FROM_YEAR) continue;
+    // A plan already on file for the department and day counts as made even where the mark on the schedule was lost (a
+    // sheet saved from a page opened before the mark was written, §491): one audit day, one plan.
+    const planned = new Set(
+      live(AUDIT_PLAN_ID).flatMap((p) => (p.data?.rows ?? []).map((r) => `${str(r.auditDate)}|${str(r.function).toUpperCase()}`))
+    );
     const days = auditDaysOfSchedule(rows, year, addDays(today, PLAN_DAYS_AHEAD + 14), closed).filter(
-      (a) => !str(rows[a.rowIndex]?.[planMadeKey(a.month)]) && planDateFor(a.date, closed) <= today
+      (a) =>
+        !str(rows[a.rowIndex]?.[planMadeKey(a.month)]) &&
+        !planned.has(`${a.date}|${a.department.toUpperCase()}`) &&
+        planDateFor(a.date, closed) <= today
     );
     if (!days.length) continue;
     const marks: Record<number, Record<string, string>> = {};
@@ -315,7 +323,9 @@ function reportsFromPlans(today: string, out: AuditChainOutcome): void {
     const rows = plan.data?.rows;
     if (!Array.isArray(rows)) continue;
     const planDate = str(plan.data?.header?.date) || plan.dueDate;
-    if (Number(planDate.slice(0, 4)) < CHAIN_FROM_YEAR) continue;
+    // The year that counts is the audit's: the plan of a 6-January audit is dated the week before, in December (§491).
+    const auditYear = Math.max(Number(planDate.slice(0, 4)), ...rows.map((r) => Number(str(r.auditDate).slice(0, 4)) || 0));
+    if (auditYear < CHAIN_FROM_YEAR) continue;
     let marked = rows;
     let shown = rows;
     rows.forEach((row, ri) => {

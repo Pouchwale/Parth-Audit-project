@@ -15694,3 +15694,13 @@ The owner, 1-Jan-2027, with two workbooks: "So add this two in sys module and te
 - A line is added by a person each month (Add Row). Both are As Required: no sheet is made by itself and no score falls due. The two other dates of a line are written boxes, because his sheets say "NA" in them.
 - Neither number is on the Master List of Formats & Records (F/SYS/02) yet; that is the owner's to add.
 - Code: `data/seed/sysMonthlyRegisters490.ts`, `data/qcSuppliedOnFile.ts`; check: unit `sysMonthlyRegisters490`.
+
+## §491 F/SYS/05 each department its own month and date; F/SYS/06 and F/SYS/10 fill from it (1-Jan-2027)
+
+The owner, 1-Jan-2027: "tell me whether sys-05 will automatically fill's the plan and actual date or not and if not then it should so do it and make sure every department has unique date and month ... according to date sys-06 should also fill's fully by system itself so user will just need to verify and submit ... sys-06 is connected with sys-10 so it should also fill's automatically".
+
+- F/SYS/05 already wrote its X under Plan and the Actual day by itself (§469). From 2027 each of the six departments gets a month of its own in January-June and another in July-December, so no two departments share a month or a date. A month a person planned stays where it is; an X the system put in a month two departments share, with the audit not yet done, moves to a free month. 2024-2026 keep the months they were filled with (`OWN_MONTH_FROM_YEAR` = 2027).
+- F/SYS/06 (§480) is made a week before each audit day and filled: serial, date, team leader, auditors and their departments, function, audit date, time, auditor and auditee. A plan already on file for the department and day now counts as made even where the hidden mark on the schedule was lost (a page's own save could drop it, which made two plans for one day).
+- F/SYS/10 (§480) follows from the NC counts the auditor writes on F/SYS/06. The year checked is the audit's, not the plan's: a 6-January audit's plan is dated in December and was skipped before.
+- Findings, NC counts, root causes and signatures stay the auditor's and the auditee's. The system does not invent them, and the history of each record says what the system prepared.
+- Code: `engine/auditScheduleDates.ts` (halfMonths), `engine/internalAuditChain.ts`; checks: unit `auditSchedule491`, browser `tools/sys490.py` (10 checks, the browser clock set to 7-Jan-2027).
