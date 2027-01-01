@@ -15653,4 +15653,5 @@ The owner, 1-Jan-2027: "So now i want to make api for scores in project except s
 - `GET /api/v1/scores` with the secret key gives each person's name, GP3 ID, departments, minus score and counts, for this month, a period, a month or from - to. Super admins and accounts switched off are left out. No email, password, document or record is in an answer.
 - The figures are the dashboard's (§92, §486, §487): the same call over the same accounts, records, calendar and go-live date, run by DCRS's own engine.
 - It cannot change anything: its connections to the database are read only. The key is made at the first start, kept outside GitHub, and compared without giving away how much of it was right. 120 calls a minute; an answer is kept for a minute.
+- It starts by itself with Windows, and whichever of the program and its tunnel stops is started again (the owner, 1-Jan-2027: "Yes, set it up"): the task "DCRS scores API", `scripts/windows/start-scores-api.ps1`.
 - Code: `backend/scoresApi.ts`, `scripts/scores-api.ts`, `engineHost/entry.ts` (scoresOp); guide `docs/scores-api.md`; check: unit `scoresApi` (9).

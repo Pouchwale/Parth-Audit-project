@@ -84,3 +84,14 @@ Call it from the server, never from the page in the browser: a key in a page can
 - The key is made at the first start and kept in `backend/data/scores-api-key.txt` of the folder it runs from, which never goes to GitHub. To change it, delete the file and start the program again; the old key stops working at once.
 - `SCORES_PORT` (4105), `SCORES_API_KEY` (instead of the file), `DCRS_FOLDER` (the DCRS folder whose database is read, when the program runs from another folder), `EMBEDDED_PG_PORT` (5433) and `DATABASE_URL` can be set.
 - It works the scores out with the code of the folder it runs from. When the scoring rules of DCRS change, update that folder and start it again, or the two will differ.
+
+### Starting by itself
+
+`scripts\windows\start-scores-api.ps1` keeps the program and its ngrok tunnel running and starts again, within about 15 seconds, whichever stops. Once, in PowerShell, in the folder it runs from:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\start-scores-api.ps1 -Install -DcrsFolder "<the DCRS folder>"
+Start-ScheduledTask "DCRS scores API"
+```
+
+From then on Windows starts it one minute after this account signs in, as it does DCRS. `-Stop` stops everything until the next sign-in, `-Remove` takes the task away. What it did is in `logs\watch.log`.
