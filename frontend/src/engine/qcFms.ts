@@ -35,8 +35,8 @@ export const FMS_FREQUENCIES: { key: FmsFrequency; label: string }[] = [
 
 export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-/** The team as the owner named it on 1-Jan-2027; Kapila changes it on the page. */
-export const FMS_DEFAULT_MEMBER_NAMES = ["Roshni Senma", "Harsh Parmar", "Meet Patel"];
+/** The team as the QA Task List names it (§498, 2-Jan-2027; engine/qcFmsTaskList.ts); Kapila changes it on the page. */
+export const FMS_DEFAULT_MEMBER_NAMES = ["Meet Patel", "Arunkumar Shrimali", "Roshni Senma", "Harsh Parmar", "Kapila Barad"];
 
 export interface FmsMember {
   /** The sign-in address, lower case: how a member is known. */
@@ -78,6 +78,8 @@ export interface QcFms {
   members: FmsMember[];
   tasks: FmsTask[];
   done: FmsDone[];
+  /** Whose QA Task List lines are in (§498, engine/qcFmsTaskList.ts): set once each, never again. */
+  preset?: { id: string; applied: string[] };
 }
 
 export const EMPTY_FMS: QcFms = { members: [], tasks: [], done: [] };
@@ -112,7 +114,9 @@ export function readFms(value: unknown): QcFms {
     .filter(obj)
     .map((d) => ({ id: str(d.id), taskId: str(d.taskId), date: str(d.date), person: canon(str(d.person)), at: str(d.at), note: str(d.note) || undefined }))
     .filter((d) => d.taskId && d.date && d.person && d.at);
-  return { members, tasks, done };
+  const p = value.preset;
+  const preset = obj(p) && str(p.id) ? { id: str(p.id), applied: (Array.isArray(p.applied) ? p.applied : []).map(str).filter(Boolean) } : undefined;
+  return preset ? { members, tasks, done, preset } : { members, tasks, done };
 }
 
 // ---- Dates ------------------------------------------------------------------------
@@ -280,7 +284,7 @@ export function composeFmsWrite(stored: string | null, posted: unknown, who: { e
   const given = new Set(theirs.tasks.filter((t) => t.assignees.includes(me)).map((t) => t.id));
   const others = theirs.done.filter((d) => d.person !== me);
   const own = mine.done.filter((d) => d.person === me && given.has(d.taskId)).map((d) => ({ ...d, id: doneId(d.taskId, d.date, d.person) }));
-  return JSON.stringify({ members: theirs.members, tasks: theirs.tasks, done: [...others, ...own] });
+  return JSON.stringify({ members: theirs.members, tasks: theirs.tasks, done: [...others, ...own], ...(theirs.preset ? { preset: theirs.preset } : {}) });
 }
 
 /** Kapila Barad's account, by its sign-in or by the name it carries ("Kapila Barad", "Kapila B Barad"). */

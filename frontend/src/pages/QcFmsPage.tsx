@@ -27,6 +27,7 @@ import {
   type QcFms,
   type TaskDay,
 } from "../engine/qcFms";
+import { applyQaTaskList } from "../engine/qcFmsTaskList";
 import { useAppStore } from "../store/AppStore";
 import { useAuth } from "../store/AuthContext";
 import { addDays, formatDisplayDate, toISODate, todayISO } from "../utils/date";
@@ -89,6 +90,41 @@ export function useQcFms() {
     bump();
   };
   return { fms, save, now };
+}
+
+/**
+ * THE QA TASK LIST, SET BY ITSELF (§498, engine/qcFmsTaskList.ts): while Kapila Barad or the super admin has DCRS open,
+ * the PDF's people found among the accounts get their lists — once each; somebody whose account comes later (Arunkumar
+ * Shrimali) gets theirs then. Draws nothing. Not in demo mode.
+ */
+export function QaTaskListLoader() {
+  const { user } = useAuth();
+  const { mode } = useAppStore();
+  const { fms, save } = useQcFms();
+  const manager = mode !== "demo" && managesFms(user, isTestAccount);
+  const [people, setPeople] = useState<DirectoryPerson[] | null>(null);
+  useEffect(() => {
+    if (!manager) return;
+    let alive = true;
+    usersApi
+      .directory()
+      .then((res) => {
+        if (alive) setPeople(Array.isArray(res?.people) ? res.people : []);
+      })
+      .catch(() => {
+        if (alive) setPeople([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [manager]);
+  useEffect(() => {
+    if (!manager || !people || people.length === 0) return;
+    const r = applyQaTaskList(fms, people, new Date(), user?.email ?? user?.name ?? "");
+    if (r.changed) save(r.next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [manager, people, fms]);
+  return null;
 }
 
 /** The signed-in person's Done on a day's task, pressed or taken back. */

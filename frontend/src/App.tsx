@@ -43,7 +43,7 @@ import { PurchaseDrivePage } from "./pages/PurchaseDrivePage";
 import { PurchaseMasterDataPage } from "./pages/PurchaseMasterDataPage";
 import { SharpToolMasterPage } from "./pages/SharpToolMasterPage";
 import { QcOverviewPage } from "./pages/QcPages";
-import { QcFmsPage } from "./pages/QcFmsPage";
+import { QaTaskListLoader, QcFmsPage } from "./pages/QcFmsPage";
 import { UsersPage } from "./pages/UsersPage";
 import { FrequencyPage } from "./pages/FrequencyPage";
 import { NotificationsPage } from "./pages/NotificationsPage";
@@ -335,6 +335,8 @@ export function App() {
       {/* Mitra's reaction to work done on time or late — one toast, bottom left (REQUIREMENTS §64). */}
       {/* Where this person is, for the super admin's Live now (REQUIREMENTS §453). */}
       <PresenceBeat />
+      {/* The QA Task List set into the QC FMS by itself, while Kapila Barad or the super admin has DCRS open (§498). */}
+      <QaTaskListLoader />
       {/* Auditor mode (§456): no Mitra reactions, sounds or voice either. */}
       {!auditorMode() && <MitraReaction />}
       <Celebration />

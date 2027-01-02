@@ -15784,3 +15784,28 @@ will affect".
   `components/common/MyFmsCard.tsx`, `engine/performance.ts` (`fmsForScores`, `FMS_DOCUMENT`), `backend/storageRoutes.ts`; the key
   in `serverSync.ts`, `engineHost/entry.ts`, `backend/engineHost.ts`. Checks: unit `qcFms496`; the score, storage and engine-host
   suites; clicked through locally as Kapila, a member and the super admin; a member's forged write refused on the local server.
+
+## §498 QC FMS: the QA Task List set by itself — the PDF's five people and their 84 lines (2-Jan-2027)
+
+The owner, 2-Jan-2027, with Kapila Barad's "QA Task List" PDF and her allocation message: "So you need to automatically set the
+whatever the responsibility given in pdf so name present in pdf that much only names i want there no more or less for Arunkumar
+Shrimali i am making id password for it".
+
+- The PDF's people only: Meet Patel (11 lines), Arunkumar Shrimali (7), Roshni Senma (13), Harsh Parmar (27), Kapila Barad (26) — 84
+  tasks, each titled "Area: Assigned responsibility" word for word from the PDF ("RM – Flexo/Pouch: Vendor COA filing"), details
+  "QA Task List", all due by 18:00.
+- The PDF gives no frequency. A line that names one keeps it (Daily cleaning, Daily pest control: daily; Monthly cleaning, Monthly
+  HARA, the Monthly legal and BRCGS reviews: monthly). The rest: RM, PDQC, analysis, COA, SAP and inspection-record work daily;
+  shade cards, list of shade cards and the fly catcher weekly (Saturday); calibrations, Lux, test reliability, obsolete artwork, master
+  lists, complaints and objectives monthly (the 20th); MRM, internal audit plan/findings/NC, NC & CA, traceability and customer
+  feedback every 6 months (20 June, 20 December); audit schedule, audit risk assessment, mock withdrawal, site security and the three
+  SOCs yearly (20 December). Daily and weekly lines start the day after they are set. Kapila changes any of them on the page.
+- Set by itself while Kapila Barad or the super admin has DCRS open (any page): the people are found among the accounts by surname and
+  first name (Arun or Arunkumar; middle names allowed; two of a name — the one in QC, else nobody). The first time, the team becomes
+  exactly the PDF's people that have an account (anybody else leaves it and the running tasks). Each person's list goes in once; a
+  person with no account yet (Arunkumar Shrimali) gets theirs when the account is there. The item remembers whose list is in
+  (`preset`), so nothing is set twice and Kapila's later changes stay. A failed read of the accounts changes nothing.
+- The Team's suggested names are the PDF's five.
+- Code: `engine/qcFmsTaskList.ts` (the list, finding the people, `applyQaTaskList`), `engine/qcFms.ts` (`preset` kept by reads and by
+  a member's Done write), `pages/QcFmsPage.tsx` (`QaTaskListLoader`), `App.tsx`. Checks: unit `qcFms498`, `qcFms496`; storage suite;
+  locally: the super admin's dashboard set the four with accounts and took Vinay off, Arun's 7 went in when his account was made.
