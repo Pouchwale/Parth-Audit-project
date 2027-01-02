@@ -128,6 +128,15 @@ describe("the host, over a stand-in store", { timeout: 300_000 }, () => {
     assert.ok(!(await ids("QC")).includes("rec-hr-1"));
   });
 
+  it("lists the documents of one department, each saying its department", async () => {
+    const qc = await host.read(ADMIN, "documents", { department: "QC", limit: 200 });
+    const docs = (qc.body as { documents: { id: string; department: { code: string } | null }[] }).documents;
+    assert.ok(docs.length > 3);
+    for (const d of docs) assert.equal(d.department?.code, "QC", d.id);
+    const one = await host.read(ADMIN, "document", { id: docs[0].id });
+    assert.equal((one.body as { department: { code: string } }).department.code, "QC");
+  });
+
   it("finds records of one department only when a search is asked by department", async () => {
     const hits = async (department: string) =>
       JSON.stringify((await host.read(ADMIN, "search", { q: "Roshni", from: "2026-09-01", to: "2026-09-01", department })).body);

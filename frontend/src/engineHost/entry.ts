@@ -655,6 +655,7 @@ function brief(doc: DocumentDefinition): Obj {
     module: doc.module,
     section: doc.section ?? null,
     kind: doc.kind,
+    department: departmentOf(doc),
     schedule: { frequency: doc.frequency, rule: isReference(doc) ? "Reference only — no due dates" : scheduleLabel(doc) },
     department: departmentOf(doc),
     revisionNo: doc.revisionNo,
@@ -713,7 +714,10 @@ function documentsOp(args: Obj): Outcome {
   const limit = Math.max(1, Math.min(200, Number(args.limit) || 50));
   const offset = offsetOf(args.offset);
   if (!q) {
-    const all = paged(documentRepository.getAll(), offset, limit);
+    // THE DEVELOPER KIT (REQUIREMENTS §498): one department's documents when asked by department.
+    const code = str(args.department).trim().toUpperCase();
+    const every = documentRepository.getAll();
+    const all = paged(code ? every.filter((d) => departmentOf(d)?.code === code) : every, offset, limit);
     return done({ query: "", documents: all.items.map(brief), ...all.page, kept: [], notInDcrs: [] });
   }
   const found = findDocuments(q);
