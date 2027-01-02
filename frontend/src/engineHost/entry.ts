@@ -1322,6 +1322,17 @@ function listItem(r: RecordInstance, doc: DocumentDefinition | undefined): Obj {
   };
 }
 
+/**
+ * THE DEVELOPER KIT (REQUIREMENTS §498): a key reads one module whole. Given `department` (a code, QC, HR, ...), only the
+ * records of that department's documents, by the same rule the server keeps browsers to (departmentOfDocument); left
+ * out, every record the caller may see, as before.
+ */
+function departmentFilter(args: Obj): (r: { documentId: string }) => boolean {
+  const code = str(args.department).trim().toUpperCase();
+  if (!code) return () => true;
+  return (r) => departmentOfDocument(r.documentId, documentRepository.getByIdUnscoped(r.documentId)?.formatNo) === code;
+}
+
 function recordsOp(args: Obj): Outcome {
   const today = todayISO();
   const said = str(args.documentId);
@@ -1344,6 +1355,7 @@ function recordsOp(args: Obj): Outcome {
   const records = recordRepository
     .query({ ...(doc ? { documentId: doc.id } : {}), isDemo: false, fromDate: lo, toDate: hi })
     .filter((r) => !status || r.status === status)
+    .filter(departmentFilter(args))
     .sort((a, b) => compareISO(b.dueDate, a.dueDate) || (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
   const docs = new Map(documentRepository.getAll().map((d) => [d.id, d] as const));
   const page = paged(records, offsetOf(args.offset), limit);
@@ -1386,6 +1398,7 @@ function searchOp(args: Obj, who: Who): Outcome {
     const records = ids
       .flatMap((id) => recordRepository.query({ documentId: id, isDemo: false }))
       .filter(inRange)
+      .filter(departmentFilter(args))
       .sort((a, b) => compareISO(b.dueDate, a.dueDate));
     const page = paged(records, offset, limit);
     return done({ query: q, kind: "register", ...page.page, hits: page.items.map((r) => listItem(r, docs.get(r.documentId))) });
@@ -1396,7 +1409,8 @@ function searchOp(args: Obj, who: Who): Outcome {
   let status = ensureRecordIndex(opts);
   while (!status.ready && Date.now() - started < INDEX_BUILD_MS) status = ensureRecordIndex(opts);
   const res = searchRecords(reading.words, { ...opts, limit: 500, documentIds: docIds });
-  const hits = res.hits.filter(inRange);
+  const inModule = departmentFilter(args);
+  const hits = res.hits.filter(inRange).filter(inModule);
   const page = paged(hits, offset, limit);
   return done({
     query: q,
@@ -1610,6 +1624,15 @@ function figuresOp(args: Obj): Outcome {
 function peopleOp(args: Obj): Outcome {
   if (!hrMasterVisible()) return refuse(403, "not-your-department", "HR Master Data is kept by Human Resources, and this account is not kept to it.");
   const q = str(args.q);
+  // THE DEVELOPER KIT (REQUIREMENTS §498): the whole list for another system, with four fields only (the owner,
+  // 2-Jan-2027: name, GP3 No., designation and department; nothing else personal leaves the plant).
+  if (!q && args.all === true) {
+    const people = hrMasterRepository
+      .all()
+      .map((p) => ({ gp3No: p.gp3No, name: p.fullName, designation: p.designation, department: p.department }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    return done({ total: people.length, people });
+  }
   if (!q) return refuse(400, "bad-request", "q is needed: a name or a GP3 No.");
   const { exact, candidates } = searchPeople(q, hrMasterRepository.all(), 5);
   return done({

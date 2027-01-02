@@ -120,6 +120,31 @@ describe("the host, over a stand-in store", { timeout: 300_000 }, () => {
     assert.ok((all.body as { records: { recordId: string }[] }).records.some((r) => r.recordId === "rec-hr-1"));
   });
 
+  // THE DEVELOPER KIT (REQUIREMENTS §498): a key reads one module whole, asked by its department.
+  it("reads the records of one department when asked by department", async () => {
+    const ids = async (department: string) =>
+      ((await host.read(ADMIN, "records", { from: "2026-09-01", to: "2026-09-01", limit: 200, department })).body as { records: { recordId: string }[] }).records.map((r) => r.recordId);
+    assert.ok((await ids("HR")).includes("rec-hr-1"));
+    assert.ok(!(await ids("QC")).includes("rec-hr-1"));
+  });
+
+  it("finds records of one department only when a search is asked by department", async () => {
+    const hits = async (department: string) =>
+      JSON.stringify((await host.read(ADMIN, "search", { q: "Roshni", from: "2026-09-01", to: "2026-09-01", department })).body);
+    assert.ok((await hits("HR")).includes("rec-hr-1"));
+    assert.ok(!(await hits("QC")).includes("rec-hr-1"));
+  });
+
+  it("lists every HR Master line with four fields when asked for all, and still wants q otherwise", async () => {
+    const all = await host.read(ADMIN, "people", { all: true });
+    assert.equal(all.status, 200);
+    const people = (all.body as { people: Record<string, unknown>[]; total: number }).people;
+    assert.ok(people.length > 5);
+    assert.equal((all.body as { total: number }).total, people.length);
+    for (const p of people) assert.deepEqual(Object.keys(p).sort(), ["department", "designation", "gp3No", "name"]);
+    assert.equal((await host.read(ADMIN, "people", {})).status, 400);
+  });
+
   it("what somebody else stored is seen at the next request", async () => {
     const records = store.get<unknown[]>("records");
     store.put("records", [...records, record("rec-qc-browser", "qc-viscosity", "2026-09-10")]);
