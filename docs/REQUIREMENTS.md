@@ -15785,6 +15785,20 @@ will affect".
   in `serverSync.ts`, `engineHost/entry.ts`, `backend/engineHost.ts`. Checks: unit `qcFms496`; the score, storage and engine-host
   suites; clicked through locally as Kapila, a member and the super admin; a member's forged write refused on the local server.
 
+## §499 Developer kit: read-only API keys and addresses for other systems, every module (2-Jan-2027)
+
+The owner, 2-Jan-2027: "So you need to create the developer kit , end points, api inside frontend in superadmin so in that i can give api, end point and make all module api so i need that in frontend". He chose read only, and that the keys are answered by the Scores API program (§488) already running on the plant PC behind its tunnel. First use: a portal built in Replit shows the users' scores.
+
+- A new page, **Developer kit** (`/developer-kit`), in the super admin's menu, and for nobody else (the server refuses anyone who is not role admin):
+  - **Public address**: the tunnel's `https://` address. Links, curl lines and the guide are made with it.
+  - **Keys**: each made for one system, with the modules it may read ticked (the ten departments and Scores). A key is shown once, when made, with Copy; DCRS keeps only its fingerprint (`app_storage` scope `developer-kit`, which is never sent to a browser). Switch off, switch on, delete (asked twice). Each is written in the activity log without the key.
+  - **Addresses**: every module's addresses, with Copy link and Copy curl (never with a key); the OpenAPI file and a developer guide to download.
+  - **Try it**: paste a key and an address; DCRS's server calls the program on this PC and shows the answer. The key is not kept.
+- The program (`npm run scores-api`, port 4105) now also answers, for a key: `GET /api/v1/modules`; `GET /api/v1/{module}/documents`, `/documents/{id}`, `/records`, `/records/search`, `/records/{id}`; `GET /api/v1/people` (HR ticked: name, GP3 No., designation and department, nothing else; the owner, 2-Jan-2027); `GET /api/v1/equipment` (MNT ticked); `GET /api/v1/scores` (Scores ticked; the old scores key still works).
+- A key reads exactly the modules ticked. Anything of another module is answered "not found", so a key cannot learn it exists. The buttons and links that only mean something to a person signed in to DCRS are taken out of the answers. 120 calls a minute per key. A key switched off or deleted stops within a minute. Nothing can be written.
+- Going live needs: the DCRS build and one DCRS restart (new server routes), and the Scores API folder moved to the same commit and its task restarted.
+- Code: `backend/developerKitKeys.ts`, `backend/developerKitRoutes.ts`, `backend/developerKitApi.ts`, `backend/scoresApi.ts`, `scripts/scores-api.ts`, `frontend/src/engineHost/entry.ts` (`department` on documents/records/search; `people` with `all`), `frontend/src/data/developerKitEndpoints.ts`, `frontend/src/pages/DeveloperKitPage.tsx`. Checks: `backend/tests/developerKitKeys.test.ts`, `developerKitRoutes.test.ts`, `developerKitApi.test.ts`, `engineHost.test.ts`, `frontend/tests/developerKitEndpoints.test.ts`.
+
 ## §498 QC FMS: the QA Task List set by itself — the PDF's five people and their 84 lines (2-Jan-2027)
 
 The owner, 2-Jan-2027, with Kapila Barad's "QA Task List" PDF and her allocation message: "So you need to automatically set the

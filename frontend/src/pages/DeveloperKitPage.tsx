@@ -5,7 +5,7 @@ import { curlFor, developerGuide, endpointsFor, exampleLink, KIT_PAGE_MODULES, k
 import { useAuth } from "../store/AuthContext";
 import { downloadBlob } from "../utils/csv";
 
-// THE DEVELOPER KIT — /developer-kit, the super admin's own (REQUIREMENTS §498).
+// THE DEVELOPER KIT — /developer-kit, the super admin's own (REQUIREMENTS §499).
 //
 // The owner, 2-Jan-2027: "So you need to create the developer kit , end points, api inside frontend in superadmin so in
 // that i can give api, end point and make all module api so i need that in frontend". Read only (the owner's choice),

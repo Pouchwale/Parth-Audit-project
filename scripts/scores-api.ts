@@ -6,7 +6,7 @@
 // DCRS's server is not touched: this opens DCRS's database by itself, and every connection is READ ONLY, so PostgreSQL
 // refuses any change. DCRS's server must be running, since it is the one that starts the database.
 //
-// It also answers the Developer kit's read-only addresses for every module (backend/developerKitApi.ts, §498), with
+// It also answers the Developer kit's read-only addresses for every module (backend/developerKitApi.ts, §499), with
 // the keys the super admin makes on DCRS's Developer kit page.
 //
 //   SCORES_PORT       the port, 4105 unless given
@@ -85,7 +85,7 @@ async function accounts(): Promise<ScoreAccount[]> {
 }
 
 const engine = createEngineHost({ store });
-/** The Developer kit's key list (REQUIREMENTS §498), written by DCRS's server; only its digests are in it. */
+/** The Developer kit's key list (REQUIREMENTS §499), written by DCRS's server; only its digests are in it. */
 async function kitList(): Promise<string | null> {
   const { rows } = await pool.query<{ value: string | null }>("SELECT value FROM app_storage WHERE scope = $1 AND key = $2", [KIT_SCOPE, KIT_KEY]);
   return rows[0]?.value ?? null;

@@ -1,4 +1,4 @@
-// THE DEVELOPER KIT'S KEY LIST (REQUIREMENTS §498), backend/developerKitKeys.ts:
+// THE DEVELOPER KIT'S KEY LIST (REQUIREMENTS §499), backend/developerKitKeys.ts:
 //   * a key is made with a name and the modules it may read, shown once, kept only as its digest;
 //   * a key switched off or deleted is found no more;
 //   * a broken or missing list is an empty list, and the public address is an https address with no path.

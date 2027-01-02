@@ -120,7 +120,7 @@ describe("the host, over a stand-in store", { timeout: 300_000 }, () => {
     assert.ok((all.body as { records: { recordId: string }[] }).records.some((r) => r.recordId === "rec-hr-1"));
   });
 
-  // THE DEVELOPER KIT (REQUIREMENTS §498): a key reads one module whole, asked by its department.
+  // THE DEVELOPER KIT (REQUIREMENTS §499): a key reads one module whole, asked by its department.
   it("reads the records of one department when asked by department", async () => {
     const ids = async (department: string) =>
       ((await host.read(ADMIN, "records", { from: "2026-09-01", to: "2026-09-01", limit: 200, department })).body as { records: { recordId: string }[] }).records.map((r) => r.recordId);

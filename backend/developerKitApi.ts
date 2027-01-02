@@ -1,4 +1,4 @@
-// THE DEVELOPER KIT'S ADDRESSES (REQUIREMENTS §498), answered by the Scores API program (backend/scoresApi.ts,
+// THE DEVELOPER KIT'S ADDRESSES (REQUIREMENTS §499), answered by the Scores API program (backend/scoresApi.ts,
 // scripts/scores-api.ts) beside the scores, on the same port and tunnel, READ ONLY.
 //
 //   GET /api/v1/modules                          the modules this key may read

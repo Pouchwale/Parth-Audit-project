@@ -1,4 +1,4 @@
-// THE DEVELOPER KIT'S ADDRESSES ON THE SCORES API PROGRAM (REQUIREMENTS §498), backend/developerKitApi.ts in
+// THE DEVELOPER KIT'S ADDRESSES ON THE SCORES API PROGRAM (REQUIREMENTS §499), backend/developerKitApi.ts in
 // backend/scoresApi.ts:
 //   * a key reads its ticked modules and nothing else: another module's list, document or record is "not found";
 //   * a key switched off or deleted stops within a minute; a missing or broken key list is no keys;

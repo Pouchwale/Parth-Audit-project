@@ -713,7 +713,7 @@ function documentsOp(args: Obj): Outcome {
   const limit = Math.max(1, Math.min(200, Number(args.limit) || 50));
   const offset = offsetOf(args.offset);
   if (!q) {
-    // THE DEVELOPER KIT (REQUIREMENTS §498): one department's documents when asked by department.
+    // THE DEVELOPER KIT (REQUIREMENTS §499): one department's documents when asked by department.
     const code = str(args.department).trim().toUpperCase();
     const every = documentRepository.getAll();
     const all = paged(code ? every.filter((d) => departmentOf(d)?.code === code) : every, offset, limit);
@@ -1326,7 +1326,7 @@ function listItem(r: RecordInstance, doc: DocumentDefinition | undefined): Obj {
 }
 
 /**
- * THE DEVELOPER KIT (REQUIREMENTS §498): a key reads one module whole. Given `department` (a code, QC, HR, ...), only the
+ * THE DEVELOPER KIT (REQUIREMENTS §499): a key reads one module whole. Given `department` (a code, QC, HR, ...), only the
  * records of that department's documents, by the same rule the server keeps browsers to (departmentOfDocument); left
  * out, every record the caller may see, as before.
  */
@@ -1627,7 +1627,7 @@ function figuresOp(args: Obj): Outcome {
 function peopleOp(args: Obj): Outcome {
   if (!hrMasterVisible()) return refuse(403, "not-your-department", "HR Master Data is kept by Human Resources, and this account is not kept to it.");
   const q = str(args.q);
-  // THE DEVELOPER KIT (REQUIREMENTS §498): the whole list for another system, with four fields only (the owner,
+  // THE DEVELOPER KIT (REQUIREMENTS §499): the whole list for another system, with four fields only (the owner,
   // 2-Jan-2027: name, GP3 No., designation and department; nothing else personal leaves the plant).
   if (!q && args.all === true) {
     const people = hrMasterRepository

@@ -1,4 +1,4 @@
-// THE DEVELOPER KIT'S KEY LIST (REQUIREMENTS §498; the owner, 2-Jan-2027: "create the developer kit, end points, api
+// THE DEVELOPER KIT'S KEY LIST (REQUIREMENTS §499; the owner, 2-Jan-2027: "create the developer kit, end points, api
 // inside frontend in superadmin so in that i can give api, end point and make all module api"; read only).
 //
 // The super admin makes a key for another system (the GP3 portal, an online page of scores), with the modules it may

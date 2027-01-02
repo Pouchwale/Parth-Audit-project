@@ -838,7 +838,7 @@ export const backupApi = {
   remove: (name: string) => api.del<BackupStatus>(`/backup/files/${encodeURIComponent(name)}`),
 };
 
-// THE DEVELOPER KIT (backend/developerKitRoutes.ts, REQUIREMENTS §498): the super admin's read-only API keys for other
+// THE DEVELOPER KIT (backend/developerKitRoutes.ts, REQUIREMENTS §499): the super admin's read-only API keys for other
 // systems. A key is shown once, when it is made; afterwards only its name, modules and state come back.
 export interface DeveloperKitKey {
   id: string;

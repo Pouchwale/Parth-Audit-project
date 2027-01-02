@@ -1,4 +1,4 @@
-// THE DEVELOPER KIT'S ROUTES ON DCRS'S SERVER (REQUIREMENTS §498), backend/developerKitRoutes.ts:
+// THE DEVELOPER KIT'S ROUTES ON DCRS'S SERVER (REQUIREMENTS §499), backend/developerKitRoutes.ts:
 //   * the super admin alone makes, switches off and on, deletes keys and sets the public address;
 //   * the key is in the answer that makes it and nowhere else: not stored, not listed, not logged;
 //   * Try it forwards one call to the API program, and says so in words when the program is not running.

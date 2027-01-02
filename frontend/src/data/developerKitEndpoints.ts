@@ -1,4 +1,4 @@
-// THE DEVELOPER KIT'S LIST OF ADDRESSES (REQUIREMENTS §498): what the Scores API program answers for a key
+// THE DEVELOPER KIT'S LIST OF ADDRESSES (REQUIREMENTS §499): what the Scores API program answers for a key
 // (backend/developerKitApi.ts, backend/scoresApi.ts), written once here for the super admin's Developer kit page — its
 // lists per module, the links and curl lines it copies (never with a key), the OpenAPI file and the guide it downloads.
 import { PLANT_DEPARTMENTS } from "./seed/documentDepartments";

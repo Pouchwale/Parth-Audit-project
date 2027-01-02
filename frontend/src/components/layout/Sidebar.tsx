@@ -634,7 +634,7 @@ const ACCESS_ITEM: NavItem = { to: "/access", labelKey: "nav.accessDashboard", i
 const MASTER_LIST_ITEM: NavItem = { to: "/master-list", labelKey: "nav.masterList", icon: FiList };
 // Each account's documents, each openable (REQUIREMENTS §462).
 const USER_MASTER_LIST_ITEM: NavItem = { to: "/user-master-list", labelKey: "nav.userMasterList", icon: FiUsers };
-// The Developer kit: read-only API keys for other systems (REQUIREMENTS §498).
+// The Developer kit: read-only API keys for other systems (REQUIREMENTS §499).
 const DEVELOPER_KIT_ITEM: NavItem = { to: "/developer-kit", labelKey: "nav.developerKit", icon: FiCode };
 // INDEXING is the super admin's too (indexing/IndexingPage.tsx): every format and document, its versions and formulas.
 const INDEXING_ITEM: NavItem = { to: "/indexing", labelKey: "nav.indexing", icon: FiList };

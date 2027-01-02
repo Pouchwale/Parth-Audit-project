@@ -1,4 +1,4 @@
-// THE DEVELOPER KIT'S ROUTES ON DCRS'S SERVER (REQUIREMENTS §498), for the super admin's Developer kit page.
+// THE DEVELOPER KIT'S ROUTES ON DCRS'S SERVER (REQUIREMENTS §499), for the super admin's Developer kit page.
 //
 //   GET    /api/developer-kit                    the keys (never a key, never a digest) and the public address
 //   POST   /api/developer-kit/keys               { name, modules } -> 201 { key, made }: the key shown this once

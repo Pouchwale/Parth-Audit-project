@@ -1,4 +1,4 @@
-// THE DEVELOPER KIT'S LIST OF ADDRESSES (REQUIREMENTS §498), data/developerKitEndpoints.ts: what the page lists per
+// THE DEVELOPER KIT'S LIST OF ADDRESSES (REQUIREMENTS §499), data/developerKitEndpoints.ts: what the page lists per
 // module, the links and curl lines it copies (never with a key), the OpenAPI file and the guide it downloads.
 // Run: npm run test:unit -- developerKitEndpoints
 import assert from "node:assert/strict";

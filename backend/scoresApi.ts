@@ -47,7 +47,7 @@ export interface ScoresApiDeps {
   now?: () => number;
   log?: (line: string) => void;
   /**
-   * The Developer kit's key list (REQUIREMENTS §498, app_storage developer-kit/keys), read only. Given, the program
+   * The Developer kit's key list (REQUIREMENTS §499, app_storage developer-kit/keys), read only. Given, the program
    * also answers every module's read addresses (backend/developerKitApi.ts), and a kit key with Scores ticked reads the
    * scores too; left out, it answers the scores alone, as before.
    */
@@ -140,7 +140,7 @@ export function createScoresApi(deps: ScoresApiDeps): Express {
         return refuse(res, 429, "too-many", "Too many calls. Try again in a minute.");
       }
     } else {
-      // A Developer kit key (§498): the scores only when Scores is ticked on it; another kit key finds nothing here.
+      // A Developer kit key (§499): the scores only when Scores is ticked on it; another kit key finds nothing here.
       const kitKey = kit ? await kit.keyFor(req) : null;
       if (!kitKey) {
         res.set("WWW-Authenticate", "Bearer");

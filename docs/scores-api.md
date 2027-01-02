@@ -78,6 +78,23 @@ const { people, generatedAt } = await res.json();
 
 Call it from the server, never from the page in the browser: a key in a page can be read by anybody who opens it.
 
+## The Developer kit's addresses (§499)
+
+The same program also answers the keys the super admin makes on DCRS's **Developer kit** page (`/developer-kit`). Each key reads only the modules ticked for it, and reads only.
+
+| Address | Needs |
+|---|---|
+| `GET /api/v1/modules` | any kit key: its name and modules |
+| `GET /api/v1/{module}/documents`, `/documents/{id}` | the module ticked (`qc`, `hr`, `prd`, ...) |
+| `GET /api/v1/{module}/records?from=&to=&status=&documentId=&limit=&offset=` | the module ticked |
+| `GET /api/v1/{module}/records/search?q=` | the module ticked |
+| `GET /api/v1/{module}/records/{id}` | the module ticked |
+| `GET /api/v1/people` | HR ticked: name, GP3 No., designation, department |
+| `GET /api/v1/equipment` | MNT ticked |
+| `GET /api/v1/scores` | Scores ticked, or the old scores key |
+
+The key goes in `Authorization: Bearer`, `X-API-Key` or `?key=`, as above. Another module's address or thing is 404. The page's "Developer guide" button downloads the guide to hand to the other system's developer; send the key separately.
+
 ## Running it on the plant's PC
 
 - `npm run scores-api`. DCRS must be running, since it starts the database.
