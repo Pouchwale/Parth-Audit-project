@@ -95,6 +95,10 @@ The same program also answers the keys the super admin makes on DCRS's **Develop
 
 The key goes in `Authorization: Bearer`, `X-API-Key` or `?key=`, as above. Another module's address or thing is 404. The page's "Developer guide" button downloads the guide to hand to the other system's developer; send the key separately.
 
+## The DCRS API (§501)
+
+The same program also answers the DCRS API's keys (`DcrsApi…`, made in the Developer kit's "DCRS API (Send + Ask)" section) and sends their submodules to the other app, the OneDesk CRM way. Its guide for the other app's developer is `docs/dcrs-api.md`.
+
 ## Running it on the plant's PC
 
 - `npm run scores-api`. DCRS must be running, since it starts the database.

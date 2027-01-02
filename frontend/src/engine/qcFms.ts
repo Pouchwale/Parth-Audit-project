@@ -20,7 +20,7 @@
 // (its start date or the day it was made, the later) never counts, and a daily task skips the days the plant is closed.
 //
 // Pure: no reading or writing here (data/repositories/qcFmsRepository.ts keeps the item).
-import type { Outcome } from "./latenessCore";
+import type { Outcome } from "./latenessCore.js";
 
 export type FmsFrequency = "once" | "daily" | "weekly" | "monthly" | "six-monthly" | "yearly";
 

@@ -15,7 +15,7 @@ import { createScoresApi } from "../scoresApi.ts";
 
 const OLD_KEY = "old-scores-key-0123456789-0123456789-0123";
 const NOW = new Date("2027-01-02T10:00:00Z");
-let list: KitList = { keys: [], publicAddress: "" };
+let list: KitList = { keys: [], publicAddress: "", apiKeys: [] };
 const make = (name: string, modules: string[]): { key: string; id: string } => {
   const out = addKey(list, { name, modules }, "admin@gpp.local", NOW);
   if ("wrong" in out) throw new Error(out.wrong);

@@ -95,7 +95,7 @@ export function registerKitRoutes(app: Express, deps: KitRouteDeps): KitRoutes {
     } catch (err) {
       log(`[kit api] could not read the key list: ${err instanceof Error ? err.message : String(err)}`);
       // Kept through a short outage, never longer: past LIST_TRUSTED_MS since the last good read, no key at all.
-      const list = held && now() - held.goodAt < LIST_TRUSTED_MS ? held.list : { keys: [], publicAddress: "" };
+      const list = held && now() - held.goodAt < LIST_TRUSTED_MS ? held.list : { keys: [], publicAddress: "", apiKeys: [] };
       held = { at: now(), goodAt: held?.goodAt ?? 0, list };
       return list;
     }

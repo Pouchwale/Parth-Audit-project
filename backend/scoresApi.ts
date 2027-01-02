@@ -18,6 +18,7 @@
 // a minute, so a busy page on the other system asks the plant's PC for little.
 import crypto from "node:crypto";
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
+import { registerDcrsApi, type ReadScope } from "./dcrsApi.ts";
 import { registerKitRoutes, type KitRoutes } from "./developerKitApi.ts";
 import type { EngineAnswer, EngineCaller } from "./engineHost.ts";
 
@@ -52,6 +53,12 @@ export interface ScoresApiDeps {
    * scores too; left out, it answers the scores alone, as before.
    */
   kitList?: () => Promise<string | null>;
+  /**
+   * The DCRS API's submodule readers (REQUIREMENTS §501, backend/dcrsApi.ts scopeReaders). Given with kitList, the
+   * program also answers /api/v1/me and each submodule's address for the DCRS API keys; `used` hears of each admitted call.
+   */
+  readScope?: ReadScope;
+  used?: (keyId: string) => void;
 }
 
 /** The engine's caller: the system itself, which reads every department. */
@@ -124,6 +131,7 @@ export function createScoresApi(deps: ScoresApiDeps): Express {
   });
 
   const kit: KitRoutes | null = deps.kitList ? registerKitRoutes(app, { kitList: deps.kitList, read: deps.read, now, log }) : null;
+  if (deps.kitList && deps.readScope) registerDcrsApi(app, { kitList: deps.kitList, readScope: deps.readScope, used: deps.used, now, log });
 
   app.get("/api/v1/scores", async (req: Request, res: Response): Promise<void> => {
     const bearer = /^Bearer\s+(\S+)$/i.exec(req.get("authorization") ?? "")?.[1];

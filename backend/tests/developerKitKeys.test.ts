@@ -18,7 +18,7 @@ import {
   type KitList,
 } from "../developerKitKeys.ts";
 
-const EMPTY: KitList = { keys: [], publicAddress: "" };
+const EMPTY: KitList = { keys: [], publicAddress: "", apiKeys: [] };
 const NOW = new Date("2027-01-02T10:00:00Z");
 
 function made(list: KitList, name: string, modules: string[]) {

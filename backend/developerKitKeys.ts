@@ -8,6 +8,7 @@
 // (backend/developerKitApi.ts). Nothing here reads or writes: these are the list's rules alone.
 import crypto from "node:crypto";
 import { PLANT_DEPARTMENTS } from "../frontend/src/data/seed/documentDepartments.ts";
+import { isApiKey, publicApiKey, type ApiKey, type PublicApiKey } from "./dcrsApiKeys.ts";
 
 export const KIT_SCOPE = "developer-kit";
 export const KIT_KEY = "keys";
@@ -29,11 +30,13 @@ export interface KitKey {
 export interface KitList {
   keys: KitKey[];
   publicAddress: string;
+  /** The DCRS API's keys (§501, backend/dcrsApiKeys.ts), kept in the same item so one write never loses the other. */
+  apiKeys: ApiKey[];
 }
 
 export type PublicKitKey = Omit<KitKey, "digest">;
 
-const EMPTY = (): KitList => ({ keys: [], publicAddress: "" });
+const EMPTY = (): KitList => ({ keys: [], publicAddress: "", apiKeys: [] });
 
 export function digestOf(key: string): string {
   return crypto.createHash("sha256").update(key).digest("hex");
@@ -63,9 +66,20 @@ export function parseKitList(value: string | null): KitList {
   try {
     const o = JSON.parse(value) as Record<string, unknown>;
     if (!o || !Array.isArray(o.keys)) return EMPTY();
-    return { keys: o.keys.filter(isKey), publicAddress: typeof o.publicAddress === "string" ? o.publicAddress : "" };
+    return { keys: o.keys.filter(isKey), publicAddress: typeof o.publicAddress === "string" ? o.publicAddress : "", apiKeys: Array.isArray(o.apiKeys) ? o.apiKeys.filter(isApiKey) : [] };
   } catch {
     return EMPTY();
+  }
+}
+
+/** True when a list is stored but cannot be read: then no key works, and the super admin's page says so (§501). */
+export function isBrokenKitList(value: string | null): boolean {
+  if (!value) return false;
+  try {
+    const o = JSON.parse(value) as Record<string, unknown>;
+    return !o || !Array.isArray(o.keys) || (o.apiKeys !== undefined && (!Array.isArray(o.apiKeys) || !o.apiKeys.every(isApiKey)));
+  } catch {
+    return true;
   }
 }
 
@@ -122,8 +136,8 @@ export function setAddress(list: KitList, address: string): KitList | { wrong: s
   return { ...list, publicAddress: url.origin };
 }
 
-export function publicList(list: KitList): { keys: PublicKitKey[]; publicAddress: string } {
-  return { keys: list.keys.map(({ digest: _digest, ...k }) => k), publicAddress: list.publicAddress };
+export function publicList(list: KitList, now: Date = new Date()): { keys: PublicKitKey[]; publicAddress: string; apiKeys: PublicApiKey[] } {
+  return { keys: list.keys.map(({ digest: _digest, ...k }) => k), publicAddress: list.publicAddress, apiKeys: list.apiKeys.map((k) => publicApiKey(k, now)) };
 }
 
 /** The switched-on key that is this one, compared by digest in constant time; null for any other. */

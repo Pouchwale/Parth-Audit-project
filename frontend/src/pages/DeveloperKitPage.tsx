@@ -3,6 +3,7 @@ import { FiCopy, FiDownload, FiKey, FiPlay, FiTrash2 } from "react-icons/fi";
 import { ApiError, developerKitApi, type DeveloperKitKey, type DeveloperKitList } from "../api/client";
 import { curlFor, developerGuide, endpointsFor, exampleLink, KIT_PAGE_MODULES, kitModuleName, openApiDocument, type KitEndpoint } from "../data/developerKitEndpoints";
 import { useAuth } from "../store/AuthContext";
+import { DcrsApiSection } from "./DcrsApiSection";
 import { downloadBlob } from "../utils/csv";
 
 // THE DEVELOPER KIT — /developer-kit, the super admin's own (REQUIREMENTS §499).
@@ -273,6 +274,9 @@ export function DeveloperKitPage() {
           </button>
         </div>
       </section>
+
+      {/* THE DCRS API, SEND + ASK (§501) */}
+      <DcrsApiSection list={list} onList={setList} copyNote={copyNote} />
 
       {/* THE ADDRESSES */}
       <section className="card mb-4" data-section="developer-kit-endpoints">

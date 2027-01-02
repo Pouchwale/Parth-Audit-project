@@ -851,6 +851,36 @@ export interface DeveloperKitKey {
 export interface DeveloperKitList {
   keys: DeveloperKitKey[];
   publicAddress: string;
+  /** The DCRS API's keys (§501); never the key itself. */
+  apiKeys?: DcrsApiKey[];
+  /** The stored key list cannot be read: no key works until it is fixed. */
+  listBroken?: boolean;
+}
+
+// THE DCRS API (backend/dcrsApiKeys.ts, backend/apiSender.ts, REQUIREMENTS §501): keys made the OneDesk CRM way, which the
+// other app asks with (GET /api/v1/...) and DCRS sends with (to the other app's address, every 10 minutes).
+export interface DcrsApiKey {
+  id: string;
+  name: string;
+  last4: string;
+  scopes: { id: string; access: "read" | "act" }[];
+  address: string | null;
+  createdAt: string;
+  createdBy: string;
+  expiresAt: string | null;
+  removedAt: string | null;
+  removedBy: string | null;
+  state: "active" | "expired" | "removed";
+}
+export interface DcrsApiSendStatus {
+  working: boolean | null;
+  sending: boolean;
+  lastTriedAt: string | null;
+  lastOkAt: string | null;
+  confirmed: number;
+  waiting: number;
+  problem: string | null;
+  lastUsedAt: string | null;
 }
 
 export const developerKitApi = {
@@ -861,6 +891,15 @@ export const developerKitApi = {
   setAddress: (address: string) => api.put<DeveloperKitList>("/developer-kit/address", { address }),
   /** Calls the API program with a key, through DCRS's server (the key never goes to another site from the browser). */
   tryIt: (key: string, path: string) => api.post<{ status: number; body: unknown }>("/developer-kit/try", { key, path }),
+};
+
+export const dcrsApiKeysApi = {
+  make: (input: { name: string; scopes: string[]; lasts: string; address: string }) => api.post<{ key: string; made: DcrsApiKey }>("/developer-kit/api-keys", input),
+  setAddress: (id: string, address: string) => api.put<DeveloperKitList>(`/developer-kit/api-keys/${encodeURIComponent(id)}/address`, { address }),
+  remove: (id: string) => api.post<DeveloperKitList>(`/developer-kit/api-keys/${encodeURIComponent(id)}/remove`, {}),
+  deleteFromList: (id: string) => api.del<DeveloperKitList>(`/developer-kit/api-keys/${encodeURIComponent(id)}`),
+  status: () => api.get<{ listBroken: boolean; keys: Record<string, DcrsApiSendStatus> }>("/developer-kit/api-status"),
+  sendNow: (id: string) => api.post<DcrsApiSendStatus>(`/developer-kit/api-keys/${encodeURIComponent(id)}/send-now`, {}),
 };
 
 // THE CUSTOMER NAMES FROM THE GP3 MASTER PORTAL (backend/customerPortal.ts), from this system's own server.

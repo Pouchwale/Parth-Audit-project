@@ -9,10 +9,17 @@
 // It also answers the Developer kit's read-only addresses for every module (backend/developerKitApi.ts, §499), with
 // the keys the super admin makes on DCRS's Developer kit page.
 //
+// And the DCRS API (§501, backend/dcrsApi.ts, backend/apiSender.ts): /api/v1/me and the submodules' addresses for the DCRS
+// API keys, and the sender that sends each key's submodules to the other app's address (2 minutes after it starts, then
+// every 10). Its state is backend/data/api-sender-state.json of this folder; the full keys are unlocked with the DCRS
+// folder's backend/data/api-key-secret. DCRS's server asks the sender's status and Send now on a second port, on this
+// computer alone and never tunnelled.
+//
 //   SCORES_PORT       the port, 4105 unless given
 //   SCORES_API_KEY    the secret key; unset, the one in backend/data/scores-api-key.txt, made at the first start
 //   DCRS_FOLDER       the DCRS folder whose own database is read; this folder unless given
 //   DATABASE_URL      a PostgreSQL server to read instead
+//   SCORES_CONTROL_PORT  the sender's local port for DCRS's server, SCORES_PORT + 1 unless given
 import crypto from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -22,8 +29,13 @@ import { createEngineHost, type EngineStore } from "../backend/engineHost.ts";
 import { dataDir, repoRoot } from "../backend/paths.ts";
 import { createScoresApi, type ScoreAccount } from "../backend/scoresApi.ts";
 import { KIT_KEY, KIT_SCOPE } from "../backend/developerKitKeys.ts";
+import { scopeReaders } from "../backend/dcrsApi.ts";
+import { loadSecret, SECRET_FILE_NAME } from "../backend/dcrsApiKeys.ts";
+import { createSender, createSenderControl } from "../backend/apiSender.ts";
 
 const PORT = Number(process.env.SCORES_PORT || 4105);
+const CONTROL_PORT = Number(process.env.SCORES_CONTROL_PORT || PORT + 1);
+const SECRET_FILE = path.join(process.env.DCRS_FOLDER || repoRoot, "backend", "data", SECRET_FILE_NAME);
 const KEY_FILE = path.join(dataDir, "scores-api-key.txt");
 
 function secretKey(): string {
@@ -91,12 +103,34 @@ async function kitList(): Promise<string | null> {
   return rows[0]?.value ?? null;
 }
 
-const app = createScoresApi({ key: secretKey(), accounts, kitList, read: (caller, op, args) => engine.read(caller, op, args) });
+const read = (caller: Parameters<typeof engine.read>[0], op: string, args: Record<string, unknown>) => engine.read(caller, op, args);
+const readScope = scopeReaders({ read, accounts });
+const sender = createSender({
+  kitList,
+  readScope,
+  secret: () => {
+    try {
+      return loadSecret(SECRET_FILE, false);
+    } catch {
+      return null;
+    }
+  },
+  stateFile: path.join(dataDir, "api-sender-state.json"),
+});
+const app = createScoresApi({ key: secretKey(), accounts, kitList, read, readScope, used: sender.used });
 const server = app.listen(PORT, "127.0.0.1", () => {
   console.log(`Scores API ready on http://127.0.0.1:${PORT}/api/v1/scores (this computer alone, read only).`);
   engine.warm().catch((err: unknown) => console.error("[scores api] the engine did not start:", err instanceof Error ? err.message : err));
 });
 server.on("error", (err) => {
   console.error(`[scores api] could not listen on port ${PORT}: ${err.message}`);
+  process.exit(1);
+});
+const control = createSenderControl(sender).listen(CONTROL_PORT, "127.0.0.1", () => {
+  console.log(`DCRS API sender ready: first run in 2 minutes, then every 10 (status for DCRS on 127.0.0.1:${CONTROL_PORT}).`);
+  sender.start();
+});
+control.on("error", (err) => {
+  console.error(`[dcrs api sender] could not listen on port ${CONTROL_PORT}: ${err.message}`);
   process.exit(1);
 });
