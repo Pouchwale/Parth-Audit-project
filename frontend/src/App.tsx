@@ -52,6 +52,7 @@ import { DatabaseOverviewPage } from "./pages/DatabaseOverviewPage";
 import { AccessDashboardPage } from "./pages/AccessDashboardPage";
 import { MasterListPage } from "./pages/MasterListPage";
 import { UserMasterListPage } from "./pages/UserMasterListPage";
+import { DeveloperKitPage } from "./pages/DeveloperKitPage";
 // INDEXING: the index of every format and document, the super admin's (indexing/IndexingPage.tsx).
 import { IndexingPage } from "../../indexing/IndexingPage";
 // Every format's printed words as the index changed them, and the super admin's Text & layout panel (indexing/TextDesigner.tsx).
@@ -217,6 +218,9 @@ function RouteSwitch() {
     // The same list person by person: each account's documents, each openable — the super admin's (REQUIREMENTS §462).
     case "user-master-list":
       return <UserMasterListPage />;
+    // Read-only API keys and every module's addresses for other systems — the super admin's (REQUIREMENTS §498).
+    case "developer-kit":
+      return <DeveloperKitPage />;
     // The index of every format and document, its versions and formulas — the super admin's (indexing/).
     // (the super admin's alone, opened from the menu or typed into the address bar: §406)
     case "indexing":

@@ -838,6 +838,31 @@ export const backupApi = {
   remove: (name: string) => api.del<BackupStatus>(`/backup/files/${encodeURIComponent(name)}`),
 };
 
+// THE DEVELOPER KIT (backend/developerKitRoutes.ts, REQUIREMENTS §498): the super admin's read-only API keys for other
+// systems. A key is shown once, when it is made; afterwards only its name, modules and state come back.
+export interface DeveloperKitKey {
+  id: string;
+  name: string;
+  modules: string[];
+  active: boolean;
+  createdAt: string;
+  createdBy: string;
+}
+export interface DeveloperKitList {
+  keys: DeveloperKitKey[];
+  publicAddress: string;
+}
+
+export const developerKitApi = {
+  list: () => api.get<DeveloperKitList>("/developer-kit"),
+  make: (name: string, modules: string[]) => api.post<{ key: string; made: DeveloperKitKey }>("/developer-kit/keys", { name, modules }),
+  setActive: (id: string, active: boolean) => api.post<DeveloperKitList>(`/developer-kit/keys/${encodeURIComponent(id)}/active`, { active }),
+  remove: (id: string) => api.del<DeveloperKitList>(`/developer-kit/keys/${encodeURIComponent(id)}`),
+  setAddress: (address: string) => api.put<DeveloperKitList>("/developer-kit/address", { address }),
+  /** Calls the API program with a key, through DCRS's server (the key never goes to another site from the browser). */
+  tryIt: (key: string, path: string) => api.post<{ status: number; body: unknown }>("/developer-kit/try", { key, path }),
+};
+
 // THE CUSTOMER NAMES FROM THE GP3 MASTER PORTAL (backend/customerPortal.ts), from this system's own server.
 export interface CustomerPortalStatus {
   configured: boolean;

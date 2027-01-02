@@ -655,7 +655,6 @@ function brief(doc: DocumentDefinition): Obj {
     module: doc.module,
     section: doc.section ?? null,
     kind: doc.kind,
-    department: departmentOf(doc),
     schedule: { frequency: doc.frequency, rule: isReference(doc) ? "Reference only — no due dates" : scheduleLabel(doc) },
     department: departmentOf(doc),
     revisionNo: doc.revisionNo,

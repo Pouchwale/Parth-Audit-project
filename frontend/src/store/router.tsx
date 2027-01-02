@@ -240,6 +240,8 @@ const SIMPLE_ROUTES = new Set([
   "master-list",
   // /user-master-list — the master list person by person, the super admin's own (REQUIREMENTS §462).
   "user-master-list",
+  // /developer-kit — read-only API keys and addresses for other systems, the super admin's own (REQUIREMENTS §498).
+  "developer-kit",
   // /performance — the scorecard: who did their documents on time (REQUIREMENTS §64).
   "performance",
   // /notifications — each person's notifications, by day, from the server's ledger (REQUIREMENTS §97).
