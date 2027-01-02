@@ -15744,3 +15744,11 @@ first image i want like that".
   empty, as on the screen. Pages 2 and 3 are filled to their foot as before, and the print is not changed.
 - Code: `utils/dailyPestRegister.ts` (`points`, `words`). Checks: unit `dailyPestRegister`; the files made into PDF by real Word and
   Excel, three pages each.
+
+## §497 Record history is the super admin's alone (2-Jan-2027)
+
+The owner, 2-Jan-2027, with a picture of the panel under a record: "Record history which is present at every module of every documents So record history will be only shown to Superadmin only".
+
+- The "Record history" panel under a record (every change, who made it and when) is drawn for the super admin and for nobody else, on every document of every module: the ordinary records, the gap inspection, the customer complaint checklist and the training record all use the one panel.
+- Every change is still written down as before. Only who sees the panel changed.
+- Code: `components/records/RecordHistoryPanel.tsx`; check: `tests/e2e_editing.py` (a normal user has no panel, and the history is still kept).

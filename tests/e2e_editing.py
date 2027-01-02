@@ -98,6 +98,7 @@ with sync_playwright() as p:
     page.on("pageerror", lambda e: FAILURES.append(f"page error: {e}"))
     page.goto(f"{BASE}/index.html")
     page.wait_for_timeout(400)
+    page.click("[data-section='gp3-signin-notice'] button:has-text('OK')")  # the sign-in screen waits for it (§427)
     page.click("text=Sign up")
     page.fill("#signup-name", "Editing QA")
     page.fill("#signup-email", f"editing-{int(time.time()*1000)}@example.com")
@@ -192,6 +193,23 @@ with sync_playwright() as p:
         "Reopened for correction" in history_text and "Verified" in history_text and "Vijay" in history_text and "Roshni" in history_text,
         history_text[:500],
     )
+    # The panel is the super admin's alone (REQUIREMENTS §497). The account above is the server's first, so its super
+    # admin; the next one made is staff, and opens the same record.
+    staff = browser.new_context(viewport={"width": 1400, "height": 950})
+    made = staff.request.post(
+        f"{BASE}/api/auth/signup",
+        data={"name": "Editing Staff", "email": f"editing-staff-{int(time.time()*1000)}@example.com", "password": "PlaywrightQA123", "departments": []},
+    )
+    staff_page = staff.new_page()
+    staff_page.goto(f"{BASE}/index.html#/record/{rid}")
+    staff_page.wait_for_selector("[data-print-doc]", state="attached", timeout=45000)
+    staff_page.wait_for_timeout(1000)
+    check(
+        "A staff account opens the same record and has no Record history",
+        made.json()["user"]["role"] == "staff" and staff_page.locator("[data-section='record-history']").count() == 0,
+        made.status,
+    )
+    staff.close()
 
     # ---- the assistant: a plain sentence, saved, listed, undoable ----
     # Mitra waits to be asked on a record (s123, amending s60): the pill opens it, unless it is open already.

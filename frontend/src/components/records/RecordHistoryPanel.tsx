@@ -5,10 +5,12 @@ import type { CorrectionInfo, HistoryAction, RecordInstance } from "../../types"
 import { historyIsDerived, historyOf } from "../../engine/recordHistory";
 import { oneNumberLabel } from "../../engine/lineNumbers";
 import { useT } from "../../i18n";
+import { useAuth } from "../../store/AuthContext";
 
 // What an auditor asks to see first: every change to this record, who made
 // it, when, and what it said before. Newest first. Collapsed by default so it
-// never gets in the way of filling the form in.
+// never gets in the way of filling the form in. The super admin alone sees it
+// (REQUIREMENTS §497): nobody else has the panel on any record.
 
 const ACTION_KEY: Record<HistoryAction, string> = {
   prepared: "history.prepared",
@@ -33,6 +35,8 @@ const TONE: Partial<Record<HistoryAction, string>> = {
 
 export function RecordHistoryPanel({ record }: { record: RecordInstance }) {
   const t = useT();
+  const superAdmin = useAuth().user?.role === "admin";
+  if (!superAdmin) return null;
   const entries = historyOf(record).slice().reverse();
   const derived = historyIsDerived(record);
   return (
