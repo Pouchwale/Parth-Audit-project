@@ -1419,7 +1419,8 @@ function searchOp(args: Obj, who: Who): Outcome {
     query: q,
     kind: "words",
     ...page.page,
-    total: from || to ? hits.length : res.total,
+    // Asked by department (the Developer kit, §499): the count of that department's hits only, never the whole index's.
+    total: from || to || str(args.department) ? hits.length : res.total,
     complete: res.complete,
     hits: page.items.map((h) => ({ ...listItem(recordRepository.getById(h.id) ?? (h as unknown as RecordInstance), docs.get(h.documentId)), snippet: snippetFor(h.cells, res.terms) })),
     ...(res.total === 0 ? { note: "Only what people wrote on records is searched; blank or prepared sheets are listed with GET /api/v1/records." } : {}),

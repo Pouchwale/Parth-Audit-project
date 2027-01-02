@@ -27,6 +27,7 @@ const HR = make("HR portal", ["HR", "SCORES"]);
 const MNT = make("Maintenance board", ["MNT"]);
 
 let stored: string | null = JSON.stringify(list);
+let broken = false;
 let clock = NOW.getTime();
 const asked: { op: string; args: Record<string, unknown>; caller: EngineCaller }[] = [];
 const logs: string[] = [];
@@ -39,8 +40,11 @@ async function read(caller: EngineCaller, op: string, args: Record<string, unkno
     case "documents":
       return ok({ documents: [doc("qc-viscosity", "QC")], total: 1 });
     case "document":
+      if (args.id === "training") return { status: 400, body: { error: "Which one?", code: "ambiguous", candidates: [{ id: "hr-training", formatNo: "F/HR/12", name: "Training record" }] } } as EngineAnswer;
       return args.id === "hr-training" ? ok(doc("hr-training", "HR")) : ok(doc(String(args.id), "QC"));
     case "records":
+      if (args.documentId) return ok({ records: [], document: doc(String(args.documentId), "HR") });
+      if (args.status === "odd") return { status: 400, body: { error: "status is not one DCRS knows.", code: "bad-request", candidates: [{ id: "hr-training" }], note: "HR things" } } as EngineAnswer;
       return ok({ from: "2027-01-01", to: "2027-01-02", records: [{ recordId: "rec-1", documentId: "qc-viscosity", route: "/records/rec-1", link: "http://x/records/rec-1" }] });
     case "search":
       return ok({ hits: [] });
@@ -61,7 +65,7 @@ async function read(caller: EngineCaller, op: string, args: Record<string, unkno
 let base = "";
 let server: Server;
 before(async () => {
-  const app = createScoresApi({ key: OLD_KEY, accounts: async () => [], read, now: () => clock, log: (l) => logs.push(l), kitList: async () => stored });
+  const app = createScoresApi({ key: OLD_KEY, accounts: async () => [], read, now: () => clock, log: (l) => logs.push(l), kitList: async () => { if (broken) throw new Error("database down"); return stored; } });
   server = await new Promise<Server>((r) => {
     const s = app.listen(0, "127.0.0.1", () => r(s));
   });
@@ -177,6 +181,39 @@ describe("the developer kit's addresses", () => {
     for (let i = 0; i < 20; i++) await fetch(`${at}/api/v1/qc/records`, { headers: { Authorization: "Bearer dcrs_kit_nobody" } });
     await new Promise<void>((r) => s.close(() => r()));
     assert.ok(reads <= 2, `read ${reads} times`);
+  });
+
+  it("answers another module's document named in documentId as not found, without asking for records", async () => {
+    asked.length = 0;
+    const r = await get("/api/v1/qc/records?documentId=hr-training", QC.key);
+    assert.equal(r.status, 404);
+    assert.equal(JSON.stringify(await r.json()).includes("hr-training"), false);
+    assert.equal(asked.some((a) => a.op === "records"), false);
+    assert.equal((await get("/api/v1/qc/records/search?q=x&documentId=hr-training", QC.key)).status, 404);
+    assert.equal((await get("/api/v1/qc/records?documentId=qc-viscosity", QC.key)).status, 200);
+  });
+
+  it("never passes on an ambiguous answer's candidates or a refusal's extra fields", async () => {
+    const amb = await get("/api/v1/qc/documents/training", QC.key);
+    assert.equal(amb.status, 404);
+    assert.equal(JSON.stringify(await amb.json()).includes("hr-training"), false);
+    const bad = await get("/api/v1/qc/records?status=odd", QC.key);
+    assert.equal(bad.status, 400);
+    const body = (await bad.json()) as Record<string, unknown>;
+    assert.deepEqual(Object.keys(body).sort(), ["code", "error"]);
+  });
+
+  it("keeps a held key list for a while when the database cannot be read, then trusts no key", async () => {
+    clock += 61_000;
+    assert.equal((await get("/api/v1/modules", QC.key)).status, 200);
+    broken = true;
+    clock += 61_000;
+    assert.equal((await get("/api/v1/modules", QC.key)).status, 200, "a short outage keeps the keys");
+    clock += 5 * 60_000;
+    assert.equal((await get("/api/v1/modules", QC.key)).status, 401, "a long one trusts none");
+    broken = false;
+    clock += 61_000;
+    assert.equal((await get("/api/v1/modules", QC.key)).status, 200);
   });
 
   it("reads a missing or broken key list as no keys, and the old scores key still works", async () => {

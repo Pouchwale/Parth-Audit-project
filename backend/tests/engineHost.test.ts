@@ -144,6 +144,16 @@ describe("the host, over a stand-in store", { timeout: 300_000 }, () => {
     assert.ok(!(await hits("QC")).includes("rec-hr-1"));
   });
 
+  it("counts only the asked department's records in a search's total, with or without dates", async () => {
+    const ask = async (department?: string) => (await host.read(ADMIN, "search", { q: "Roshni", ...(department ? { department } : {}) })).body as { total: number; hits: unknown[] };
+    const all = await ask();
+    const qc = await ask("QC");
+    const hr = await ask("HR");
+    assert.equal(qc.total, qc.hits.length);
+    assert.equal(hr.total, hr.hits.length);
+    assert.ok(qc.total < all.total && hr.total < all.total, `QC ${qc.total}, HR ${hr.total}, all ${all.total}`);
+  });
+
   it("lists every HR Master line with four fields when asked for all, and still wants q otherwise", async () => {
     const all = await host.read(ADMIN, "people", { all: true });
     assert.equal(all.status, 200);

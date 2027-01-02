@@ -26,6 +26,8 @@ const LIST_KEPT_MS = 60_000;
 /** A key not in the held list makes the list be read again, at most once a second: a key made a moment ago works at once. */
 const UNKNOWN_KEY_REREAD_MS = 1_000;
 const CALLS_A_MINUTE = 120;
+/** The key list unreadable for longer than this since the last good read: no key is trusted (a revoked key must not live on). */
+const LIST_TRUSTED_MS = 5 * 60_000;
 /** Fields of the engine's answers that belong to a person in DCRS's app, not to another system. */
 const PERSON_ONLY = new Set(["route", "link", "editable", "actions", "canSubmit", "canVerify", "canReopen", "problems", "waiting"]);
 const MODULE_CODES = KIT_MODULES.filter((m) => m !== "SCORES");
@@ -81,20 +83,22 @@ function queryArgs(req: Request, names: string[]): Record<string, unknown> {
 export function registerKitRoutes(app: Express, deps: KitRouteDeps): KitRoutes {
   const now = deps.now ?? Date.now;
   const log = deps.log ?? ((line: string) => console.log(line));
-  let held: { at: number; list: KitList } | null = null;
+  let held: { at: number; goodAt: number; list: KitList } | null = null;
   const counts = new Map<string, { minute: number; calls: number }>();
 
   async function currentList(fresh = false): Promise<KitList> {
     if (held && now() - held.at < (fresh ? UNKNOWN_KEY_REREAD_MS : LIST_KEPT_MS)) return held.list;
-    let list: KitList;
     try {
-      list = parseKitList(await deps.kitList());
+      const list = parseKitList(await deps.kitList());
+      held = { at: now(), goodAt: now(), list };
+      return list;
     } catch (err) {
       log(`[kit api] could not read the key list: ${err instanceof Error ? err.message : String(err)}`);
-      list = held?.list ?? { keys: [], publicAddress: "" };
+      // Kept through a short outage, never longer: past LIST_TRUSTED_MS since the last good read, no key at all.
+      const list = held && now() - held.goodAt < LIST_TRUSTED_MS ? held.list : { keys: [], publicAddress: "" };
+      held = { at: now(), goodAt: held?.goodAt ?? 0, list };
+      return list;
     }
-    held = { at: now(), list };
-    return list;
   }
 
   const keyFor = async (req: Request): Promise<KitKey | null> => {
@@ -146,16 +150,41 @@ export function registerKitRoutes(app: Express, deps: KitRouteDeps): KitRoutes {
       if (got.status === 200 && belongs && !belongs(got.body)) {
         status = 404;
         notFound(res);
-      } else if (got.status === 403) {
+      } else if (got.status === 200) res.json(forASystem(got.body));
+      else if (got.status === 400 && (got.body as { code?: unknown })?.code !== "ambiguous") {
+        // Only the words of the refusal: an engine refusal can name things of other modules (candidates, notes).
+        const b = got.body as { error?: unknown; code?: unknown };
+        res.status(400).json({ error: String(b?.error ?? "The question was not understood."), code: String(b?.code ?? "bad-request") });
+      } else if (got.status >= 500) {
+        res.status(got.status).json({ error: "DCRS cannot answer just now. Try again in a minute.", code: "not-ready" });
+      } else {
         status = 404;
         notFound(res);
-      } else res.status(got.status).json(forASystem(got.body));
+      }
     } catch (err) {
       status = 503;
       log(`[kit api] the engine did not answer: ${err instanceof Error ? err.message : String(err)}`);
       refuse(res, 503, "not-ready", "DCRS cannot answer just now. Try again in a minute.");
     }
     log(`[kit api] ${key.name} GET ${req.path} ${status} ${Date.now() - started}ms`);
+  }
+
+  /**
+   * A documentId asked for must be a document of this module: asked of the engine first, so nothing of another module's
+   * document (its brief, or an ambiguous name's candidates) is ever sent. True when it is, or none was asked for.
+   */
+  async function documentInModule(req: Request, res: Response, key: KitKey, code: string): Promise<boolean> {
+    const id = typeof req.query.documentId === "string" ? req.query.documentId.trim() : "";
+    if (!id) return true;
+    try {
+      const got = await deps.read(callerFor(key), "document", { id });
+      if (got.status === 200 && departmentCode(got.body) === code) return true;
+    } catch {
+      /* answered as not found below */
+    }
+    log(`[kit api] ${key.name} GET ${req.path} 404`);
+    notFound(res);
+    return false;
   }
 
   /** The module in the address, when the key holds it; otherwise "not found" is sent. */
@@ -221,7 +250,7 @@ export function registerKitRoutes(app: Express, deps: KitRouteDeps): KitRoutes {
     "/api/v1/:module/records/search",
     route(async (req, res, key) => {
       const code = moduleOf(req, res, key);
-      if (code) await answer(req, res, key, "search", { ...queryArgs(req, ["q", "from", "to", "documentId", "limit", "offset"]), department: code });
+      if (code && (await documentInModule(req, res, key, code))) await answer(req, res, key, "search", { ...queryArgs(req, ["q", "from", "to", "documentId", "limit", "offset"]), department: code });
     })
   );
 
@@ -237,7 +266,7 @@ export function registerKitRoutes(app: Express, deps: KitRouteDeps): KitRoutes {
     "/api/v1/:module/records",
     route(async (req, res, key) => {
       const code = moduleOf(req, res, key);
-      if (code) await answer(req, res, key, "records", { ...queryArgs(req, ["from", "to", "status", "documentId", "limit", "offset"]), department: code });
+      if (code && (await documentInModule(req, res, key, code))) await answer(req, res, key, "records", { ...queryArgs(req, ["from", "to", "status", "documentId", "limit", "offset"]), department: code });
     })
   );
 
