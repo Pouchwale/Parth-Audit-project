@@ -18,6 +18,7 @@
 // a minute, so a busy page on the other system asks the plant's PC for little.
 import crypto from "node:crypto";
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
+import { registerKitRoutes, type KitRoutes } from "./developerKitApi.ts";
 import type { EngineAnswer, EngineCaller } from "./engineHost.ts";
 
 export const SCORE_PERIODS = ["this-month", "last-month", "last-3-months", "this-year"] as const;
@@ -45,6 +46,12 @@ export interface ScoresApiDeps {
   read: (caller: EngineCaller, op: string, args: Record<string, unknown>) => Promise<EngineAnswer>;
   now?: () => number;
   log?: (line: string) => void;
+  /**
+   * The Developer kit's key list (REQUIREMENTS §498, app_storage developer-kit/keys), read only. Given, the program
+   * also answers every module's read addresses (backend/developerKitApi.ts), and a kit key with Scores ticked reads the
+   * scores too; left out, it answers the scores alone, as before.
+   */
+  kitList?: () => Promise<string | null>;
 }
 
 /** The engine's caller: the system itself, which reads every department. */
@@ -116,22 +123,34 @@ export function createScoresApi(deps: ScoresApiDeps): Express {
     res.json({ ok: true });
   });
 
+  const kit: KitRoutes | null = deps.kitList ? registerKitRoutes(app, { kitList: deps.kitList, read: deps.read, now, log }) : null;
+
   app.get("/api/v1/scores", async (req: Request, res: Response): Promise<void> => {
     const bearer = /^Bearer\s+(\S+)$/i.exec(req.get("authorization") ?? "")?.[1];
     const inLink = typeof req.query.key === "string" ? req.query.key.trim() : "";
     const given = bearer ?? req.get("x-api-key")?.trim() ?? inLink;
-    if (!given || !crypto.timingSafeEqual(digest(given), keyDigest)) {
-      res.set("WWW-Authenticate", "Bearer");
-      return refuse(res, 401, "bad-key", "The key is missing or wrong.");
-    }
-    const thisMinute = Math.floor(now() / 60_000);
-    if (thisMinute !== minute) {
-      minute = thisMinute;
-      calls = 0;
-    }
-    if (++calls > CALLS_A_MINUTE) {
-      res.set("Retry-After", "60");
-      return refuse(res, 429, "too-many", "Too many calls. Try again in a minute.");
+    if (given && crypto.timingSafeEqual(digest(given), keyDigest)) {
+      const thisMinute = Math.floor(now() / 60_000);
+      if (thisMinute !== minute) {
+        minute = thisMinute;
+        calls = 0;
+      }
+      if (++calls > CALLS_A_MINUTE) {
+        res.set("Retry-After", "60");
+        return refuse(res, 429, "too-many", "Too many calls. Try again in a minute.");
+      }
+    } else {
+      // A Developer kit key (§498): the scores only when Scores is ticked on it; another kit key finds nothing here.
+      const kitKey = kit ? await kit.keyFor(req) : null;
+      if (!kitKey) {
+        res.set("WWW-Authenticate", "Bearer");
+        return refuse(res, 401, "bad-key", "The key is missing or wrong.");
+      }
+      if (!kitKey.modules.includes("SCORES")) return refuse(res, 404, "not-found", "There is nothing at this address.");
+      if (kit!.overLimit(kitKey)) {
+        res.set("Retry-After", "60");
+        return refuse(res, 429, "too-many", "Too many calls. Try again in a minute.");
+      }
     }
     const asked = askedPeriod(req.query);
     if ("wrong" in asked) return refuse(res, 400, "bad-request", asked.wrong);
