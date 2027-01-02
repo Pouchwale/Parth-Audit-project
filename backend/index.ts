@@ -48,6 +48,7 @@ import { ensureWebsiteBuilt } from "./websiteBuild.ts";
 import { ALLOW_SIGNUP, FEATURES } from "./features.ts";
 import { assistantAllowedFor, readAuditorMode, registerAssistantSwitchRoutes } from "./assistantSwitch.ts";
 import { registerBackupRoutes } from "./backupRoutes.ts";
+import { registerDeveloperKitRoutes } from "./developerKitRoutes.ts";
 import { runAssistant, interpretChecklistAnswer, SUPPORTED_DOCUMENT_KINDS, assistantAllowanceUsedUp } from "./assistant.ts";
 import { runAgentStep, validateAgentRequest, TRANSCRIBE_PROMPT } from "./mitraAgent.ts";
 import { readAttachment, picturesReadByModel, MAX_ATTACHMENT_BYTES } from "./attachments.ts";
@@ -517,6 +518,9 @@ const { requireAssistant } = registerAssistantSwitchRoutes(app, { requireAuth, r
 // BACKUPS FROM USERS & ACCESS (backend/backupRoutes.ts; the owner, 2-Nov-2026): the database alone, or the code and
 // the database, by the super admin; the files listed and downloaded from the same page.
 registerBackupRoutes(app, { requireAuth, requireAdmin, logActivity });
+// THE DEVELOPER KIT (backend/developerKitRoutes.ts, REQUIREMENTS §498): the super admin's read-only API keys for other
+// systems, answered by the Scores API program (scripts/scores-api.ts), and Try it through that program.
+registerDeveloperKitRoutes(app, { requireAuth, requireAdmin, logActivity });
 /** What this server has switched on, for THIS person: the plant's features, and whether they have Mitra. */
 const featuresFor = async (user: PublicUser) => ({ ...FEATURES, mitra: await assistantAllowedFor(user), auditor: (await readAuditorMode()).on });
 
