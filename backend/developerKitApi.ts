@@ -23,6 +23,8 @@ import { findKey, KIT_MODULES, parseKitList, type KitKey, type KitList } from ".
 import type { EngineAnswer, EngineCaller } from "./engineHost.ts";
 
 const LIST_KEPT_MS = 60_000;
+/** A key not in the held list makes the list be read again, at most once a second: a key made a moment ago works at once. */
+const UNKNOWN_KEY_REREAD_MS = 1_000;
 const CALLS_A_MINUTE = 120;
 /** Fields of the engine's answers that belong to a person in DCRS's app, not to another system. */
 const PERSON_ONLY = new Set(["route", "link", "editable", "actions", "canSubmit", "canVerify", "canReopen", "problems", "waiting"]);
@@ -82,8 +84,8 @@ export function registerKitRoutes(app: Express, deps: KitRouteDeps): KitRoutes {
   let held: { at: number; list: KitList } | null = null;
   const counts = new Map<string, { minute: number; calls: number }>();
 
-  async function currentList(): Promise<KitList> {
-    if (held && now() - held.at < LIST_KEPT_MS) return held.list;
+  async function currentList(fresh = false): Promise<KitList> {
+    if (held && now() - held.at < (fresh ? UNKNOWN_KEY_REREAD_MS : LIST_KEPT_MS)) return held.list;
     let list: KitList;
     try {
       list = parseKitList(await deps.kitList());
@@ -97,7 +99,8 @@ export function registerKitRoutes(app: Express, deps: KitRouteDeps): KitRoutes {
 
   const keyFor = async (req: Request): Promise<KitKey | null> => {
     const given = givenKey(req);
-    return given ? findKey(await currentList(), given) : null;
+    if (!given) return null;
+    return findKey(await currentList(), given) ?? findKey(await currentList(true), given);
   };
 
   const overLimit = (key: KitKey): boolean => {

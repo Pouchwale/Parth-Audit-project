@@ -155,6 +155,30 @@ describe("the developer kit's addresses", () => {
     clock += 61_000;
   });
 
+  it("knows a key made a moment ago at once, without waiting for the minute", async () => {
+    clock += 61_000;
+    assert.equal((await get("/api/v1/modules", QC.key)).status, 200, "the list is now held");
+    const out = addKey(list, { name: "Fresh board", modules: ["PRD"] }, "admin@gpp.local", NOW);
+    if ("wrong" in out) throw new Error(out.wrong);
+    stored = JSON.stringify(out.list);
+    clock += 1_500;
+    assert.equal((await get("/api/v1/prd/documents", out.key)).status, 200);
+    stored = JSON.stringify(list);
+    clock += 61_000;
+  });
+
+  it("reads the key list again for unknown keys at most once a second", async () => {
+    clock += 61_000;
+    let reads = 0;
+    const was = stored;
+    const counting = createScoresApi({ key: OLD_KEY, accounts: async () => [], read, now: () => clock, log: () => {}, kitList: async () => { reads++; return was; } });
+    const s = await new Promise<Server>((r) => { const x = counting.listen(0, "127.0.0.1", () => r(x)); });
+    const at = `http://127.0.0.1:${(s.address() as AddressInfo).port}`;
+    for (let i = 0; i < 20; i++) await fetch(`${at}/api/v1/qc/records`, { headers: { Authorization: "Bearer dcrs_kit_nobody" } });
+    await new Promise<void>((r) => s.close(() => r()));
+    assert.ok(reads <= 2, `read ${reads} times`);
+  });
+
   it("reads a missing or broken key list as no keys, and the old scores key still works", async () => {
     for (const bad of [null, "{oops"]) {
       stored = bad;
